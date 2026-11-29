@@ -21,6 +21,10 @@
   nav { display:flex; gap:4px; padding:8px 20px 0; background:#fff; border-bottom:1px solid var(--line); overflow-x:auto; }
   nav button { border:0; background:none; padding:10px 14px; font-size:14px; color:var(--muted); border-bottom:3px solid transparent; cursor:pointer; white-space:nowrap; }
   nav button.on { color:var(--brand); border-color:var(--brand); font-weight:600; }
+  .secs { display:flex; gap:8px; padding:10px 20px; background:#0f172a; overflow-x:auto; }
+  .secs button { border:1px solid #334155; background:#1e293b; color:#cbd5e1; padding:10px 18px; border-radius:10px; font-size:15px; font-weight:600; cursor:pointer; white-space:nowrap; }
+  .secs button.on { background:#fff; color:#0f172a; border-color:#fff; }
+  .secs .badge { margin-left:6px; }
   nav .badge { background:var(--red); color:#fff; border-radius:99px; padding:1px 7px; font-size:11px; margin-left:4px; }
   main { padding:18px 20px 60px; max-width:1200px; margin:0 auto; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:16px; }
@@ -100,7 +104,7 @@
 const { sb, esc, fmtDate, fmtTime, fmtDateTime, toast, FLAG_TEXT, FRAUD_FLAGS } = SSP;
 const root = document.getElementById("root");
 const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-let tab = "today", cache = {}, me = null;
+let tab = (() => { try { return localStorage.getItem("ssp_admin_tab") || "today"; } catch (e) { return "today"; } })(), cache = {}, me = null;
 const todayISO = () => SSP.isoDateIST(new Date());
 const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00+05:30"); d.setDate(d.getDate() + n); return SSP.isoDateIST(d); };
 const dayStart = (iso) => iso + "T00:00:00+05:30";
@@ -138,20 +142,30 @@ function renderLogin(msg) {
 async function logout() { await sb.auth.signOut(); location.replace("index.html"); }
 
 // ---------------- Shell ----------------
-const TABS = [["today","Today"],["review","Review"],["checkpoints","Checkpoints & QR"],["routes","Routes & times"],["guards","Guards"],["reports","Reports"],["solar","☀️ Solar"],["settings","Settings"]];
+// Three sections, each with its own tabs
+const SECTIONS = [
+  { k: "patrol", label: "🛡️ Guard Patrol", tabs: [["today","Today"],["review","Review"],["checkpoints","Checkpoints & QR"],["routes","Routes & times"],["reports","Reports"]] },
+  { k: "solar", label: "☀️ Solar Panels", tabs: [["solar","Today & summary"],["solarCharts","📈 Analysis"],["solarReading","Meter Reading"],["solarGen","Daily Generation"],["solarPanels","Panel details"]] },
+  { k: "settings", label: "⚙️ Settings", tabs: [["guards","Guards & logins"],["settings","Patrol rules"],["solarSettings","Solar rules"],["admins","Committee & storage"]] },
+];
+const sectionOf = (t) => SECTIONS.find((s) => s.tabs.some(([k]) => k === t)) || SECTIONS[0];
 function shell() {
-  root.innerHTML = `<header><b>Serenity Space · Guard Patrol</b><span class="sp"></span>
+  root.innerHTML = `<header><b>Serenity Space · Society Admin</b><span class="sp"></span>
       <span class="clk" id="clk"></span><span class="muted" style="color:#94a3b8">${esc(me.email)}</span><button onclick="logout()">Log out</button></header>
-    <nav id="nav"></nav><main id="main"></main><div id="toast"></div>`;
+    <div class="secs" id="secs"></div><nav id="nav"></nav><main id="main"></main><div id="toast"></div>`;
   setInterval(() => { const c = document.getElementById("clk"); if (c) c.textContent = "Server time " + fmtDateTime(SSP.serverNow()); }, 1000);
   go(tab);
 }
 async function go(t) {
   if (t === "routes" && typeof RT !== "undefined") RT = { id: null, step: "details" };
-  tab = t;
+  if (!VIEWS[t]) t = "today";
+  tab = t; try { localStorage.setItem("ssp_admin_tab", t); } catch (e) {}
+  const sec = sectionOf(t);
   const pending = await sb.from("scans").select("id", { count:"exact", head:true }).is("reviewed_at", null)
     .or("status.eq.review,flags.ov.{OLD_QR,UNKNOWN_QR}").gte("scanned_at", new Date(Date.now() - 14 * 864e5).toISOString());
-  document.getElementById("nav").innerHTML = TABS.map(([k, l]) =>
+  document.getElementById("secs").innerHTML = SECTIONS.map((x) =>
+    `<button class="${x.k === sec.k ? "on" : ""}" onclick="go('${x.tabs[0][0]}')">${x.label}${x.k === "patrol" && pending.count ? `<span class="badge">${pending.count}</span>` : ""}</button>`).join("");
+  document.getElementById("nav").innerHTML = sec.tabs.map(([k, l]) =>
     `<button class="${k === t ? "on" : ""}" onclick="go('${k}')">${l}${k === "review" && pending.count ? `<span class="badge">${pending.count}</span>` : ""}</button>`).join("");
   const m = document.getElementById("main"); m.innerHTML = `<div class="empty">Loading…</div>`;
   try { await VIEWS[t](m); } catch (e) { m.innerHTML = `<div class="empty">Could not load: ${esc(e.message || e)}</div>`; }
@@ -710,12 +724,19 @@ function csvScans() { const { scans, from, to } = window._report;
     ...scans.map((s) => [fmtDate(s.scanned_at), fmtTime(s.scanned_at, true), s.guards?.code, s.checkpoints?.name || "", STATUS_TEXT[s.status], (s.flags || []).join(" "), s.distance_m ?? "", s.accuracy_m != null ? Math.round(s.accuracy_m) : "", s.media_type])]); }
 
 // ---------- Settings ----------
-VIEWS.settings = async (m) => {
-  const rows = await q(sb.from("app_settings").select("*").order("key"));
-  m.innerHTML = `<div class="card"><h3>Rules</h3><table><tr><th>Setting</th><th>Value</th><th>Meaning</th><th></th></tr>
+const settingsTable = (rows, title, help = "") => `<div class="card"><h3>${title}</h3>${help ? `<p class="help">${help}</p>` : ""}<table><tr><th>Setting</th><th>Value</th><th>Meaning</th><th></th></tr>
     ${rows.map((r) => `<tr><td><code>${esc(r.key)}</code></td><td><input id="set_${r.key}" value="${esc(r.value)}" style="width:200px"></td><td class="muted">${esc(r.note || "")}</td>
-      <td><button class="btn s xs" onclick="saveSetting('${r.key}')">Save</button></td></tr>`).join("")}</table></div>
-    <div class="grid2"><div class="card"><h3>Free up storage</h3><p class="help">Deletes photos/videos older than <b>media_retention_days</b>. Scan records stay.</p>
+      <td><button class="btn s xs" onclick="saveSetting('${r.key}')">Save</button></td></tr>`).join("")}</table></div>`;
+VIEWS.settings = async (m) => {
+  const rows = (await q(sb.from("app_settings").select("*").order("key"))).filter((r) => !r.key.startsWith("solar_"));
+  m.innerHTML = settingsTable(rows, "Guard patrol rules");
+};
+VIEWS.solarSettings = async (m) => {
+  const rows = (await q(sb.from("app_settings").select("*").order("key"))).filter((r) => r.key.startsWith("solar_"));
+  m.innerHTML = settingsTable(rows, "Solar reading rules", "Times are 24-hour (17:30 = 5:30 pm). Type <b>on</b>/<b>off</b> or <b>yes</b>/<b>no</b> exactly.");
+};
+VIEWS.admins = async (m) => {
+  m.innerHTML = `<div class="grid2"><div class="card"><h3>Free up storage</h3><p class="help">Deletes photos/videos older than <b>media_retention_days</b> (Patrol rules). Scan and reading records stay.</p>
       <button class="btn s" onclick="cleanup()">Delete old media now</button></div>
     <div class="card"><h3>Add committee admin</h3><div class="row"><div><label>Name</label><input id="an"></div><div><label>Email</label><input id="ae" type="email"></div>
       <div><label>Password (8+)</label><input id="ap" type="text"></div><button class="btn" onclick="addAdmin()">Add</button></div></div></div>`;

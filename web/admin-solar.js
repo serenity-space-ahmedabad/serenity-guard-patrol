@@ -41,19 +41,32 @@ function solarModel(blocks, readings, ym) {
   return { days, codes, cell, gen, check, rows, blockTotal, recordedTotal, daysWithGen };
 }
 
-VIEWS.solar = async (m) => {
+// load (and keep for 60 s) everything the solar tabs need for the chosen month
+async function solarLoad(force) {
   const today = todayISO();
   SOL.month = SOL.month || monthKey(today);
-  const ym = SOL.month, days = monthDays(ym);
-  const from = addDays(days[0], -45), to = days[days.length - 1];
+  const ym = SOL.month;
+  if (!force && SOL.last && SOL.last.ym === ym && Date.now() - SOL.last.at < 60000) return SOL.last;
+  const days = monthDays(ym), from = addDays(days[0], -45), to = days[days.length - 1];
   const [blocks, readings, todayInfo] = await Promise.all([
     q(sb.from("solar_blocks").select(SOL_BLOCKS_COLS).order("sr_no")),
     q(sb.from("solar_readings").select("*, guards(name,code)").gte("reading_date", from).lte("reading_date", to).order("reading_date")),
-    sb.rpc("solar_today").then((r) => r.data).catch(() => null),
+    sb.rpc("solar_today").then((r) => r.data, () => null),
   ]);
   const act = blocks.filter((b) => b.active !== false);
-  const M = solarModel(act, readings, ym);
-  SOL.last = { blocks, act, readings, M, ym };
+  SOL.last = { blocks, act, readings, M: solarModel(act, readings, ym), ym, todayInfo, at: Date.now() };
+  return SOL.last;
+}
+const solarRefresh = () => { SOL.last = null; go(tab); };
+function solarBar(L, extra = "") {
+  return `<div class="row" style="margin-bottom:14px">
+      <div><label>Month</label><input type="month" id="smon" value="${L.ym}" max="${monthKey(todayISO())}" onchange="if(this.value){SOL.month=this.value;go(tab)}"></div>
+      <button class="btn g" onclick="solarExport()">⬇️ Download Excel</button>
+      <button class="btn s" onclick="solarPrint()">🖨️ Print</button>${extra}</div>`;
+}
+
+VIEWS.solar = async (m) => {
+  const L = await solarLoad(), { act, M, ym, todayInfo } = L, today = todayISO();
   const kwTot = act.reduce((a, b) => a + Number(b.kw_installed || 0), 0);
   const genDays = M.rows.filter((r) => r.total != null);
   const avgDay = genDays.length ? genDays.reduce((a, r) => a + r.total, 0) / genDays.length : null;
@@ -61,34 +74,40 @@ VIEWS.solar = async (m) => {
   const tdone = todayInfo ? todayInfo.blocks.filter((b) => b.today).length : 0;
   const checks = M.rows.filter((r) => r.status === "CHECK").length;
   const pending = M.rows.filter((r) => r.status === "Pending" && r.d < today).length;
-
-  m.innerHTML = `
-    <div class="row" style="margin-bottom:14px">
-      <div><label>Month</label><input type="month" id="smon" value="${ym}" max="${monthKey(today)}"></div>
-      <button class="btn g" onclick="solarExport()">⬇️ Download Excel</button>
-      <button class="btn s" onclick="solarPrint()">🖨️ Print</button>
-      <span class="muted">Reading window ${todayInfo ? `${todayInfo.window_start}–${todayInfo.window_end}` : ""} · change in Settings</span></div>
+  m.innerHTML = `${solarBar(L, `<span class="muted">Reading window ${todayInfo ? `${todayInfo.window_start}–${todayInfo.window_end}` : ""} · change in ⚙️ Settings → Solar rules</span>`)}
     <div class="kpis">
       <div class="kpi"><div class="v">${n2(kwTot, 3)}</div><div class="l">kW installed · ${act.reduce((a, b) => a + (b.panel_count || 0), 0)} panels</div></div>
       <div class="kpi kg"><div class="v">${n2(M.recordedTotal, 1)}</div><div class="l">Units generated · ${monthLabel(ym)}</div></div>
       <div class="kpi"><div class="v">${avgDay == null ? "–" : n2(avgDay, 1)}</div><div class="l">Avg units / day (complete days)</div></div>
       <div class="kpi ${yieldKw == null ? "" : yieldKw >= 3.5 ? "kg" : yieldKw >= 2.5 ? "ka" : "kr"}"><div class="v">${yieldKw == null ? "–" : n2(yieldKw, 2)}</div><div class="l">Units per kW per day (normal 3.5–4.5)</div></div>
       <div class="kpi ${tdone === M.codes.length ? "kg" : "ka"}"><div class="v">${tdone}/${M.codes.length}</div><div class="l">Today's readings</div></div>
-      <div class="kpi ${checks ? "kr" : ""}"><div class="v">${checks}</div><div class="l">Days marked CHECK</div></div>
-      <div class="kpi ${pending ? "ka" : ""}"><div class="v">${pending}</div><div class="l">Past days still Pending</div></div>
+      <div class="kpi ${checks ? "kr" : ""}" style="cursor:pointer" onclick="go('solarGen')"><div class="v">${checks}</div><div class="l">Days marked CHECK</div></div>
+      <div class="kpi ${pending ? "ka" : ""}" style="cursor:pointer" onclick="go('solarReading')"><div class="v">${pending}</div><div class="l">Past days still Pending</div></div>
     </div>
     ${todayInfo && ym === monthKey(today) ? solarTodayCard(todayInfo) : ""}
-    <div class="card"><h3>Daily generation – all blocks (units)</h3>${solarChart(M)}</div>
-    <div id="solAna"></div>
-    <div class="card"><h3>Meter Reading · ${monthLabel(ym)}</h3>
+    <div class="card"><h3>Daily generation – all blocks (units)</h3>${solarChart(M)}
+      <p class="help" style="margin-top:8px">More charts in <a href="#" onclick="go('solarCharts');return false">📈 Analysis</a>.</p></div>`;
+};
+VIEWS.solarCharts = async (m) => {
+  const L = await solarLoad();
+  m.innerHTML = `${solarBar(L)}<div id="solAna"></div>`;
+  await solarAnalysis(document.getElementById("solAna")).catch((e) => { document.getElementById("solAna").innerHTML = `<div class="empty">Charts could not load: ${esc(e.message || e)}</div>`; });
+};
+VIEWS.solarReading = async (m) => {
+  const L = await solarLoad();
+  m.innerHTML = `${solarBar(L)}<div class="card"><h3>Meter Reading · ${monthLabel(L.ym)}</h3>
       <p class="help">Evening meter reading (kWh) entered by the guard with a meter photo. Click any cell to see the photo, correct it or fill a missing day.</p>
-      ${solarReadingTable(M)}</div>
-    <div class="card"><h3>Daily Generation · ${monthLabel(ym)}</h3>
-      <p class="help">Units = today's reading − previous reading. <b>CHECK</b> = reading went down. Total only when all ${M.codes.length} blocks are present.</p>
-      ${solarGenTable(M, act)}</div>
-    <div class="card"><h3>Solar panel details</h3>${solarPanelTable(blocks)}</div>`;
-  solarAnalysis(document.getElementById("solAna")).catch((e) => { document.getElementById("solAna").innerHTML = `<div class="empty">Charts could not load: ${esc(e.message || e)}</div>`; });
-  document.getElementById("smon").onchange = (e) => { if (e.target.value) { SOL.month = e.target.value; go("solar"); } };
+      ${solarReadingTable(L.M)}</div>`;
+};
+VIEWS.solarGen = async (m) => {
+  const L = await solarLoad();
+  m.innerHTML = `${solarBar(L)}<div class="card"><h3>Daily Generation · ${monthLabel(L.ym)}</h3>
+      <p class="help">Units = today's reading − previous reading. <b>CHECK</b> = reading went down. Total only when all ${L.M.codes.length} blocks are present.</p>
+      ${solarGenTable(L.M, L.act)}</div>`;
+};
+VIEWS.solarPanels = async (m) => {
+  const L = await solarLoad();
+  m.innerHTML = `${solarBar(L)}<div class="card"><h3>Solar panel details</h3>${solarPanelTable(L.blocks)}</div>`;
 };
 
 function solarTodayCard(ti) {
@@ -184,7 +203,7 @@ function solarEditBlock(code) {
     if (row.extra_capacity_kw == null && row.extra_capacity_text) { const m = row.extra_capacity_text.match(/[\d.]+/); if (m) row.extra_capacity_kw = Number(m[0]); }
     if (code) await q(sb.from("solar_blocks").update(row).eq("block", code));
     else { const bl = (v("block") || "").toUpperCase(); if (!/^[A-Z]$/.test(bl)) return toast("Block must be one letter", "err"); await q(sb.from("solar_blocks").insert({ block: bl, ...row })); }
-    closeModal(); toast("Saved"); go("solar");
+    closeModal(); toast("Saved"); solarRefresh();
   };
 }
 
@@ -218,13 +237,13 @@ async function solarCell(block, date) {
     const v = document.getElementById("scv").value;
     if (v === "") return toast("Type the reading", "err");
     await q(sb.rpc("admin_set_solar_reading", { p_block: block, p_date: date, p_kwh: Number(v), p_note: document.getElementById("scn").value }));
-    closeModal(); toast("Saved"); go("solar");
+    closeModal(); toast("Saved"); solarRefresh();
   };
   const del = document.getElementById("scDel");
   if (del) del.onclick = async () => {
     if (!confirm(`Delete Block ${block} reading of ${fmtDate(date + "T12:00:00+05:30")}?`)) return;
     await q(sb.rpc("admin_set_solar_reading", { p_block: block, p_date: date, p_kwh: null, p_note: document.getElementById("scn").value }));
-    closeModal(); toast("Deleted"); go("solar");
+    closeModal(); toast("Deleted"); solarRefresh();
   };
 }
 
