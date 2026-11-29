@@ -79,6 +79,7 @@ VIEWS.solar = async (m) => {
     </div>
     ${todayInfo && ym === monthKey(today) ? solarTodayCard(todayInfo) : ""}
     <div class="card"><h3>Daily generation – all blocks (units)</h3>${solarChart(M)}</div>
+    <div id="solAna"></div>
     <div class="card"><h3>Meter Reading · ${monthLabel(ym)}</h3>
       <p class="help">Evening meter reading (kWh) entered by the guard with a meter photo. Click any cell to see the photo, correct it or fill a missing day.</p>
       ${solarReadingTable(M)}</div>
@@ -86,6 +87,7 @@ VIEWS.solar = async (m) => {
       <p class="help">Units = today's reading − previous reading. <b>CHECK</b> = reading went down. Total only when all ${M.codes.length} blocks are present.</p>
       ${solarGenTable(M, act)}</div>
     <div class="card"><h3>Solar panel details</h3>${solarPanelTable(blocks)}</div>`;
+  solarAnalysis(document.getElementById("solAna")).catch((e) => { document.getElementById("solAna").innerHTML = `<div class="empty">Charts could not load: ${esc(e.message || e)}</div>`; });
   document.getElementById("smon").onchange = (e) => { if (e.target.value) { SOL.month = e.target.value; go("solar"); } };
 };
 
@@ -271,4 +273,183 @@ function solarPrint() {
     h3{margin:14px 0 6px} .help,.btn{display:none} .chip,.flag{font-weight:600} @page{size:landscape;margin:10mm}</style></head><body>
     <h2>Serenity Space – Solar report · ${monthLabel(SOL.last.ym)}</h2>${cards}<script>setTimeout(()=>print(),400)<\/script></body></html>`);
   w.document.close();
+}
+
+// ====================== ANALYSIS CHARTS ======================
+const BCOL = ["#2563eb", "#dc2626", "#16a34a", "#d97706", "#7c3aed", "#0891b2", "#db2777", "#65a30d", "#475569"];
+const NORMAL_YIELD = 4; // units per kW per day expected in Ahmedabad (approx.)
+
+// all readings for the last 13 months (only the columns needed), paged past the 1000-row limit
+async function solarHistory(toDate) {
+  const from = addDays(toDate.slice(0, 7) + "-01", -400);
+  const out = [];
+  for (let off = 0; off < 20000; off += 1000) {
+    const page = await q(sb.from("solar_readings").select("block,reading_date,reading_kwh,read_at,flags,not_read_reason")
+      .gte("reading_date", from).lte("reading_date", toDate).order("reading_date").order("block").range(off, off + 999));
+    out.push(...page); if (page.length < 1000) break;
+  }
+  return out;
+}
+// generation per block per date over the whole history (reading − previous reading, negative = CHECK)
+function genSeries(hist, codes, kwOf) {
+  // A reading that went DOWN (CHECK) is skipped: the next good reading is compared with the last good one,
+  // so one wrong entry does not create a false dip and a false spike. Impossible jumps are left out too.
+  const g = {};
+  codes.forEach((b) => {
+    const list = hist.filter((r) => r.block === b && r.reading_kwh != null);
+    let good = list[0];
+    for (let i = 1; i < list.length; i++) {
+      const r = list[i], d = Number(r.reading_kwh) - Number(good.reading_kwh);
+      if (d < 0) continue;
+      const gap = Math.max(1, Math.round((new Date(r.reading_date) - new Date(good.reading_date)) / 864e5));
+      if (kwOf && d > 8 * kwOf[b] * gap) { good = r; continue; } // meter changed / typo – not real generation
+      g[b + r.reading_date] = { v: d, gap };
+      good = r;
+    }
+  });
+  return g;
+}
+
+// generic SVG line chart: series = [{name, color, pts:[{x(index), y, label}], dash, width}]
+function lineSvg({ series, xLabels, H = 240, yMax, yTitle = "", refLines = [], fmt = (v) => Math.round(v) }) {
+  const W = 1000, padL = 46, padR = 12, top = 14, bottom = 26, n = xLabels.length;
+  const all = series.flatMap((s) => s.pts.map((p) => p.y)).concat(refLines.map((r) => r.y));
+  const max = yMax || Math.max(1, ...all) * 1.12;
+  const X = (i) => padL + (n <= 1 ? 0 : (i * (W - padL - padR)) / (n - 1));
+  const Y = (v) => top + (1 - v / max) * (H - top - bottom);
+  const grid = [0, 0.25, 0.5, 0.75, 1].map((f) => `<line x1="${padL}" x2="${W - padR}" y1="${Y(max * f)}" y2="${Y(max * f)}" stroke="#e2e8f0"/>
+    <text x="${padL - 5}" y="${Y(max * f) + 4}" font-size="11" text-anchor="end" fill="#64748b">${fmt(max * f)}</text>`).join("");
+  const step = Math.ceil(n / 16);
+  const xl = xLabels.map((l, i) => (i % step === 0 || i === n - 1 ? `<text x="${X(i)}" y="${H - 8}" font-size="10.5" text-anchor="middle" fill="#64748b">${l}</text>` : "")).join("");
+  const refs = refLines.map((r) => `<line x1="${padL}" x2="${W - padR}" y1="${Y(r.y)}" y2="${Y(r.y)}" stroke="${r.color || "#94a3b8"}" stroke-dasharray="6 5"/>
+    <text x="${W - padR - 4}" y="${Y(r.y) - 5}" font-size="11" text-anchor="end" fill="${r.color || "#64748b"}">${r.label}</text>`).join("");
+  const lines = series.map((s, si) => {
+    // break the line where data is missing
+    let d = "", prev = null;
+    s.pts.forEach((p) => { if (p.y == null) { prev = null; return; } d += `${prev == null || p.x !== prev + 1 ? "M" : "L"}${X(p.x).toFixed(1)},${Y(p.y).toFixed(1)} `; prev = p.x; });
+    const dots = s.dots === false ? "" : s.pts.filter((p) => p.y != null).map((p) => `<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${s.r || 3}" fill="${s.color}"><title>${esc(s.name)} · ${p.label}: ${fmt(p.y)}${yTitle ? " " + yTitle : ""}</title></circle>`).join("");
+    return `<g class="ser" data-s="${si}"><path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width || 2.2}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""} stroke-linejoin="round"/>${dots}</g>`;
+  }).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${grid}${refs}${lines}${xl}</svg>`;
+}
+function legendHtml(series, chartId) {
+  return `<div class="row" style="gap:6px;margin-top:6px">${series.map((s, i) => `<button class="chip" style="cursor:pointer;border:2px solid ${s.color};background:#fff" data-nobusy
+      onclick="toggleSer('${chartId}',${i},this)"><span style="color:${s.color}">●</span> ${esc(s.name)}</button>`).join("")}</div>`;
+}
+function toggleSer(id, i, btn) {
+  const g = document.querySelector(`#${id} g.ser[data-s="${i}"]`); if (!g) return;
+  const off = g.style.display !== "none"; g.style.display = off ? "none" : ""; btn.style.opacity = off ? 0.35 : 1;
+}
+function hbarSvg(items, { avg, unit = "", maxV }) {
+  const W = 1000, rowH = 30, padL = 90, H = items.length * rowH + 30;
+  const max = maxV || Math.max(1, ...items.map((x) => x.v || 0), avg || 0) * 1.15;
+  const X = (v) => padL + (v / max) * (W - padL - 120);
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${items.map((it, i) => `
+      <text x="${padL - 10}" y="${i * rowH + 20}" font-size="13" text-anchor="end" font-weight="700" fill="#334155">${esc(it.label)}</text>
+      <rect x="${padL}" y="${i * rowH + 6}" width="${Math.max(0, X(it.v || 0) - padL)}" height="${rowH - 12}" rx="4" fill="${it.color}"><title>${esc(it.label)}: ${n2(it.v, 2)} ${unit}</title></rect>
+      <text x="${X(it.v || 0) + 6}" y="${i * rowH + 20}" font-size="12.5" fill="#334155">${it.v == null ? "no data" : n2(it.v, 2) + " " + unit}${it.note ? ` · ${esc(it.note)}` : ""}</text>`).join("")}
+    ${avg ? `<line x1="${X(avg)}" x2="${X(avg)}" y1="0" y2="${H - 22}" stroke="#0f172a" stroke-dasharray="5 4"/><text x="${X(avg)}" y="${H - 6}" font-size="11.5" text-anchor="middle" fill="#0f172a">society average ${n2(avg, 2)}</text>` : ""}
+  </svg>`;
+}
+function stackSvg(items, keys) {
+  const W = 1000, rowH = 30, padL = 90, H = items.length * rowH + 8;
+  const max = Math.max(1, ...items.map((it) => keys.reduce((a, k) => a + (it[k.k] || 0), 0)));
+  const sc = (v) => (v / max) * (W - padL - 20);
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${items.map((it, i) => {
+    let x = padL;
+    return `<text x="${padL - 10}" y="${i * rowH + 20}" font-size="13" text-anchor="end" font-weight="700" fill="#334155">${esc(it.label)}</text>` + keys.map((k) => {
+      const w = sc(it[k.k] || 0); const r = w ? `<rect x="${x}" y="${i * rowH + 6}" width="${w}" height="${rowH - 12}" fill="${k.color}"><title>${esc(it.label)} – ${k.name}: ${it[k.k]} days</title></rect>
+        ${w > 22 ? `<text x="${x + w / 2}" y="${i * rowH + 20}" font-size="11.5" text-anchor="middle" fill="#fff" font-weight="700">${it[k.k]}</text>` : ""}` : "";
+      x += w; return r;
+    }).join("");
+  }).join("")}</svg>
+  <div class="row" style="gap:12px;font-size:12px">${keys.map((k) => `<span><span style="color:${k.color}">■</span> ${k.name}</span>`).join("")}</div>`;
+}
+
+async function solarAnalysis(el) {
+  const { act, M, ym } = SOL.last, today = todayISO();
+  const codes = M.codes, kw = Object.fromEntries(act.map((b) => [b.block, Number(b.kw_installed)]));
+  const kwTot = codes.reduce((a, b) => a + kw[b], 0);
+  el.innerHTML = `<p class="muted">Loading charts…</p>`;
+  const hist = await solarHistory(M.days[M.days.length - 1] < today ? M.days[M.days.length - 1] : today);
+  const G = genSeries(hist, codes, kw);
+  const vis = M.days.filter((d) => d <= today);
+  const xl = vis.map((d) => String(+d.slice(8)));
+  if (!Object.keys(G).length) { el.innerHTML = `<div class="empty">Charts will appear after two evenings of readings (units = today's reading − yesterday's).</div>`; return; }
+  const dayVal = (b, d) => (G[b + d] ? G[b + d].v / G[b + d].gap : null); // per-day units (spread over gap days)
+
+  // 1. Daily trend: total of blocks read + 7-day average + expected
+  const tot = vis.map((d, i) => { const vals = codes.map((b) => dayVal(b, d)).filter((v) => v != null); return { x: i, y: vals.length ? vals.reduce((a, v) => a + v, 0) * (codes.length / vals.length) : null, label: fmtDate(d + "T12:00:00+05:30"), n: vals.length }; });
+  const ma = tot.map((p, i) => { const w = tot.slice(Math.max(0, i - 6), i + 1).filter((x) => x.y != null); return { x: i, y: w.length >= 3 ? w.reduce((a, x) => a + x.y, 0) / w.length : null, label: p.label }; });
+  const c1 = lineSvg({ series: [{ name: "Daily units (all blocks)", color: "#16a34a", pts: tot, width: 2.6 }, { name: "7-day average", color: "#0f172a", pts: ma, dash: "7 5", dots: false, width: 2 }],
+    xLabels: xl, yTitle: "units", refLines: [{ y: kwTot * NORMAL_YIELD, label: `expected ≈ ${Math.round(kwTot * NORMAL_YIELD)}`, color: "#d97706" }] });
+
+  // 2. Per-block lines (units per kW → fair comparison of big and small blocks)
+  const perKw = SOL.perKw !== false;
+  const bser = codes.map((b, i) => ({ name: `Block ${b}`, color: BCOL[i % BCOL.length], r: 2.5,
+    pts: vis.map((d, x) => { const v = dayVal(b, d); return { x, y: v == null ? null : perKw ? v / kw[b] : v, label: fmtDate(d + "T12:00:00+05:30") }; }) }));
+  const c2 = lineSvg({ series: bser, xLabels: xl, yTitle: perKw ? "units/kW" : "units", fmt: (v) => (perKw ? v.toFixed(1) : Math.round(v)),
+    refLines: perKw ? [{ y: NORMAL_YIELD, label: `normal ≈ ${NORMAL_YIELD}`, color: "#d97706" }] : [] });
+
+  // 3. Cumulative this month vs last month
+  const prevYm = monthKey(addDays(ym + "-01", -1));
+  const cum = (days) => { let s = 0; return days.map((d, i) => { const v = codes.reduce((a, b) => a + (G[b + d]?.v || 0), 0); s += v; return { x: i, y: s, label: fmtDate(d + "T12:00:00+05:30") }; }); };
+  const pDays = monthDays(prevYm);
+  const thisCum = cum(vis), lastCum = cum(pDays);
+  const hasLast = lastCum[lastCum.length - 1].y > 0;
+  const c3 = lineSvg({ series: [{ name: monthLabel(ym), color: "#2563eb", pts: thisCum, width: 3, dots: false },
+    ...(hasLast ? [{ name: monthLabel(prevYm), color: "#94a3b8", pts: lastCum, dash: "6 5", dots: false }] : [])],
+    xLabels: Array.from({ length: Math.max(vis.length, hasLast ? pDays.length : 0) }, (_, i) => String(i + 1)), yTitle: "units" });
+  const sameDayLast = hasLast ? lastCum[Math.min(vis.length, pDays.length) - 1].y : null;
+  const cmpTxt = hasLast && sameDayLast ? (() => { const d = ((thisCum[thisCum.length - 1].y - sameDayLast) / sameDayLast) * 100;
+    return `By day ${vis.length}: <b>${n2(thisCum[thisCum.length - 1].y, 0)}</b> units vs <b>${n2(sameDayLast, 0)}</b> last month (<b style="color:${d >= 0 ? "#16a34a" : "#dc2626"}">${d >= 0 ? "+" : ""}${d.toFixed(1)}%</b>)`; })() : "Last month has no readings yet – comparison will appear next month.";
+
+  // 4. Block performance (units per kW per day this month)
+  const perf = codes.map((b, i) => { const ds = vis.filter((d) => G[b + d]); const units = ds.reduce((a, d) => a + G[b + d].v, 0), dd = ds.reduce((a, d) => a + G[b + d].gap, 0);
+    return { b, v: dd ? units / dd / kw[b] : null }; });
+  const okv = perf.filter((p) => p.v != null), avg = okv.length ? okv.reduce((a, p) => a + p.v, 0) / okv.length : null;
+  const c4 = hbarSvg(perf.map((p) => ({ label: `Block ${p.b}`, v: p.v,
+    color: p.v == null ? "#cbd5e1" : avg && p.v < avg * 0.8 ? "#dc2626" : avg && p.v < avg * 0.9 ? "#f59e0b" : "#16a34a",
+    note: p.v != null && avg && p.v < avg * 0.8 ? "check / clean panels" : "" })), { avg, unit: "units/kW/day" });
+  const weak = perf.filter((p) => p.v != null && avg && p.v < avg * 0.8).map((p) => p.b);
+
+  // 5. Last 12 months
+  const months = Array.from({ length: 12 }, (_, i) => monthKey(addDays(ym + "-15", -30.4 * (11 - i) | 0)));
+  const uniq = [...new Set(months)];
+  const mTot = uniq.map((mk) => { let u = 0, dd = 0; codes.forEach((b) => monthDays(mk).forEach((d) => { if (G[b + d]) { u += G[b + d].v; dd += G[b + d].gap / codes.length; } })); return { mk, u, perKw: dd ? u / dd / kwTot : null }; });
+  const maxU = Math.max(1, ...mTot.map((x) => x.u)) * 1.12;
+  const W5 = 1000, H5 = 230, bw5 = (W5 - 60) / uniq.length, Y5 = (v) => 14 + (1 - v / maxU) * (H5 - 44);
+  const c5 = `<svg viewBox="0 0 ${W5} ${H5}" style="width:100%;height:auto">${[0, 0.5, 1].map((f) => `<line x1="46" x2="${W5}" y1="${Y5(maxU * f)}" y2="${Y5(maxU * f)}" stroke="#e2e8f0"/><text x="41" y="${Y5(maxU * f) + 4}" font-size="11" text-anchor="end" fill="#64748b">${Math.round(maxU * f)}</text>`).join("")}
+    ${mTot.map((x, i) => `<rect x="${50 + i * bw5 + 6}" y="${Y5(x.u)}" width="${bw5 - 12}" height="${H5 - 30 - Y5(x.u)}" rx="4" fill="${x.mk === ym ? "#2563eb" : "#93c5fd"}"><title>${monthLabel(x.mk)}: ${n2(x.u, 0)} units${x.perKw ? ` · ${x.perKw.toFixed(2)} units/kW/day` : ""}</title></rect>
+      ${x.u ? `<text x="${50 + i * bw5 + bw5 / 2}" y="${Y5(x.u) - 4}" font-size="11" text-anchor="middle" fill="#334155">${n2(x.u, 0)}</text>` : ""}
+      <text x="${50 + i * bw5 + bw5 / 2}" y="${H5 - 10}" font-size="11" text-anchor="middle" fill="#64748b">${monthLabel(x.mk)}</text>`).join("")}</svg>`;
+
+  // 6. Reading discipline this month
+  const disc = codes.map((b) => { const o = { label: `Block ${b}`, ontime: 0, late: 0, nr: 0, miss: 0 };
+    vis.forEach((d) => { const c = M.cell[b + d]; if (!c) { if (d < today) o.miss++; } else if (c.reading_kwh == null) o.nr++; else if ((c.flags || []).includes("LATE")) o.late++; else o.ontime++; }); return o; });
+  const c6 = stackSvg(disc, [{ k: "ontime", name: "Read on time", color: "#16a34a" }, { k: "late", name: "Late", color: "#f59e0b" }, { k: "nr", name: "Could not read", color: "#a855f7" }, { k: "miss", name: "Missing", color: "#dc2626" }]);
+
+  // 7. Share of this month's units by block
+  const share = codes.map((b, i) => ({ b, u: vis.reduce((a, d) => a + (G[b + d]?.v || 0), 0), c: BCOL[i] }));
+  const sTot = share.reduce((a, s) => a + s.u, 0) || 1;
+  const c7 = `<div style="display:flex;height:34px;border-radius:8px;overflow:hidden">${share.map((s) => `<div title="Block ${s.b}: ${n2(s.u, 0)} units (${((s.u / sTot) * 100).toFixed(1)}%)" style="width:${(s.u / sTot) * 100}%;background:${s.c};color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center">${s.u / sTot > 0.05 ? s.b : ""}</div>`).join("")}</div>
+    <div class="row" style="gap:10px;font-size:12px;margin-top:6px">${share.map((s) => `<span><span style="color:${s.c}">■</span> ${s.b}: ${n2(s.u, 0)} (${((s.u / sTot) * 100).toFixed(0)}%) · ${n2(kw[s.b], 2)} kW</span>`).join("")}</div>`;
+
+  el.innerHTML = `
+    <div class="card"><h3>📈 Daily generation trend · ${monthLabel(ym)}</h3>
+      <p class="help">Green = units per day for the whole society (if a block was not read, the day is estimated from the blocks that were). Black dashed = 7-day average. Orange = expected on a sunny day (${kwTot.toFixed(1)} kW × ${NORMAL_YIELD}).</p>${c1}</div>
+    <div class="card" id="ch2"><h3>📊 Block-wise generation · ${monthLabel(ym)}</h3>
+      <div class="row" style="gap:6px;margin-bottom:6px"><button class="btn xs ${perKw ? "" : "s"}" onclick="SOL.perKw=true;solarAnalysis(document.getElementById('solAna'))">Units per kW (compare fairly)</button>
+        <button class="btn xs ${perKw ? "s" : ""}" onclick="SOL.perKw=false;solarAnalysis(document.getElementById('solAna'))">Total units</button></div>
+      ${c2}${legendHtml(bser, "ch2")}<p class="help">Tap a block name to hide/show its line. A block whose line stays below the others needs panel cleaning or a check.</p></div>
+    <div>
+      <div class="card"><h3>🏁 Block performance · ${monthLabel(ym)}</h3>${c4}
+        <p class="help">${weak.length ? `⚠️ <b>Block ${weak.join(", ")}</b> ${weak.length > 1 ? "are" : "is"} more than 20% below the society average – check for dust, shade or a fault.` : "All blocks are close to the society average."}</p></div>
+      <div class="card"><h3>📈 This month vs last month (cumulative)</h3>${c3}<p class="help">${cmpTxt}</p></div>
+    </div>
+    <div class="card"><h3>🗓️ Monthly generation – last 12 months</h3>${c5}<p class="help">Hover a bar for units per kW per day. Winter and monsoon months are normally lower.</p></div>
+    <div>
+      <div class="card"><h3>👮 Reading discipline · ${monthLabel(ym)}</h3>${c6}</div>
+      <div class="card"><h3>🧩 Share of units by block · ${monthLabel(ym)}</h3>${c7}<p class="help">Bigger systems (D, E, F, H, I ≈ 5.7–6 kW) should give a bigger share.</p></div>
+    </div>`;
 }

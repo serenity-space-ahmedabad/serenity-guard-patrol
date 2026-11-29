@@ -149,10 +149,11 @@
   .numdisp { font-family:ui-monospace,monospace; font-size:44px; font-weight:900; text-align:right; background:#000; color:#4ade80; border:3px solid var(--line);
     border-radius:16px; padding:10px 14px; letter-spacing:1px; } .numdisp small { font-size:16px; color:var(--muted); margin-left:8px; }
   .numdisp.bad { color:#f87171; border-color:var(--red); } .numdisp.warnc { color:#fbbf24; border-color:var(--amber); }
-  .diff { text-align:center; font-size:20px; margin:8px 0; } .diff.good b { color:#4ade80; } .diff.warnc b { color:#fbbf24; }
+  .diff { text-align:center; font-size:20px; margin:6px 0; min-height:28px; } .diff.bad { color:#f87171; font-weight:800; } .diff.good b { color:#4ade80; } .diff.warnc b { color:#fbbf24; }
   .keypad { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
   .key { font-size:32px; font-weight:900; padding:16px 0; border-radius:16px; border:2px solid var(--line); background:var(--card); color:var(--text); }
-  .key:active { background:#0c4a6e; }
+  .key:active { background:#0c4a6e; } .key.del { background:#7f1d1d; border-color:#b91c1c; }
+  .key { touch-action:manipulation; user-select:none; -webkit-user-select:none; }
   .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
   .chip2 { border:2px solid var(--line); background:var(--card); color:var(--text); border-radius:999px; padding:10px 14px; font-size:17px; font-weight:700; }
   .chip2.on { border-color:var(--blue); background:#0c4a6e; }

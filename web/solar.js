@@ -8,7 +8,7 @@ const ST = {
     prev: "Last reading", firstReading: "First reading for this block", step1: "Take a photo of the meter", retake: "Take again",
     photoOk: "Photo taken", step2: "Type the meter reading (kWh)", today: "Today's units", save: "Save reading",
     cantRead: "Could not read the meter", why: "Why could you not read it?", r_LOCKED: "Room locked", r_METER_FAULT: "Meter not working",
-    r_DISPLAY_OFF: "Display off / blank", r_OTHER: "Something else", lowerWarn: "This is LOWER than the last reading! Please check the meter again.",
+    r_DISPLAY_OFF: "Display off / blank", r_OTHER: "Something else", lowerWarn: "This is LOWER than the last reading! Please check the meter again.", lowerShort: "Lower than last reading",
     lowerWhy: "If it is really lower, choose why:", lw_reset: "Meter changed / reset", lw_unsure: "Not sure", highWarn: "This looks too HIGH. Please check the digits again.",
     highOk: "Yes, it is correct", needPhoto: "First take a photo of the meter", needValue: "Type the reading", savedUnits: "Saved · +{u} units",
     saved: "Saved", allDone: "All 9 blocks done. Thank you!", home: "Home", allBlocks: "All blocks", notes: "Note (optional)",
@@ -22,7 +22,7 @@ const ST = {
     prev: "पिछली रीडिंग", firstReading: "इस ब्लॉक की पहली रीडिंग", step1: "मीटर की फोटो लें", retake: "फिर से लें",
     photoOk: "फोटो हो गई", step2: "मीटर की रीडिंग डालें (kWh)", today: "आज की बिजली", save: "रीडिंग सेव करें",
     cantRead: "रीडिंग नहीं ले पाए", why: "रीडिंग क्यों नहीं ले पाए?", r_LOCKED: "कमरा बंद है", r_METER_FAULT: "मीटर खराब है",
-    r_DISPLAY_OFF: "डिस्प्ले बंद / खाली", r_OTHER: "कुछ और", lowerWarn: "यह पिछली रीडिंग से कम है! मीटर फिर से देखें।",
+    r_DISPLAY_OFF: "डिस्प्ले बंद / खाली", r_OTHER: "कुछ और", lowerWarn: "यह पिछली रीडिंग से कम है! मीटर फिर से देखें।", lowerShort: "पिछली रीडिंग से कम",
     lowerWhy: "अगर सच में कम है, तो कारण चुनें:", lw_reset: "मीटर बदला / रीसेट हुआ", lw_unsure: "पता नहीं", highWarn: "यह बहुत ज़्यादा लग रहा है। अंक फिर से देखें।",
     highOk: "हाँ, यह सही है", needPhoto: "पहले मीटर की फोटो लें", needValue: "रीडिंग डालें", savedUnits: "सेव हो गया · +{u} यूनिट",
     saved: "सेव हो गया", allDone: "सभी 9 ब्लॉक पूरे। धन्यवाद!", home: "होम", allBlocks: "सभी ब्लॉक", notes: "नोट (ज़रूरी नहीं)",
@@ -36,7 +36,7 @@ const ST = {
     prev: "છેલ્લું રીડિંગ", firstReading: "આ બ્લોકનું પહેલું રીડિંગ", step1: "મીટરનો ફોટો લો", retake: "ફરી લો",
     photoOk: "ફોટો થઈ ગયો", step2: "મીટરનું રીડિંગ નાખો (kWh)", today: "આજની વીજળી", save: "રીડિંગ સેવ કરો",
     cantRead: "રીડિંગ લઈ શક્યા નહીં", why: "રીડિંગ કેમ ન લઈ શક્યા?", r_LOCKED: "રૂમ બંધ છે", r_METER_FAULT: "મીટર ખરાબ છે",
-    r_DISPLAY_OFF: "ડિસ્પ્લે બંધ / ખાલી", r_OTHER: "બીજું કંઈક", lowerWarn: "આ છેલ્લા રીડિંગથી ઓછું છે! મીટર ફરી જુઓ.",
+    r_DISPLAY_OFF: "ડિસ્પ્લે બંધ / ખાલી", r_OTHER: "બીજું કંઈક", lowerWarn: "આ છેલ્લા રીડિંગથી ઓછું છે! મીટર ફરી જુઓ.", lowerShort: "છેલ્લા રીડિંગથી ઓછું",
     lowerWhy: "જો ખરેખર ઓછું હોય, તો કારણ પસંદ કરો:", lw_reset: "મીટર બદલાયું / રીસેટ થયું", lw_unsure: "ખબર નથી", highWarn: "આ ખૂબ વધારે લાગે છે. આંકડા ફરી જુઓ.",
     highOk: "હા, આ સાચું છે", needPhoto: "પહેલા મીટરનો ફોટો લો", needValue: "રીડિંગ નાખો", savedUnits: "સેવ થયું · +{u} યુનિટ",
     saved: "સેવ થયું", allDone: "બધા 9 બ્લોક પૂર્ણ. આભાર!", home: "હોમ", allBlocks: "બધા બ્લોક", notes: "નોંધ (જરૂરી નથી)",
@@ -130,15 +130,44 @@ function openBlock(code) {
   renderBlock();
   say("solarBlock", () => code);
 }
-function renderBlock(msg) {
-  const { b } = SR, t = b.today;
+// numbers for the typed value (used by the full screen and by quick updates while typing)
+function numState() {
+  const { b } = SR;
   const v = SR.value === "" ? null : Number(SR.value);
   const days = b.prev_date ? Math.max(1, Math.round((new Date(home.solar.date) - new Date(b.prev_date)) / 864e5)) : 1;
   const diff = v != null && b.prev_kwh != null ? +(v - Number(b.prev_kwh)).toFixed(2) : null;
   const enough = b.prev_kwh != null && SR.value.split(".")[0].length >= String(Math.floor(Number(b.prev_kwh))).length;
   const lower = diff != null && diff < 0 && enough;
   const high = diff != null && diff > home.solar.max_per_kw * Number(b.kw) * days;
+  return { days, diff, lower, high };
+}
+const numDispHtml = () => {
+  const { lower, high } = numState();
+  return `<div class="numdisp ${lower ? "bad" : high ? "warnc" : ""}">${SR.value ? fmtNumTyped(SR.value) : "<span style='opacity:.35'>0</span>"}<small>kWh</small></div>`;
+};
+const diffHtml = () => {
+  const { days, diff, lower, high } = numState();
+  if (lower) return `<div class="diff bad">⚠️ ${st("lowerShort")}</div>`;
+  return diff != null && diff >= 0 ? `<div class="diff ${high ? "warnc" : "good"}">${st("today")}: <b>+${fmtNum(diff)}</b> ${st("units")}${days > 1 ? ` (${days} days)` : ""}</div>` : `<div class="diff"></div>`;
+};
+const warnHtml = () => {
+  const { lower, high } = numState();
+  return `${lower ? `<div class="warn">⚠️ ${st("lowerWarn")}<div style="margin-top:8px">${st("lowerWhy")}</div>
+      <div class="chips">${[["lw_reset", "🔄"], ["lw_unsure", "❓"]].map(([k, i]) => `<button data-nobusy class="chip2 ${SR.lowerWhy === k ? "on" : ""}" onclick="SR.lowerWhy='${k}';updateNum()">${i} ${st(k)}</button>`).join("")}</div></div>` : ""}
+    ${high ? `<div class="warn">⚠️ ${st("highWarn")}<div class="chips"><button data-nobusy class="chip2 ${SR.highOk ? "on" : ""}" onclick="SR.highOk=!SR.highOk;updateNum()">✅ ${st("highOk")}</button></div></div>` : ""}`;
+};
+const notesHtml = () => NOTE_CHIPS.map(([k, i]) => `<button data-nobusy class="chip2 ${SR.note.includes(k) ? "on" : ""}" onclick="toggleNote('${k}')">${i} ${st(k)}</button>`).join("");
+// update only the number, units line and warnings – the screen does not move while typing
+function updateNum() {
+  if (!$("numDisp")) return renderBlock();
+  $("numDisp").innerHTML = numDispHtml(); $("diffLine").innerHTML = diffHtml(); $("warnArea").innerHTML = warnHtml();
+  const m = $("blockMsg"); if (m) m.textContent = "";
+}
+
+function renderBlock(msg) {
+  const { b } = SR, t = b.today;
   const locked = t && t.source === "admin";
+  const keep = $("solar").style.display === "block" && $("numDisp") ? $("solar").scrollTop : null;
   solarShow(`<div class="shead"><button data-nobusy class="mid" onclick="openSolar(true)">⬅️ ${st("allBlocks")}</button>
       <div class="stitle">☀️ ${st("title")}</div></div>
     <div class="bhead"><div class="bigL">${b.block}</div><div><div class="bname">${blockName(b.block)}</div>
@@ -152,20 +181,20 @@ function renderBlock(msg) {
         <button class="btn ghost" style="margin-top:8px" onclick="meterPhoto()">🔄 ${st("retake")}</button></div></div>`
       : `<button class="big" style="background:var(--blue);color:#082f49;box-shadow:0 6px 0 #0369a1" onclick="meterPhoto()"><span class="i">📷</span>${st("step1")}</button>`}
 
-    <div class="stepT">2️⃣ ${st("step2")}</div>
-    <div class="numdisp ${lower ? "bad" : high ? "warnc" : ""}">${SR.value ? fmtNumTyped(SR.value) : "<span style='opacity:.35'>0</span>"}<small>kWh</small></div>
-    ${diff != null && diff >= 0 ? `<div class="diff ${high ? "warnc" : "good"}">${st("today")}: <b>+${fmtNum(diff)}</b> ${st("units")}${days > 1 ? ` (${days} days)` : ""}</div>` : ""}
-    ${lower ? `<div class="warn">⚠️ ${st("lowerWarn")}<div style="margin-top:8px">${st("lowerWhy")}</div>
-        <div class="chips">${[["lw_reset", "🔄"], ["lw_unsure", "❓"]].map(([k, i]) => `<button data-nobusy class="chip2 ${SR.lowerWhy === k ? "on" : ""}" onclick="SR.lowerWhy='${k}';renderBlock()">${i} ${st(k)}</button>`).join("")}</div></div>` : ""}
-    ${high ? `<div class="warn">⚠️ ${st("highWarn")}<div class="chips"><button data-nobusy class="chip2 ${SR.highOk ? "on" : ""}" onclick="SR.highOk=!SR.highOk;renderBlock()">✅ ${st("highOk")}</button></div></div>` : ""}
+    <div class="stepT" id="step2">2️⃣ ${st("step2")}</div>
+    <div id="numDisp">${numDispHtml()}</div>
+    <div id="diffLine">${diffHtml()}</div>
     <div class="keypad">${["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "⌫"].map((k) =>
-      `<button data-nobusy class="key" onclick="keyPress('${k}')">${k}</button>`).join("")}</div>
+      `<button data-nobusy class="key ${k === "⌫" ? "del" : ""}" onclick="keyPress('${k}')">${k}</button>`).join("")}</div>
+    <div id="warnArea">${warnHtml()}</div>
 
     <div class="stepT">📝 ${st("notes")}</div>
-    <div class="chips">${NOTE_CHIPS.map(([k, i]) => `<button data-nobusy class="chip2 ${SR.note.includes(k) ? "on" : ""}" onclick="toggleNote('${k}')">${i} ${st(k)}</button>`).join("")}</div>
-    ${msg ? `<p style="color:#fca5a5;font-weight:800;text-align:center;font-size:18px">${esc(msg)}</p>` : ""}
+    <div class="chips" id="noteChips">${notesHtml()}</div>
+    <p id="blockMsg" style="color:#fca5a5;font-weight:800;text-align:center;font-size:18px">${msg ? esc(msg) : ""}</p>
     ${locked ? `<div class="okbar">🔒 ${st("committeeSaved")}</div>` : `<button class="big" onclick="saveSolar()"><span class="i">✅</span>${st("save")}</button>
     <button class="btn ghost" onclick="cantRead()">🚫 ${st("cantRead")}</button>`}`);
+  if (keep != null) $("solar").scrollTop = keep;
+  if (msg) $("blockMsg").scrollIntoView({ block: "center" });
 }
 const fmtNumTyped = (s) => { const [i, d] = s.split("."); const ii = i ? Number(i).toLocaleString("en-IN") : "0"; return d !== undefined ? `${ii}.${d}` : ii; };
 function keyPress(k) {
@@ -175,9 +204,9 @@ function keyPress(k) {
   else { if (v.includes(".") && v.split(".")[1].length >= 2) return; if (v.replace(".", "").length >= 9) return; v = v === "0" ? k : v + k; }
   navigator.vibrate?.(15);
   SR.value = v; SR.lowerWhy = null; SR.highOk = false;
-  renderBlock();
+  updateNum();
 }
-function toggleNote(k) { SR.note = SR.note.includes(k) ? SR.note.filter((x) => x !== k) : [...SR.note, k]; renderBlock(); }
+function toggleNote(k) { SR.note = SR.note.includes(k) ? SR.note.filter((x) => x !== k) : [...SR.note, k]; $("noteChips").innerHTML = notesHtml(); }
 
 // Meter photo (live camera, server time burned in, torch for dark meter rooms)
 async function meterPhoto() {
