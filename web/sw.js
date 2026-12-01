@@ -1,7 +1,23 @@
 // Serenity Space Patrol service worker: installable app + phone alerts. Always uses the network for pages and data.
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
-self.addEventListener("fetch", () => {});
+// Network first; if the phone is offline, show the last copy of the app screens (never cached: data, photos, login)
+const SHELL = "ssp-shell-v1";
+self.addEventListener("fetch", (e) => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== "GET" || u.origin !== self.location.origin) return;
+  e.respondWith((async () => {
+    try {
+      const r = await fetch(e.request);
+      if (r.ok) { const c = await caches.open(SHELL); c.put(e.request, r.clone()); }
+      return r;
+    } catch (err) {
+      const hit = await caches.match(e.request, { ignoreSearch: true });
+      if (hit) return hit;
+      throw err;
+    }
+  })());
+});
 
 self.addEventListener("push", (e) => {
   let d = {};

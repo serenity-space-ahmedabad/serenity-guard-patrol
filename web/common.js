@@ -105,3 +105,47 @@
   window.SSP = { hadLogin, sb, domain, fmtDate, fmtTime, fmtDateTime, isoDateIST, syncServer, serverNow, esc, toast,
                  FLAG_TEXT, FRAUD_FLAGS, guardEmail: (code) => `${code.trim().toLowerCase()}@${domain}` };
 })();
+
+// ---------- "Install app" button (Android/desktop Chrome prompt, iPhone instructions) ----------
+(function () {
+  const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (standalone()) return;
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const L = (document.documentElement.lang || "en").slice(0, 2);
+  const lang = (() => { try { return localStorage.getItem("ssp_lang") || L; } catch (e) { return L; } })();
+  const T = {
+    en: { btn: "📲 Install app", ios: "To install on iPhone: tap <b>Share</b> <span style='font-size:20px'>⎋</span> at the bottom of Safari, then <b>Add to Home Screen</b>.", ok: "OK",
+          other: "Open this link in <b>Chrome</b>, then tap <b>⋮</b> (top right) → <b>Install app</b> / <b>Add to Home screen</b>." },
+    hi: { btn: "📲 ऐप इंस्टॉल करें", ios: "iPhone पर: Safari में नीचे <b>Share</b> दबाएँ, फिर <b>Add to Home Screen</b>।", ok: "ठीक है",
+          other: "यह लिंक <b>Chrome</b> में खोलें, फिर ऊपर दाएँ <b>⋮</b> → <b>Install app</b> / <b>Add to Home screen</b> दबाएँ।" },
+    gu: { btn: "📲 ઍપ ઇન્સ્ટોલ કરો", ios: "iPhone પર: Safari માં નીચે <b>Share</b> દબાવો, પછી <b>Add to Home Screen</b>.", ok: "બરાબર",
+          other: "આ લિંક <b>Chrome</b> માં ખોલો, પછી ઉપર જમણે <b>⋮</b> → <b>Install app</b> / <b>Add to Home screen</b> દબાવો." },
+  }[["hi", "gu"].includes(lang) ? lang : "en"];
+  let deferred = null;
+  const btn = document.createElement("button");
+  btn.id = "installBtn"; btn.setAttribute("data-nobusy", ""); btn.innerHTML = T.btn;
+  btn.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:14px;white-space:nowrap;z-index:9999;border:0;border-radius:999px;padding:12px 18px;font:700 16px system-ui,sans-serif;" +
+    "background:#facc15;color:#422006;box-shadow:0 4px 14px rgba(0,0,0,.35);display:none;cursor:pointer";
+  const help = (html) => {
+    const o = document.createElement("div");
+    o.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10000;display:flex;align-items:flex-end;justify-content:center;padding:16px";
+    o.innerHTML = `<div style="background:#fff;color:#0f172a;border-radius:16px;padding:20px;max-width:420px;font:17px/1.5 system-ui,sans-serif">${html}
+      <button style="margin-top:14px;width:100%;padding:12px;border:0;border-radius:10px;background:#0f172a;color:#fff;font-weight:700;font-size:16px">${T.ok}</button></div>`;
+    o.onclick = () => o.remove(); document.body.appendChild(o);
+  };
+  btn.onclick = async () => {
+    if (deferred) { deferred.prompt(); const r = await deferred.userChoice; deferred = null; if (r.outcome === "accepted") btn.remove(); return; }
+    help(ios ? T.ios : T.other);
+  };
+  // small ✕ to hide the button for 7 days (so it never covers a guard's work)
+  const x = document.createElement("span"); x.textContent = " ✕"; x.style.cssText = "margin-left:10px;padding:0 4px;opacity:.7";
+  x.onclick = (e) => { e.stopPropagation(); try { localStorage.setItem("ssp_install_hide", String(Date.now() + 7 * 864e5)); } catch (er) {} btn.remove(); };
+  btn.appendChild(x);
+  const hidden = () => { try { return Number(localStorage.getItem("ssp_install_hide") || 0) > Date.now(); } catch (e) { return false; } };
+  const show = () => { if (hidden()) return; if (!document.body.contains(btn)) document.body.appendChild(btn); btn.style.display = "block"; };
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; show(); });
+  addEventListener("appinstalled", () => btn.remove());
+  // iPhone never fires the prompt – show the button with instructions instead
+  if (ios) addEventListener("load", show);
+})();
