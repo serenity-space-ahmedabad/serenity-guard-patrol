@@ -30,6 +30,21 @@ const TXT: Record<string, Record<string, (p: string, t: string) => [string, stri
     hi: (p, t) => ["⏰ सोलर रीडिंग बाकी", `अभी ${p} ब्लॉक बाकी हैं। ${t} तक पूरा करें।`],
     gu: (p, t) => ["⏰ સોલર રીડિંગ બાકી", `હજી ${p} બ્લોક બાકી છે. ${t} સુધી પૂરું કરો.`],
   },
+  plant: {
+    en: () => ["🔧 Water plant round", "Check borewell motors, pressure pumps and tank now."],
+    hi: () => ["🔧 पानी मोटर राउंड", "अभी बोरवेल मोटर, प्रेशर पंप और टंकी जाँचें।"],
+    gu: () => ["🔧 પાણી મોટર રાઉન્ડ", "હમણાં બોરવેલ મોટર, પ્રેશર પંપ અને ટાંકી તપાસો."],
+  },
+  hk_att: {
+    en: (p, t) => ["📸 Attendance photo", `Take today's attendance photo before ${t}.`],
+    hi: (p, t) => ["📸 हाज़िरी फोटो", `${t} से पहले आज की हाज़िरी फोटो लें।`],
+    gu: (p, t) => ["📸 હાજરી ફોટો", `${t} પહેલાં આજનો હાજરી ફોટો લો.`],
+  },
+  hk_tasks: {
+    en: (p) => ["🧹 Cleaning work pending", `${p} cleaning jobs are still pending. Open the app.`],
+    hi: (p) => ["🧹 सफाई काम बाकी", `${p} सफाई काम अभी बाकी हैं। ऐप खोलें।`],
+    gu: (p) => ["🧹 સફાઈ કામ બાકી", `${p} સફાઈ કામ હજી બાકી છે. ઍપ ખોલો.`],
+  },
   test: {
     en: () => ["🔔 Alerts are on", "You will get a ring when a round starts."],
     hi: () => ["🔔 अलर्ट चालू हैं", "राउंड शुरू होने पर घंटी बजेगी।"],
@@ -59,15 +74,17 @@ Deno.serve(async (req) => {
     let place: Record<string, unknown> | null = null;
     let dueEnd = "";
     let solarLeft = "";
-    const isSolar = body.kind === "solar" || body.kind === "solar_remind";
+    const isHk = body.kind === "hk_att" || body.kind === "hk_tasks";
+    const isSolar = body.kind === "solar" || body.kind === "solar_remind" || body.kind === "plant" || isHk;
     if (testGuard) {
       guardIds = [testGuard];
     } else if (isSolar) {
       // evening solar reading: alert every active guard
       solarLeft = String(Math.max(0, Number(body.total ?? 9) - Number(body.done ?? 0)));
       const { data: we } = await sb.from("app_settings").select("value").eq("key", "solar_window_end").maybeSingle();
-      dueEnd = we?.value ?? "";
-      guardIds = ((await sb.from("guards").select("id").eq("active", true)).data ?? []).map((g) => g.id);
+      dueEnd = isHk ? (body.label ?? "") : (we?.value ?? "");
+      // housekeeping alerts go to supervisors; guard alerts to guards
+      guardIds = ((await sb.from("guards").select("id").eq("active", true).in("role", isHk ? ["hk_supervisor", "both"] : ["guard", "both"])).data ?? []).map((g) => g.id);
     } else {
       const { data: r } = await sb.from("rounds").select("id, route_id, due_end, assigned_guard").eq("id", body.round_id).single();
       if (!r) return json({ error: "round not found" }, 404);
@@ -80,7 +97,7 @@ Deno.serve(async (req) => {
       place = (rcs ?? []).map((x: any) => x.checkpoints).find((c: any) => c?.active && !doneIds.has(c.id)) ?? null;
       if (!place && body.kind === "remind") return json({ ok: true, skipped: "round complete" });
       if (r.assigned_guard) guardIds = [r.assigned_guard];
-      else guardIds = ((await sb.from("guards").select("id").eq("active", true)).data ?? []).map((g) => g.id);
+      else guardIds = ((await sb.from("guards").select("id").eq("active", true).in("role", ["guard", "both"])).data ?? []).map((g) => g.id);
     }
 
     const { data: subs } = await sb.from("push_subscriptions").select("*").in("guard_id", guardIds.length ? guardIds : ["00000000-0000-0000-0000-000000000000"]);
@@ -90,7 +107,7 @@ Deno.serve(async (req) => {
       const kind = TXT[body.kind] ? body.kind : "start";
       const [title, text] = isSolar ? TXT[kind][lang](solarLeft, dueEnd)
         : TXT[kind][lang](place ? pick(place, "name", lang) : "", dueEnd ? hhmm(dueEnd) : "");
-      const payload = JSON.stringify({ title, body: text, tag: isSolar ? `solar-${kind}` : `round-${body.round_id ?? "test"}`, url: "./" });
+      const payload = JSON.stringify({ title, body: text, tag: isSolar ? `${kind}-${body.label ?? ""}` : `round-${body.round_id ?? "test"}`, url: "./" });
       try {
         await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload,
           { TTL: 1800, urgency: "high" });

@@ -330,14 +330,15 @@ function genSeries(hist, codes, kwOf) {
 }
 
 // generic SVG line chart: series = [{name, color, pts:[{x(index), y, label}], dash, width}]
-function lineSvg({ series, xLabels, H = 240, yMax, yTitle = "", refLines = [], fmt = (v) => Math.round(v) }) {
+function lineSvg({ series, xLabels, H = 240, yMax, yMin = 0, yTitle = "", refLines = [], fmt = (v) => Math.round(v) }) {
   const W = 1000, padL = 46, padR = 12, top = 14, bottom = 26, n = xLabels.length;
   const all = series.flatMap((s) => s.pts.map((p) => p.y)).concat(refLines.map((r) => r.y));
   const max = yMax || Math.max(1, ...all) * 1.12;
   const X = (i) => padL + (n <= 1 ? 0 : (i * (W - padL - padR)) / (n - 1));
-  const Y = (v) => top + (1 - v / max) * (H - top - bottom);
-  const grid = [0, 0.25, 0.5, 0.75, 1].map((f) => `<line x1="${padL}" x2="${W - padR}" y1="${Y(max * f)}" y2="${Y(max * f)}" stroke="#e2e8f0"/>
-    <text x="${padL - 5}" y="${Y(max * f) + 4}" font-size="11" text-anchor="end" fill="#64748b">${fmt(max * f)}</text>`).join("");
+  const Y = (v) => top + (1 - (v - yMin) / (max - yMin)) * (H - top - bottom);
+  const gv = (f) => yMin + (max - yMin) * f;
+  const grid = [0, 0.25, 0.5, 0.75, 1].map((f) => `<line x1="${padL}" x2="${W - padR}" y1="${Y(gv(f))}" y2="${Y(gv(f))}" stroke="#e2e8f0"/>
+    <text x="${padL - 5}" y="${Y(gv(f)) + 4}" font-size="11" text-anchor="end" fill="#64748b">${fmt(gv(f))}</text>`).join("");
   const step = Math.ceil(n / 16);
   const xl = xLabels.map((l, i) => (i % step === 0 || i === n - 1 ? `<text x="${X(i)}" y="${H - 8}" font-size="10.5" text-anchor="middle" fill="#64748b">${l}</text>` : "")).join("");
   const refs = refLines.map((r) => `<line x1="${padL}" x2="${W - padR}" y1="${Y(r.y)}" y2="${Y(r.y)}" stroke="${r.color || "#94a3b8"}" stroke-dasharray="6 5"/>

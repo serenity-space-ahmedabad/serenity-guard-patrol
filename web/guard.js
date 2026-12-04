@@ -254,19 +254,27 @@ function renderLogin(msg) {
     boot();
   };
 }
-async function logout() { window.speechSynthesis?.cancel(); await sb.auth.signOut(); home = null; openSeen = null; lastSpoken = ""; renderLogin(); }
+async function logout() { window.speechSynthesis?.cancel(); await sb.auth.signOut(); home = null; ROLE = undefined; HK = null; openSeen = null; lastSpoken = ""; renderLogin(); }
 
 // ====================== HOME ======================
+let ROLE;   // guard / hk_supervisor / both
 async function loadHome() {
   const { data, error } = await sb.rpc("guard_home", { p_device_id: deviceId });
   if (error) { toast(error.message, "err"); if (/not a guard|inactive/i.test(error.message)) { await sb.auth.signOut(); home = null; renderLogin(error.message); } return; }
   const prevSolar = home?.solar;
   home = data; SSP.syncServer(data.server_now);
+  if (ROLE === undefined) {
+    try { const r = await sb.rpc("my_role"); ROLE = r.data?.role || "guard"; } catch (e) { ROLE = "guard"; }
+    if (ROLE === "hk_supervisor" && !localStorage.getItem("ssp_lang")) { lang = "gu"; }   // housekeeping staff: Gujarati first
+  }
+  if (ROLE !== "guard" && typeof refreshHk === "function") await refreshHk();
+  if (ROLE === "hk_supervisor") { if ($("hk").style.display !== "block" && (!S || S.stopped)) renderHome(); return; }
   // solar is optional: never let it stop the home screen from loading
   try { const sol = await sb.rpc("solar_today"); home.solar = sol && !sol.error ? sol.data : prevSolar; }
   catch (e) { home.solar = prevSolar; }
+  if (typeof refreshPlant === "function") await refreshPlant();
   detectNewRounds();
-  if ((!$("result").style.display || $("result").style.display === "none") && $("solar").style.display !== "block") renderHome();
+  if ((!$("result").style.display || $("result").style.display === "none") && $("solar").style.display !== "block" && $("plant").style.display !== "block" && $("hk").style.display !== "block") renderHome();
 }
 const isComplete = (r) => r.checkpoints && r.checkpoints.length && r.checkpoints.every((c) => c.done);
 const currentRound = () => (home?.rounds || []).find((r) => r.open_now && !isComplete(r));
@@ -275,6 +283,7 @@ const routeName = (r, l) => { l = l || lang; return l === "en" ? r.route_name : 
 
 function renderHome() {
   if (!home) return;
+  if (ROLE === "hk_supervisor" && typeof hkHome === "function") return hkHome();
   const now = SSP.serverNow();
   const cur = currentRound();
   const doneOpen = (home.rounds || []).find((r) => r.open_now && isComplete(r));
@@ -319,6 +328,8 @@ function renderHome() {
     ${gpsDenied ? `<div class="warn">📍 ${t("gpsOff")}</div>` : ""}
     ${alertsTile()}
     ${main}
+    ${ROLE === "both" && typeof hkTiles === "function" ? hkTiles() : ""}
+    ${typeof plantTile === "function" ? plantTile() : ""}
     ${typeof solarTile === "function" ? solarTile() : ""}`;
 }
 
@@ -426,7 +437,7 @@ function drawLoop() {
   const now = SSP.serverNow(), g = freshGps();
   ctx.fillStyle = "rgba(0,0,0,.62)"; ctx.fillRect(0, 0, w, 96); ctx.fillRect(0, h - 44, w, 44);
   ctx.fillStyle = "#fff"; ctx.font = "bold 22px system-ui, sans-serif";
-  ctx.fillText(S.mode === "solar" ? "SERENITY SPACE · SOLAR" : "SERENITY SPACE · PATROL", 14, 30);
+  ctx.fillText(S.mode === "solar" ? "SERENITY SPACE · SOLAR" : S.mode === "plant" ? "SERENITY SPACE · WATER PLANT" : S.mode === "hk" ? "SERENITY SPACE · HOUSEKEEPING" : "SERENITY SPACE · PATROL", 14, 30);
   ctx.font = "bold 26px ui-monospace, monospace";
   ctx.fillText(fmtDateTime(now) + " IST", 14, 62);
   ctx.font = "bold 20px system-ui, sans-serif"; ctx.fillStyle = "#fde047";
@@ -436,7 +447,8 @@ function drawLoop() {
   if (S.mode === "manual") { ctx.fillStyle = "#fbbf24"; ctx.fillText(`NO QR · ${S.opts.cp?.name || ""} · ${S.opts.reason}`.slice(0, 48), 150, h - 15); }
   else if (S.qr) { ctx.fillStyle = "#4ade80"; ctx.fillText("QR ✓", w - 200, h - 15); }
   if (S.phase === "rec") { ctx.fillStyle = "#f87171"; ctx.fillText(`● REC ${Math.max(0, Math.ceil((S.recEnd - Date.now()) / 1000))}s`, w - 120, h - 15); }
-  if (S.mode === "solar") { requestAnimationFrame(drawLoop); return; }
+  if ((S.mode === "plant" || S.mode === "hk") && S.label) { ctx.fillStyle = "#fbbf24"; ctx.fillText(S.label.slice(0, 40), 150, h - 15); }
+  if (S.mode === "solar" || S.mode === "plant" || S.mode === "hk") { requestAnimationFrame(drawLoop); return; }
   const left = Math.max(0, Math.round((new Date(S.ch.expires_at) - now) / 1000));
   $("timer").textContent = `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} ${t("left")}`;
   requestAnimationFrame(drawLoop);
@@ -562,7 +574,7 @@ function showResult({ ico, title, sub = "", next = null, round = null, retry = n
                <button class="btn amber" onclick="openNoQr('${retry}')">⚠️ ${t("qrProblem")}</button>` : ""}
     ${waiting ? "" : `<button class="btn ghost" onclick="hidePanels();renderHome()">🏠 ${t("home")}</button>`}`;
 }
-function hidePanels() { $("result").style.display = "none"; $("flow").style.display = "none"; $("solar").style.display = "none"; }
+function hidePanels() { $("result").style.display = "none"; $("flow").style.display = "none"; $("solar").style.display = "none"; if ($("plant")) $("plant").style.display = "none"; if ($("hk")) $("hk").style.display = "none"; }
 
 // ====================== QR NOT WORKING ======================
 let NQ = null;
@@ -644,7 +656,7 @@ async function boot() {
   await loadHome();
   saveSubscription(false);
   clearInterval(clockTimer); clockTimer = setInterval(() => { const c = $("clk"); if (c) c.textContent = fmtTime(SSP.serverNow(), true); }, 1000);
-  clearInterval(refreshTimer); refreshTimer = setInterval(() => { if ((!S || S.stopped) && $("flow").style.display !== "block" && $("solar").style.display !== "block") loadHome(); }, 30000);
+  clearInterval(refreshTimer); refreshTimer = setInterval(() => { if ((!S || S.stopped) && $("flow").style.display !== "block" && $("solar").style.display !== "block" && $("plant").style.display !== "block" && $("hk").style.display !== "block") loadHome(); }, 30000);
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && home && (!S || S.stopped)) loadHome(); });
 window.addEventListener("online", () => { if (!home && SSP.hadLogin()) boot(); });

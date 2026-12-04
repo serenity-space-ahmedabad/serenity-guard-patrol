@@ -128,6 +128,8 @@ async function boot() {
   const ok = await sb.rpc("is_admin");
   if (!ok.data) return location.replace("index.html");
   me = session.user;
+  try { const r = await sb.rpc("my_role"); MYROLE = r.data?.admin || null; } catch (e) {}
+  if (!MYROLE) MYROLE = { is_super: true, modules: ALL_MODS };   // database not yet upgraded: behave as before
   const t = await sb.rpc("server_now"); if (t.data) SSP.syncServer(t.data);
   shell();
 }
@@ -146,14 +148,24 @@ async function logout() { await sb.auth.signOut(); location.replace("index.html"
 
 // ---------------- Shell ----------------
 // Three sections, each with its own tabs
-const SECTIONS = [
-  { k: "patrol", label: "🛡️ Guard Patrol", tabs: [["today","Today"],["review","Review"],["checkpoints","Checkpoints & QR"],["routes","Routes & times"],["reports","Reports"]] },
-  { k: "solar", label: "☀️ Solar Panels", tabs: [["solar","Today & summary"],["solarCharts","📈 Analysis"],["solarReading","Meter Reading"],["solarGen","Daily Generation"],["solarPanels","Panel details"]] },
-  { k: "settings", label: "⚙️ Settings", tabs: [["guards","Guards & logins"],["settings","Patrol rules"],["solarSettings","Solar rules"],["admins","Committee & storage"]] },
+const ALL_MODS = ["patrol", "solar", "plant", "housekeeping"];
+const MOD_LABEL = { patrol: "🛡️ Guard Patrol", solar: "☀️ Solar", plant: "🔧 Water Plant", housekeeping: "🧹 Housekeeping" };
+let MYROLE = null;
+const canMod = (m) => !m || (m === "super" ? MYROLE?.is_super : (MYROLE?.is_super || (MYROLE?.modules || []).includes(m)));
+const SECTIONS_ALL = [
+  { k: "patrol", mod: "patrol", label: "🛡️ Guard Patrol", tabs: [["today","Today"],["review","Review"],["checkpoints","Checkpoints & QR"],["routes","Routes & times"],["reports","Reports"]] },
+  { k: "solar", mod: "solar", label: "☀️ Solar Panels", tabs: [["solar","Today & summary"],["solarCharts","📈 Analysis"],["solarReading","Meter Reading"],["solarGen","Daily Generation"],["solarPanels","Panel details"]] },
+  { k: "plant", mod: "plant", label: "🔧 Water Plant", tabs: [["plant","Today"],["plantLog","Round register"],["plantSound","🎤 Pump sound"],["plantMotor","Borewell ON/OFF"],["plantSetup","Machines & round times"]] },
+  { k: "hk", mod: "housekeeping", label: "🧹 Housekeeping", tabs: [["hk","Today"],["hkReview","✅ Check work"],["hkAttendance","Attendance & bill"],["hkScore","📊 Monthly score"],["hkTasks","Task list"],["hkWorkers","Workers"]] },
+  { k: "settings", label: "⚙️ Settings", tabs: [["guards","Guards & logins","super"],["settings","Patrol rules","patrol"],["solarSettings","Solar rules","solar"],
+      ["plantSettings","Water plant rules","plant"],["hkSettings","Housekeeping rules","housekeeping"],["society","Society","super"],["admins","Committee admins & storage","super"]] },
 ];
+// what this admin may see: whole sections by module; settings tabs one by one
+const SECTIONS_FOR = () => SECTIONS_ALL.filter((x) => canMod(x.mod)).map((x) => ({ ...x, tabs: x.tabs.filter(([, , m]) => canMod(m)) })).filter((x) => x.tabs.length);
+let SECTIONS = [];
 const sectionOf = (t) => SECTIONS.find((s) => s.tabs.some(([k]) => k === t)) || SECTIONS[0];
 function shell() {
-  root.innerHTML = `<header><b>Serenity Space · Society Admin</b><span class="sp"></span>
+  root.innerHTML = `<header><b>Serenity Space · Society Admin</b>${MYROLE?.is_super ? ' <span class="chip" style="margin-left:8px">Super admin</span>' : ""}<span class="sp"></span>
       <span class="clk" id="clk"></span><span class="muted" style="color:#94a3b8">${esc(me.email)}</span><button onclick="logout()">Log out</button></header>
     <div class="secs" id="secs"></div><nav id="nav"></nav><main id="main"></main><div id="toast"></div>`;
   setInterval(() => { const c = document.getElementById("clk"); if (c) c.textContent = "Server time " + fmtDateTime(SSP.serverNow()); }, 1000);
@@ -161,11 +173,13 @@ function shell() {
 }
 async function go(t) {
   if (t === "routes" && typeof RT !== "undefined") RT = { id: null, step: "details" };
-  if (!VIEWS[t]) t = "today";
+  SECTIONS = SECTIONS_FOR();
+  if (!SECTIONS.length) { document.getElementById("main").innerHTML = `<div class="empty">No module is given to you yet. Ask the super admin.</div>`; return; }
+  if (!VIEWS[t] || !SECTIONS.some((x) => x.tabs.some(([k]) => k === t))) t = SECTIONS[0].tabs[0][0];
   tab = t; try { localStorage.setItem("ssp_admin_tab", t); } catch (e) {}
   const sec = sectionOf(t);
-  const pending = await sb.from("scans").select("id", { count:"exact", head:true }).is("reviewed_at", null)
-    .or("status.eq.review,flags.ov.{OLD_QR,UNKNOWN_QR}").gte("scanned_at", new Date(Date.now() - 14 * 864e5).toISOString());
+  const pending = canMod("patrol") ? await sb.from("scans").select("id", { count:"exact", head:true }).is("reviewed_at", null)
+    .or("status.eq.review,flags.ov.{OLD_QR,UNKNOWN_QR}").gte("scanned_at", new Date(Date.now() - 14 * 864e5).toISOString()) : { count: 0 };
   document.getElementById("secs").innerHTML = SECTIONS.map((x) =>
     `<button class="${x.k === sec.k ? "on" : ""}" onclick="go('${x.tabs[0][0]}')">${x.label}${x.k === "patrol" && pending.count ? `<span class="badge">${pending.count}</span>` : ""}</button>`).join("");
   document.getElementById("nav").innerHTML = sec.tabs.map(([k, l]) =>
@@ -655,10 +669,14 @@ VIEWS.guards = async (m) => {
   m.innerHTML = `<div class="card"><h3>Add guard</h3>
     <div class="row"><div><label>Guard code (login)</label><input id="gc" placeholder="G01" style="width:90px"></div><div><label>Name</label><input id="gn"></div>
       <div><label>Mobile</label><input id="gp" style="width:130px"></div><div><label>Agency</label><input id="gag" style="width:140px"></div>
-      <div><label>6-digit PIN</label><input id="gpin" inputmode="numeric" maxlength="6" style="width:100px"></div><button class="btn" onclick="addGuard()">Add guard</button></div>
-    <p class="help" style="margin-top:8px">The guard logs in with the code + PIN. The account locks to the first phone used; use <b>Reset phone</b> when a guard changes phones.</p></div>
-    <div class="card"><h3>Guards (${guards.length})</h3>${guards.length ? `<table><tr><th>Code</th><th>Name</th><th>Mobile</th><th>Agency</th><th>Phone lock</th><th>Status</th><th></th></tr>
-    ${guards.map((g) => `<tr><td><b>${esc(g.code)}</b></td><td>${esc(g.name)}</td><td>${esc(g.phone || "")}</td><td>${esc(g.agency || "")}</td>
+      <div><label>6-digit PIN</label><input id="gpin" inputmode="numeric" maxlength="6" style="width:100px"></div>
+      <div><label>Works as</label><select id="grole"><option value="guard">Security guard</option><option value="hk_supervisor">Housekeeping supervisor</option><option value="both">Both</option></select></div>
+      <button class="btn" onclick="addGuard()">Add login</button></div>
+    <p class="help" style="margin-top:8px">Guards and the housekeeping supervisor all use the same app link and log in with code + PIN (e.g. <b>HK1</b> for Vasant ba). A <b>housekeeping supervisor</b> sees only attendance and cleaning work. The account locks to the first phone used; use <b>Reset phone</b> when a guard changes phones.</p></div>
+    <div class="card"><h3>Guards (${guards.length})</h3>${guards.length ? `<table><tr><th>Code</th><th>Name</th><th>Works as</th><th>Mobile</th><th>Agency</th><th>Phone lock</th><th>Status</th><th></th></tr>
+    ${guards.map((g) => `<tr><td><b>${esc(g.code)}</b></td><td>${esc(g.name)}</td>
+      <td><select onchange="setRole('${g.id}', this.value)">${[["guard","Security guard"],["hk_supervisor","Housekeeping supervisor"],["both","Both"]].map(([v, l]) => `<option value="${v}" ${(g.role || "guard") === v ? "selected" : ""}>${l}</option>`).join("")}</select></td>
+      <td>${esc(g.phone || "")}</td><td>${esc(g.agency || "")}</td>
       <td>${g.device_id ? `Locked ${g.device_bound_at ? fmtDate(g.device_bound_at) : ""}` : `<span class="muted">Not yet used</span>`}</td>
       <td>${g.active ? `<span class="chip ok">Active</span>` : `<span class="chip">Inactive</span>`}</td>
       <td class="r"><button class="btn s xs" onclick="resetPin('${g.id}')">Reset PIN</button>
@@ -673,11 +691,12 @@ async function fn(body) {
   return data;
 }
 async function addGuard() {
-  await fn({ action:"create_guard", code: gc.value, name: gn.value.trim(), phone: gp.value.trim(), agency: gag.value.trim(), pin: gpin.value.trim() });
-  toast("Guard added"); go("guards");
+  await fn({ action:"create_guard", code: gc.value, name: gn.value.trim(), phone: gp.value.trim(), agency: gag.value.trim(), pin: gpin.value.trim(), role: grole.value });
+  toast("Login added"); cache = {}; go("guards");
 }
 async function resetPin(id) { const pin = prompt("New 6-digit PIN"); if (!pin) return; await fn({ action:"set_pin", guard_id:id, pin }); toast("PIN changed"); }
 async function resetPhone(id) { if (!confirm("Allow this guard to log in from a new phone? The next phone used will be locked.")) return; await q(sb.rpc("admin_reset_device", { p_guard:id })); toast("Phone reset"); go("guards"); }
+async function setRole(id, role) { await q(sb.from("guards").update({ role }).eq("id", id)); toast("Saved"); cache = {}; }
 async function toggleGuard(id, active) { await q(sb.from("guards").update({ active }).eq("id", id)); go("guards"); }
 
 // ---------- Reports ----------
@@ -739,17 +758,50 @@ VIEWS.solarSettings = async (m) => {
   m.innerHTML = settingsTable(rows, "Solar reading rules", "Times are 24-hour (17:30 = 5:30 pm). Type <b>on</b>/<b>off</b> or <b>yes</b>/<b>no</b> exactly.");
 };
 VIEWS.admins = async (m) => {
-  m.innerHTML = `<div class="grid2"><div class="card"><h3>Free up storage</h3><p class="help">Deletes photos/videos older than <b>media_retention_days</b> (Patrol rules). Scan and reading records stay.</p>
-      <button class="btn s" onclick="cleanup()">Delete old media now</button></div>
-    <div class="card"><h3>Add committee admin</h3><div class="row"><div><label>Name</label><input id="an"></div><div><label>Email</label><input id="ae" type="email"></div>
-      <div><label>Password (8+)</label><input id="ap" type="text"></div><button class="btn" onclick="addAdmin()">Add</button></div></div></div>`;
+  const admins = await q(sb.from("admins").select("*").order("created_at"));
+  const box = (a, mod) => `<input type="checkbox" data-mod="${mod}" ${a.is_super || (a.modules || []).includes(mod) ? "checked" : ""} ${a.is_super ? "disabled" : ""}>`;
+  m.innerHTML = `<div class="card"><h3>Committee admins and what they can see</h3>
+      <p class="help">Tick the modules each committee member looks after – they will see only those dashboards. The <b>super admin</b> sees and manages everything (logins, admins, society settings).</p>
+      <table><thead><tr><th>Name</th><th>Email</th>${ALL_MODS.map((x) => `<th style="text-align:center">${MOD_LABEL[x]}</th>`).join("")}<th style="text-align:center">Super admin</th><th></th></tr></thead><tbody>
+      ${admins.map((a) => `<tr data-id="${a.user_id}"><td><input data-k="name" value="${esc(a.name || "")}" style="width:150px"></td><td>${esc(a.email || "")}</td>
+        ${ALL_MODS.map((x) => `<td style="text-align:center">${box(a, x)}</td>`).join("")}
+        <td style="text-align:center"><input type="checkbox" data-k="is_super" ${a.is_super ? "checked" : ""} ${a.user_id === me.id ? "disabled" : ""}></td>
+        <td><button class="btn s xs" onclick="saveAdmin(this)">Save</button> ${a.user_id === me.id ? "" : `<button class="btn d xs" onclick="removeAdmin('${a.user_id}')">Remove</button>`}</td></tr>`).join("")}
+      </tbody></table></div>
+    <div class="grid2"><div class="card"><h3>Add committee admin</h3><div class="row"><div><label>Name</label><input id="an"></div><div><label>Email</label><input id="ae" type="email"></div>
+      <div><label>Password (8+)</label><input id="ap" type="text"></div></div>
+      <div class="row" style="margin-top:8px">${ALL_MODS.map((x) => `<label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" class="newmod" value="${x}"> ${MOD_LABEL[x]}</label>`).join("")}</div>
+      <button class="btn" style="margin-top:10px" onclick="addAdmin()">Add admin</button></div>
+    <div class="card"><h3>Free up storage</h3><p class="help">Deletes photos/videos older than <b>media_retention_days</b> (Patrol rules). Records stay.</p>
+      <button class="btn s" onclick="cleanup()">Delete old media now</button></div></div>`;
+};
+async function saveAdmin(btn) {
+  const tr = btn.closest("tr"), id = tr.dataset.id;
+  const modules = [...tr.querySelectorAll("[data-mod]")].filter((x) => x.checked).map((x) => x.dataset.mod);
+  const row = { name: tr.querySelector('[data-k="name"]').value.trim(), modules, is_super: tr.querySelector('[data-k="is_super"]').checked };
+  await q(sb.from("admins").update(row).eq("user_id", id)); toast("Saved"); go("admins");
+}
+async function removeAdmin(id) { if (!confirm("Remove this committee admin? They will not be able to open the admin page.")) return; await q(sb.from("admins").delete().eq("user_id", id)); toast("Removed"); go("admins"); }
+VIEWS.society = async (m) => {
+  const keys = ["society_name", "society_blocks", "year_start_month", "timezone", "super_admin_email"];
+  const rows = (await q(sb.from("app_settings").select("*").order("key"))).filter((r) => keys.includes(r.key));
+  m.innerHTML = settingsTable(rows, "Society", "These settings describe this society (blocks, financial year). Change them carefully – per-block tasks and reports use the block list.");
+};
+VIEWS.hkSettings = async (m) => {
+  const rows = (await q(sb.from("app_settings").select("*").order("key"))).filter((r) => r.key.startsWith("hk_"));
+  m.innerHTML = settingsTable(rows, "Housekeeping rules", "Times are 24-hour (10:00). Type <b>on</b>/<b>off</b> exactly. Tasks and workers are in 🧹 Housekeeping → Task list / Workers.");
 };
 async function saveSetting(k) { await q(sb.from("app_settings").update({ value: document.getElementById("set_" + k).value.trim() }).eq("key", k)); toast("Saved"); }
 async function cleanup() { const r = await fn({ action:"cleanup_media" }); toast(`Deleted ${r.removed} file(s) older than ${r.older_than_days} days`); }
-async function addAdmin() { await fn({ action:"create_admin", name: an.value.trim(), email: ae.value.trim(), password: ap.value }); toast("Admin added"); an.value = ae.value = ap.value = ""; }
+async function addAdmin() {
+  const modules = [...document.querySelectorAll(".newmod")].filter((x) => x.checked).map((x) => x.value);
+  await fn({ action:"create_admin", name: an.value.trim(), email: ae.value.trim(), password: ap.value, modules }); toast("Admin added"); go("admins");
+}
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 </script>
 <script src="admin-solar.js"></script>
+<script src="admin-plant.js"></script>
+<script src="admin-hk.js"></script>
 </body>
 </html>
