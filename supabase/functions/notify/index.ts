@@ -45,6 +45,16 @@ const TXT: Record<string, Record<string, (p: string, t: string) => [string, stri
     hi: (p) => ["🧹 सफाई काम बाकी", `${p} सफाई काम अभी बाकी हैं। ऐप खोलें।`],
     gu: (p) => ["🧹 સફાઈ કામ બાકી", `${p} સફાઈ કામ હજી બાકી છે. ઍપ ખોલો.`],
   },
+  duty: {
+    en: (p) => [p, "Duty time. Do it now and press ✓ Done in the app."],
+    hi: (p) => [p, "ड्यूटी का समय। अभी करें और ऐप में ✓ हो गया दबाएं।"],
+    gu: (p) => [p, "ફરજનો સમય. હમણાં કરો અને એપમાં ✓ થઈ ગયું દબાવો."],
+  },
+  duty_late: {
+    en: (p) => ["⏰ Not done yet: " + p, "Do it now and press ✓ Done in the app."],
+    hi: (p) => ["⏰ अभी बाकी: " + p, "अभी करें और ऐप में ✓ हो गया दबाएं।"],
+    gu: (p) => ["⏰ હજી બાકી: " + p, "હમણાં કરો અને એપમાં ✓ થઈ ગયું દબાવો."],
+  },
   test: {
     en: () => ["🔔 Alerts are on", "You will get a ring when a round starts."],
     hi: () => ["🔔 अलर्ट चालू हैं", "राउंड शुरू होने पर घंटी बजेगी।"],
@@ -74,10 +84,18 @@ Deno.serve(async (req) => {
     let place: Record<string, unknown> | null = null;
     let dueEnd = "";
     let solarLeft = "";
+    let duty: Record<string, string> | null = null;
+    const isDuty = body.kind === "duty" || body.kind === "duty_late";
     const isHk = body.kind === "hk_att" || body.kind === "hk_tasks";
     const isSolar = body.kind === "solar" || body.kind === "solar_remind" || body.kind === "plant" || isHk;
     if (testGuard) {
       guardIds = [testGuard];
+    } else if (isDuty) {
+      // daily duty: alert every active guard, in each guard's language
+      const { data: d } = await sb.from("duty_tasks").select("title, title_hi, title_gu, icon").eq("id", body.task_id).maybeSingle();
+      if (!d) return json({ error: "duty not found" }, 404);
+      duty = d as Record<string, string>;
+      guardIds = ((await sb.from("guards").select("id").eq("active", true).in("role", ["guard", "both"])).data ?? []).map((g) => g.id);
     } else if (isSolar) {
       // evening solar reading: alert every active guard
       solarLeft = String(Math.max(0, Number(body.total ?? 9) - Number(body.done ?? 0)));
@@ -105,9 +123,11 @@ Deno.serve(async (req) => {
     for (const s of subs ?? []) {
       const lang = ["en", "hi", "gu"].includes(s.lang) ? s.lang : "en";
       const kind = TXT[body.kind] ? body.kind : "start";
-      const [title, text] = isSolar ? TXT[kind][lang](solarLeft, dueEnd)
+      const dutyTitle = duty ? `${duty.icon} ${(lang !== "en" && duty["title_" + lang]) || duty.title}` : "";
+      const [title, text] = isDuty ? TXT[kind][lang](dutyTitle, "")
+        : isSolar ? TXT[kind][lang](solarLeft, dueEnd)
         : TXT[kind][lang](place ? pick(place, "name", lang) : "", dueEnd ? hhmm(dueEnd) : "");
-      const payload = JSON.stringify({ title, body: text, tag: isSolar ? `${kind}-${body.label ?? ""}` : `round-${body.round_id ?? "test"}`, url: "./" });
+      const payload = JSON.stringify({ title, body: text, tag: isDuty ? `duty-${body.task_id}` : isSolar ? `${kind}-${body.label ?? ""}` : `round-${body.round_id ?? "test"}`, url: "./" });
       try {
         await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload,
           { TTL: 1800, urgency: "high" });

@@ -153,7 +153,7 @@ const MOD_LABEL = { patrol: "🛡️ Guard Patrol", solar: "☀️ Solar", plant
 let MYROLE = null;
 const canMod = (m) => !m || (m === "super" ? MYROLE?.is_super : (MYROLE?.is_super || (MYROLE?.modules || []).includes(m)));
 const SECTIONS_ALL = [
-  { k: "patrol", mod: "patrol", label: "🛡️ Guard Patrol", tabs: [["today","Today"],["review","Review"],["checkpoints","Checkpoints & QR"],["routes","Routes & times"],["reports","Reports"]] },
+  { k: "patrol", mod: "patrol", label: "🛡️ Guard Patrol", tabs: [["today","Today"],["duties","📋 Daily duties"],["review","Review"],["checkpoints","Checkpoints & QR"],["routes","Routes & times"],["reports","Reports"]] },
   { k: "solar", mod: "solar", label: "☀️ Solar Panels", tabs: [["solar","Today & summary"],["solarCharts","📈 Analysis"],["solarReading","Meter Reading"],["solarGen","Daily Generation"],["solarPanels","Panel details"]] },
   { k: "plant", mod: "plant", label: "🔧 Water Plant", tabs: [["plant","Today"],["plantLog","Round register"],["plantSound","🎤 Pump sound"],["plantMotor","Borewell ON/OFF"],["plantSetup","Machines & round times"]] },
   { k: "hk", mod: "housekeeping", label: "🧹 Housekeeping", tabs: [["hk","Today"],["hkReview","✅ Check work"],["hkAttendance","Attendance & bill"],["hkScore","📊 Monthly score"],["hkTasks","Task list"],["hkWorkers","Workers"]] },
@@ -803,5 +803,6 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 <script src="admin-solar.js"></script>
 <script src="admin-plant.js"></script>
 <script src="admin-hk.js"></script>
+<script src="admin-duty.js"></script>
 </body>
 </html>

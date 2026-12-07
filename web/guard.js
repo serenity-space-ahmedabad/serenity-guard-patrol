@@ -273,8 +273,9 @@ async function loadHome() {
   try { const sol = await sb.rpc("solar_today"); home.solar = sol && !sol.error ? sol.data : prevSolar; }
   catch (e) { home.solar = prevSolar; }
   if (typeof refreshPlant === "function") await refreshPlant();
+  if (typeof refreshDuty === "function") await refreshDuty();
   detectNewRounds();
-  if ((!$("result").style.display || $("result").style.display === "none") && $("solar").style.display !== "block" && $("plant").style.display !== "block" && $("hk").style.display !== "block") renderHome();
+  if ((!$("result").style.display || $("result").style.display === "none") && $("solar").style.display !== "block" && $("plant").style.display !== "block" && $("hk").style.display !== "block" && $("duty").style.display !== "block") renderHome();
 }
 const isComplete = (r) => r.checkpoints && r.checkpoints.length && r.checkpoints.every((c) => c.done);
 const currentRound = () => (home?.rounds || []).find((r) => r.open_now && !isComplete(r));
@@ -328,6 +329,7 @@ function renderHome() {
     ${gpsDenied ? `<div class="warn">📍 ${t("gpsOff")}</div>` : ""}
     ${alertsTile()}
     ${main}
+    ${typeof dutyTile === "function" ? dutyTile() : ""}
     ${ROLE === "both" && typeof hkTiles === "function" ? hkTiles() : ""}
     ${typeof plantTile === "function" ? plantTile() : ""}
     ${typeof solarTile === "function" ? solarTile() : ""}`;
@@ -574,7 +576,7 @@ function showResult({ ico, title, sub = "", next = null, round = null, retry = n
                <button class="btn amber" onclick="openNoQr('${retry}')">⚠️ ${t("qrProblem")}</button>` : ""}
     ${waiting ? "" : `<button class="btn ghost" onclick="hidePanels();renderHome()">🏠 ${t("home")}</button>`}`;
 }
-function hidePanels() { $("result").style.display = "none"; $("flow").style.display = "none"; $("solar").style.display = "none"; if ($("plant")) $("plant").style.display = "none"; if ($("hk")) $("hk").style.display = "none"; }
+function hidePanels() { $("result").style.display = "none"; $("flow").style.display = "none"; $("solar").style.display = "none"; if ($("plant")) $("plant").style.display = "none"; if ($("hk")) $("hk").style.display = "none"; if ($("duty")) $("duty").style.display = "none"; }
 
 // ====================== QR NOT WORKING ======================
 let NQ = null;
@@ -656,7 +658,7 @@ async function boot() {
   await loadHome();
   saveSubscription(false);
   clearInterval(clockTimer); clockTimer = setInterval(() => { const c = $("clk"); if (c) c.textContent = fmtTime(SSP.serverNow(), true); }, 1000);
-  clearInterval(refreshTimer); refreshTimer = setInterval(() => { if ((!S || S.stopped) && $("flow").style.display !== "block" && $("solar").style.display !== "block" && $("plant").style.display !== "block" && $("hk").style.display !== "block") loadHome(); }, 30000);
+  clearInterval(refreshTimer); refreshTimer = setInterval(() => { if ((!S || S.stopped) && $("flow").style.display !== "block" && $("solar").style.display !== "block" && $("plant").style.display !== "block" && $("hk").style.display !== "block" && $("duty").style.display !== "block") loadHome(); }, 30000);
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && home && (!S || S.stopped)) loadHome(); });
 window.addEventListener("online", () => { if (!home && SSP.hadLogin()) boot(); });
