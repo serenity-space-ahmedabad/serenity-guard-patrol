@@ -84,11 +84,11 @@ const T = {
 };
 // home tiles and module alerts
 Object.assign(T.en, { patrol: "Patrol round", roundNow: "Round now – go!", hkTitle: "Housekeeping", testRing: "Test ring", testSent: "Test alert sent – phone should ring",
-  plantNow: "Water plant round – check motors and tank now", solarNow: "Solar meter reading time", hkAttNow: "Take the attendance photo now" });
+  plantNow: "Water plant round – check motors and tank now", solarNow: "Solar reading not complete – please take it now", hkAttNow: "Take the attendance photo now" });
 Object.assign(T.hi, { patrol: "पेट्रोल राउंड", roundNow: "राउंड चालू – जाइए!", hkTitle: "सफाई", testRing: "टेस्ट घंटी", testSent: "टेस्ट अलर्ट भेजा – फोन बजेगा",
-  plantNow: "पानी मोटर राउंड – अभी मोटर और टंकी जाँचें", solarNow: "सोलर मीटर रीडिंग का समय", hkAttNow: "अभी हाज़िरी फोटो लें" });
+  plantNow: "पानी मोटर राउंड – अभी मोटर और टंकी जाँचें", solarNow: "सोलर रीडिंग बाकी है – अभी लें", hkAttNow: "अभी हाज़िरी फोटो लें" });
 Object.assign(T.gu, { patrol: "પેટ્રોલ રાઉન્ડ", roundNow: "રાઉન્ડ ચાલુ – જાઓ!", hkTitle: "સફાઈ", testRing: "ટેસ્ટ ઘંટડી", testSent: "ટેસ્ટ અલર્ટ મોકલ્યો – ફોન વાગશે",
-  plantNow: "પાણી મોટર રાઉન્ડ – હમણાં મોટર અને ટાંકી તપાસો", solarNow: "સોલર મીટર રીડિંગનો સમય", hkAttNow: "હમણાં હાજરી ફોટો લો" });
+  plantNow: "પાણી મોટર રાઉન્ડ – હમણાં મોટર અને ટાંકી તપાસો", solarNow: "સોલર રીડિંગ બાકી છે – હમણાં લો", hkAttNow: "હમણાં હાજરી ફોટો લો" });
 // Spoken sentences (simple, polite, short)
 const SAY = {
   en: {
@@ -390,7 +390,7 @@ function homeTiles(cur, doneOpen, upcoming) {
   const s = home?.solar;
   if (s?.blocks?.length && typeof st === "function") {
     const done = s.blocks.filter((b) => b.today).length, total = s.blocks.length;
-    out.push(homeTile({ cls: done === total ? "ok" : s.open ? (s.late ? "now late" : "now") : "", on: "openSolar()", ic: "☀️", lbl: st("title"),
+    out.push(homeTile({ cls: done === total ? "ok" : s.open && (s.due ?? true) ? (s.late ? "now late" : "now") : "", on: "openSolar()", ic: "☀️", lbl: st("title"),
       st: done === total ? "✅ " + st("allDoneToday") : s.open ? st("doneOf", { a: done, b: total }) : "⏰ " + st("readingAt", { t: s.window_start }) }));
   }
   // Housekeeping (login that is both guard and supervisor)
@@ -407,7 +407,7 @@ let modSeen = null;
 function moduleState() {
   const slots = (typeof PL !== "undefined" && PL?.slots) || [];
   const plantDue = slots.filter((s) => s.state === "open" || s.state === "due").map((s) => s.label + s.time).join("|");
-  const sol = home?.solar, solOpen = !!(sol?.open && sol.blocks?.some((b) => !b.today));
+  const sol = home?.solar, solOpen = !!(sol?.open && (sol.due ?? true) && sol.blocks?.some((b) => !b.today))   // ring only from the reminder time (18:30);
   const hkAtt = typeof HK !== "undefined" && HK && ROLE !== "guard" ? !HK.attendance?.taken_at && !!HK.late : false;
   return { plantDue, solOpen, hkAtt };
 }
