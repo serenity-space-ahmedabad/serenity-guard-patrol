@@ -10,7 +10,7 @@ const T = {
     gpsOff: "Location (GPS) is off. Please turn it on.",
     nextPlace: "GO TO", placeOf: "Place {a} of {b}", scanBtn: "Scan QR", hearAgain: "Hear again", qrProblem: "QR not working?",
     finishBy: "Finish by {t}", roundDone: "Round complete", nextRoundAt: "Next round at {t}", noRound: "No round now",
-    allPlaces: "All places in this round", alertsOn: "Turn on alerts", alertsHelp: "Phone will ring when a round starts",
+    allPlaces: "All places in this round", alertsOn: "Turn on alerts", alertsHelp: "Phone will ring for patrol rounds, water plant, solar reading and cleaning work",
     alertsOk: "Alerts are on ✓", alertsBlocked: "Alerts are blocked. Allow notifications for this app in phone settings.",
     roundStarted: "🔔 Round started!", point: "Show the QR to the camera", keep: "Keep the QR in view, then slowly show the place around",
     up: "Sending…", check: "Checking…", ok: "Done!", review: "Saved – committee will check", bad: "Not accepted",
@@ -36,7 +36,7 @@ const T = {
     gpsOff: "लोकेशन (GPS) बंद है। कृपया चालू करें।",
     nextPlace: "यहाँ जाइए", placeOf: "जगह {a} / {b}", scanBtn: "QR स्कैन करें", hearAgain: "फिर सुनें", qrProblem: "QR नहीं चल रहा?",
     finishBy: "{t} बजे तक पूरा करें", roundDone: "राउंड पूरा हुआ", nextRoundAt: "अगला राउंड {t} बजे", noRound: "अभी कोई राउंड नहीं",
-    allPlaces: "इस राउंड की सभी जगहें", alertsOn: "अलर्ट चालू करें", alertsHelp: "राउंड शुरू होने पर फोन में घंटी बजेगी",
+    allPlaces: "इस राउंड की सभी जगहें", alertsOn: "अलर्ट चालू करें", alertsHelp: "पेट्रोल राउंड, पानी मोटर, सोलर रीडिंग और सफाई काम के समय फोन बजेगा",
     alertsOk: "अलर्ट चालू हैं ✓", alertsBlocked: "अलर्ट बंद हैं। फोन की सेटिंग में इस ऐप के नोटिफिकेशन चालू करें।",
     roundStarted: "🔔 राउंड शुरू हो गया!", point: "QR को कैमरे के सामने रखें", keep: "QR दिखाते रहें, फिर धीरे से आसपास की जगह दिखाएँ",
     up: "भेज रहे हैं…", check: "जाँच हो रही है…", ok: "हो गया!", review: "सेव हो गया – कमेटी जाँच करेगी", bad: "स्वीकार नहीं हुआ",
@@ -62,7 +62,7 @@ const T = {
     gpsOff: "લોકેશન (GPS) બંધ છે. કૃપા કરીને ચાલુ કરો.",
     nextPlace: "અહીં જાઓ", placeOf: "જગ્યા {a} / {b}", scanBtn: "QR સ્કેન કરો", hearAgain: "ફરી સાંભળો", qrProblem: "QR ચાલતો નથી?",
     finishBy: "{t} વાગ્યા સુધી પૂરું કરો", roundDone: "રાઉન્ડ પૂરો થયો", nextRoundAt: "આગળનો રાઉન્ડ {t} વાગ્યે", noRound: "અત્યારે કોઈ રાઉન્ડ નથી",
-    allPlaces: "આ રાઉન્ડની બધી જગ્યાઓ", alertsOn: "અલર્ટ ચાલુ કરો", alertsHelp: "રાઉન્ડ શરૂ થાય ત્યારે ફોનમાં ઘંટડી વાગશે",
+    allPlaces: "આ રાઉન્ડની બધી જગ્યાઓ", alertsOn: "અલર્ટ ચાલુ કરો", alertsHelp: "પેટ્રોલ રાઉન્ડ, પાણી મોટર, સોલર રીડિંગ અને સફાઈ કામ વખતે ફોન વાગશે",
     alertsOk: "અલર્ટ ચાલુ છે ✓", alertsBlocked: "અલર્ટ બંધ છે. ફોનના સેટિંગમાં આ એપના નોટિફિકેશન ચાલુ કરો.",
     roundStarted: "🔔 રાઉન્ડ શરૂ થઈ ગયો!", point: "QR ને કેમેરાની સામે રાખો", keep: "QR બતાવતા રહો, પછી ધીમે ધીમે આજુબાજુની જગ્યા બતાવો",
     up: "મોકલી રહ્યા છીએ…", check: "તપાસ થઈ રહી છે…", ok: "થઈ ગયું!", review: "સેવ થયું – કમિટી તપાસ કરશે", bad: "સ્વીકાર્યું નથી",
@@ -82,6 +82,13 @@ const T = {
     fl_OTHER_PHONE: "બીજા ફોનનો ઉપયોગ થયો", fl_LATE: "રાઉન્ડના સમય પછી", fl_LOW_GPS: "નબળું GPS", fl_OUT_OF_ORDER: "રૂટના ક્રમમાં નથી",
   },
 };
+// home tiles and module alerts
+Object.assign(T.en, { patrol: "Patrol round", roundNow: "Round now – go!", hkTitle: "Housekeeping", testRing: "Test ring", testSent: "Test alert sent – phone should ring",
+  plantNow: "Water plant round – check motors and tank now", solarNow: "Solar meter reading time", hkAttNow: "Take the attendance photo now" });
+Object.assign(T.hi, { patrol: "पेट्रोल राउंड", roundNow: "राउंड चालू – जाइए!", hkTitle: "सफाई", testRing: "टेस्ट घंटी", testSent: "टेस्ट अलर्ट भेजा – फोन बजेगा",
+  plantNow: "पानी मोटर राउंड – अभी मोटर और टंकी जाँचें", solarNow: "सोलर मीटर रीडिंग का समय", hkAttNow: "अभी हाज़िरी फोटो लें" });
+Object.assign(T.gu, { patrol: "પેટ્રોલ રાઉન્ડ", roundNow: "રાઉન્ડ ચાલુ – જાઓ!", hkTitle: "સફાઈ", testRing: "ટેસ્ટ ઘંટડી", testSent: "ટેસ્ટ અલર્ટ મોકલ્યો – ફોન વાગશે",
+  plantNow: "પાણી મોટર રાઉન્ડ – હમણાં મોટર અને ટાંકી તપાસો", solarNow: "સોલર મીટર રીડિંગનો સમય", hkAttNow: "હમણાં હાજરી ફોટો લો" });
 // Spoken sentences (simple, polite, short)
 const SAY = {
   en: {
@@ -254,7 +261,7 @@ function renderLogin(msg) {
     boot();
   };
 }
-async function logout() { window.speechSynthesis?.cancel(); await sb.auth.signOut(); home = null; ROLE = undefined; HK = null; openSeen = null; lastSpoken = ""; renderLogin(); }
+async function logout() { window.speechSynthesis?.cancel(); await sb.auth.signOut(); home = null; ROLE = undefined; HK = null; openSeen = null; modSeen = null; VIEW = "home"; lastSpoken = ""; renderLogin(); }
 
 // ====================== HOME ======================
 let ROLE;   // guard / hk_supervisor / both
@@ -268,13 +275,13 @@ async function loadHome() {
     if (ROLE === "hk_supervisor" && !localStorage.getItem("ssp_lang")) { lang = "gu"; }   // housekeeping staff: Gujarati first
   }
   if (ROLE !== "guard" && typeof refreshHk === "function") await refreshHk();
-  if (ROLE === "hk_supervisor") { if ($("hk").style.display !== "block" && (!S || S.stopped)) renderHome(); return; }
+  if (ROLE === "hk_supervisor") { detectModuleAlerts(); if ($("hk").style.display !== "block" && (!S || S.stopped)) renderHome(); return; }
   // solar is optional: never let it stop the home screen from loading
   try { const sol = await sb.rpc("solar_today"); home.solar = sol && !sol.error ? sol.data : prevSolar; }
   catch (e) { home.solar = prevSolar; }
   if (typeof refreshPlant === "function") await refreshPlant();
   if (typeof refreshDuty === "function") await refreshDuty();
-  detectNewRounds();
+  detectNewRounds(); detectModuleAlerts();
   if ((!$("result").style.display || $("result").style.display === "none") && $("solar").style.display !== "block" && $("plant").style.display !== "block" && $("hk").style.display !== "block" && $("duty").style.display !== "block") renderHome();
 }
 const isComplete = (r) => r.checkpoints && r.checkpoints.length && r.checkpoints.every((c) => c.done);
@@ -317,22 +324,110 @@ function renderHome() {
     main = doneOpen
       ? `<div class="status done"><div class="ico">✅</div><h2>${t("roundDone")}</h2>${nt ? `<p>⏰ ${t("nextRoundAt", { t: nt })}</p>` : ""}</div>`
       : `<div class="status wait"><div class="ico">😴</div><h2>${t("noRound")}</h2>${nt ? `<p>⏰ ${t("nextRoundAt", { t: nt })}</p>` : ""}</div>`;
-    const key = `idle:${doneOpen ? doneOpen.id : ""}:${nt}:${lang}`;
-    if (lastSpoken !== key) { lastSpoken = key; doneOpen ? say("roundDone") : say("noRound", () => nt); }
+    if (VIEW === "patrol") {
+      const key = `idle:${doneOpen ? doneOpen.id : ""}:${nt}:${lang}`;
+      if (lastSpoken !== key) { lastSpoken = key; doneOpen ? say("roundDone") : say("noRound", () => nt); }
+    }
   }
-  app.innerHTML = `
-    <header><div class="brand">👤 ${esc(LN(home.guard.name))}<small>${esc(home.guard.code)} · ${t("sub")}</small></div>
-      <button class="logoutBtn" onclick="logout()">⏻ ${t("logout")}</button></header>
+  const head = `<header><div class="brand">👤 ${esc(LN(home.guard.name))}<small>${esc(home.guard.code)} · ${t("sub")}</small></div>
+      <button class="logoutBtn" onclick="logout()">⏻ ${t("logout")}</button></header>`;
+  const warns = `${home.device_ok ? "" : `<div class="warn">⚠️ ${t("phoneWarn")}</div>`}
+    ${gpsDenied ? `<div class="warn">📍 ${t("gpsOff")}</div>` : ""}`;
+  // one module opened from the home tiles
+  if (VIEW === "patrol" || (VIEW === "hk" && ROLE === "both" && typeof hkTiles === "function")) {
+    app.innerHTML = `${head}
+      <div class="shead"><button data-nobusy class="mid" onclick="goHome()">🏠 ${t("home")}</button>
+        <div class="stitle">${VIEW === "patrol" ? "🛡️ " + t("patrol") : "🧹 " + t("hkTitle")}</div></div>
+      ${warns}${VIEW === "patrol" ? main : hkTiles()}`;
+    return;
+  }
+  // home: one big tile per module
+  app.innerHTML = `${head}
     <div class="toolrow">${tools()}</div>
     <div class="clock"><div class="t" id="clk">${fmtTime(now, true)}</div><div class="d">${t("server")}<br>${fmtDate(now)}</div></div>
-    ${home.device_ok ? "" : `<div class="warn">⚠️ ${t("phoneWarn")}</div>`}
-    ${gpsDenied ? `<div class="warn">📍 ${t("gpsOff")}</div>` : ""}
+    ${warns}
     ${alertsTile()}
-    ${main}
-    ${typeof dutyTile === "function" ? dutyTile() : ""}
-    ${ROLE === "both" && typeof hkTiles === "function" ? hkTiles() : ""}
-    ${typeof plantTile === "function" ? plantTile() : ""}
-    ${typeof solarTile === "function" ? solarTile() : ""}`;
+    <div class="tiles">${homeTiles(cur, doneOpen, upcoming)}</div>`;
+}
+
+// ---------- Home tiles (one per module) ----------
+let VIEW = "home";   // home | patrol | hk
+function goHome() { VIEW = "home"; lastSpoken = ""; renderHome(); }
+function openPatrol() { VIEW = "patrol"; lastSpoken = ""; renderHome(); }
+function openHkTiles() { VIEW = "hk"; renderHome(); }
+const homeTile = (o) => `<button class="tile ${o.cls || ""}" onclick="${o.on}"><span class="ic">${o.ic}</span>
+  <span class="lbl">${o.lbl}</span><span class="st">${o.st}</span>${o.extra || ""}</button>`;
+function homeTiles(cur, doneOpen, upcoming) {
+  const out = [];
+  // Patrol
+  if (cur) {
+    const cp = nextPlaceOf(cur);
+    out.push(homeTile({ cls: "now", on: "openPatrol()", ic: "🛡️", lbl: t("roundNow"),
+      st: `➡️ ${esc(pickL(cp, "name"))}`, extra: `<span class="due">⏰ ${t("finishBy", { t: fmtTime(cur.due_end) })}</span>` }));
+  } else {
+    const nt = upcoming ? fmtTime(upcoming.due_start) : "";
+    out.push(homeTile({ cls: doneOpen ? "ok" : "", on: "openPatrol()", ic: "🛡️", lbl: t("patrol"),
+      st: doneOpen ? "✅ " + t("roundDone") : nt ? "⏰ " + t("nextRoundAt", { t: nt }) : t("noRound") }));
+  }
+  // Daily duties (timed shift checklist)
+  if (typeof DU !== "undefined" && DU?.tasks?.length && typeof dt === "function") {
+    const list = DU.tasks, now = list.filter((x) => x.state === "due" || x.state === "late");
+    const up = list.find((x) => x.state === "upcoming"), done = list.filter((x) => x.state === "done").length;
+    out.push(homeTile({ cls: now.length ? (now.some((x) => x.state === "late") ? "now late" : "now") : done === list.length ? "ok" : "", on: "openDuty()", ic: "📋", lbl: dt("title"),
+      st: now.length ? `${now[0].icon} ${esc(dTitle(now[0]))}` : done === list.length ? "✅ " + dt("allDone") : up ? "⏰ " + dt("next", { t: to12(up.time) }) : `${done}/${list.length}`,
+      extra: `<span class="due">${done}/${list.length}</span>` }));
+  }
+  // Water plant
+  if (typeof PL !== "undefined" && PL?.equipment?.length) {
+    const slots = PL.slots || [];
+    const todo = slots.find((s) => s.state === "open") || slots.find((s) => s.state === "due") || slots.find((s) => s.state === "late");
+    const up = slots.find((s) => s.state === "upcoming");
+    const all = slots.length && slots.every((s) => s.state === "done");
+    out.push(homeTile({ cls: PL.open_check || todo ? (todo?.state === "late" ? "now late" : "now") : all ? "ok" : "", on: "openPlant()", ic: "🔧", lbl: pt("title"),
+      st: PL.open_check ? pt("resume") : todo ? `${esc(LN(todo.label))} · ${pt("s_" + todo.state)}` : all ? "✅ " + pt("allDone") : up ? "⏰ " + pt("next", { t: up.time }) : "" }));
+  }
+  // Solar
+  const s = home?.solar;
+  if (s?.blocks?.length && typeof st === "function") {
+    const done = s.blocks.filter((b) => b.today).length, total = s.blocks.length;
+    out.push(homeTile({ cls: done === total ? "ok" : s.open ? (s.late ? "now late" : "now") : "", on: "openSolar()", ic: "☀️", lbl: st("title"),
+      st: done === total ? "✅ " + st("allDoneToday") : s.open ? st("doneOf", { a: done, b: total }) : "⏰ " + st("readingAt", { t: s.window_start }) }));
+  }
+  // Housekeeping (login that is both guard and supervisor)
+  if (ROLE === "both" && typeof HK !== "undefined" && HK) {
+    const att = HK.attendance?.taken_at, pend = HK_GROUPS.reduce((a, [g]) => a + grpPending(g), 0);
+    out.push(homeTile({ cls: !att ? (HK.late ? "now late" : "now") : pend ? "" : "ok", on: "openHkTiles()", ic: "🧹", lbl: t("hkTitle"),
+      st: !att ? "📸 " + ht("attBy", { t: HK.deadline }) : pend ? `${pend} ${ht("pending")}` : "✅ " + ht("allDone") }));
+  }
+  return out.join("");   // square tiles, two per row; tap to open
+}
+
+// ---------- In-app ring for every module (rounds are handled in detectNewRounds) ----------
+let modSeen = null;
+function moduleState() {
+  const slots = (typeof PL !== "undefined" && PL?.slots) || [];
+  const plantDue = slots.filter((s) => s.state === "open" || s.state === "due").map((s) => s.label + s.time).join("|");
+  const sol = home?.solar, solOpen = !!(sol?.open && sol.blocks?.some((b) => !b.today));
+  const hkAtt = typeof HK !== "undefined" && HK && ROLE !== "guard" ? !HK.attendance?.taken_at && !!HK.late : false;
+  return { plantDue, solOpen, hkAtt };
+}
+function detectModuleAlerts() {
+  const now = moduleState();
+  if (modSeen) {
+    if (now.plantDue && now.plantDue !== modSeen.plantDue) moduleRing("🔧 " + t("plantNow"));
+    else if (now.solOpen && !modSeen.solOpen) moduleRing("☀️ " + t("solarNow"));
+    else if (now.hkAtt && !modSeen.hkAtt) moduleRing("📸 " + t("hkAttNow"));
+  }
+  modSeen = now;
+}
+async function moduleRing(msg) {
+  beep(); navigator.vibrate?.([400, 200, 400]);
+  const b = $("banner"); b.textContent = msg; b.style.display = "block";
+  setTimeout(() => (b.style.display = "none"), 8000);
+  setTimeout(() => sayText(msg.replace(/^\S+\s/, "")), 800);
+  if (document.hidden && window.Notification?.permission === "granted") {
+    try { (await navigator.serviceWorker.ready).showNotification(msg, { tag: "mod-" + msg, vibrate: [400, 200, 400] }); } catch (e) {}
+  }
 }
 
 // New round opened since last check → ring, speak, banner, phone notification
@@ -346,6 +441,7 @@ function detectNewRounds() {
 }
 async function alertRound(r) {
   const cp = nextPlaceOf(r);
+  if (VIEW === "home") VIEW = "patrol";
   beep(); navigator.vibrate?.([400, 200, 400, 200, 400]);
   const b = $("banner"); b.textContent = `${t("roundStarted")} ➡️ ${pickL(cp, "name")}`; b.style.display = "block";
   setTimeout(() => (b.style.display = "none"), 8000);
@@ -360,7 +456,8 @@ const pushSupported = () => "serviceWorker" in navigator && "PushManager" in win
 function alertsTile() {
   if (!pushSupported()) return "";
   const p = Notification.permission;
-  if (p === "granted" && localStorage.getItem("ssp_push_ok") === "1") return "";
+  if (p === "granted" && localStorage.getItem("ssp_push_ok") === "1")
+    return `<div class="alertsOn">🔔 ${t("alertsOk")}<button data-nobusy class="mid" onclick="testAlert()">${t("testRing")}</button></div>`;
   if (p === "denied") return `<div class="warn">🔕 ${t("alertsBlocked")}</div>`;
   return `<button class="alerts" onclick="enableAlerts()"><span class="i">🔔</span><span>${t("alertsOn")}<small>${t("alertsHelp")}</small></span></button>`;
 }
@@ -378,6 +475,7 @@ async function saveSubscription(create) {
     return !error;
   } catch (e) { return false; }
 }
+function testAlert() { sb.functions.invoke("notify", { body: { kind: "test" } }).catch(() => {}); toast(t("testSent")); }
 async function enableAlerts() {
   const p = await Notification.requestPermission();
   if (p !== "granted") { toast(t("alertsBlocked"), "err"); sayText(t("alertsBlocked")); return renderHome(); }

@@ -102,6 +102,7 @@ function hkHome() {
       <button class="logoutBtn" onclick="logout()">⏻ ${t("logout")}</button></header>
     <div class="toolrow">${tools()}</div>
     <div class="clock"><div class="t" id="clk">${fmtTime(now, true)}</div><div class="d">${t("server")}<br>${fmtDate(now)}</div></div>
+    ${typeof alertsTile === "function" ? alertsTile() : ""}
     ${hkTiles()}`;
   const a = HK?.attendance;
   const key = `hk:${a?.taken_at ? 1 : 0}:${HK?.late}:${lang}`;

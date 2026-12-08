@@ -91,6 +91,24 @@
   .login { max-width:360px; margin:80px auto; }
   .login input { width:100%; margin-bottom:12px; }
   .empty { color:var(--muted); padding:24px; text-align:center; }
+  .ghead { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; } .ghead h3 { margin:0; }
+  .gadd { border:1px dashed var(--line); border-radius:12px; padding:14px; margin:10px 0 16px; background:var(--sbg); }
+  .fgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; }
+  .fgrid input, .fgrid select { width:100%; box-sizing:border-box; }
+  .factions { display:flex; justify-content:flex-end; gap:10px; margin-top:14px; }
+  .gact { white-space:nowrap; text-align:right; }
+  @media (max-width:700px) {
+    .factions .btn { flex:1; padding:12px; font-size:16px; }
+    .gtable, .gtable tbody, .gtable tr, .gtable td { display:block; width:100%; box-sizing:border-box; }
+    .gtable tr:first-child { display:none; }
+    .gtable tr { border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:10px; background:#fff; }
+    .gtable td { border:none; padding:4px 0; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .gtable td::before { content:attr(data-l); color:var(--muted); font-size:13px; }
+    .gtable td.gact { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; white-space:normal; padding-top:8px; }
+    .gtable td.gact::before { display:none; }
+    .gtable td.gact .btn { padding:9px 4px; font-size:13px; }
+    .gtable select { max-width:60%; }
+  }
   .help { color:var(--muted); font-size:13px; margin:-4px 0 12px; }
   #toast { position:fixed; right:20px; bottom:20px; background:#0f172a; color:#fff; padding:10px 14px; border-radius:10px; opacity:0; transition:.2s; z-index:60; }
   #toast.show { opacity:1; } #toast.err { background:var(--red); }
@@ -666,24 +684,39 @@ async function delSched(id) { if (!confirm("Delete this time? Past rounds stay i
 // ---------- Guards ----------
 VIEWS.guards = async (m) => {
   const { guards } = await lookups();
-  m.innerHTML = `<div class="card"><h3>Add guard</h3>
-    <div class="row"><div><label>Guard code (login)</label><input id="gc" placeholder="G01" style="width:90px"></div><div><label>Name</label><input id="gn"></div>
-      <div><label>Mobile</label><input id="gp" style="width:130px"></div><div><label>Agency</label><input id="gag" style="width:140px"></div>
-      <div><label>6-digit PIN</label><input id="gpin" inputmode="numeric" maxlength="6" style="width:100px"></div>
-      <div><label>Works as</label><select id="grole"><option value="guard">Security guard</option><option value="hk_supervisor">Housekeeping supervisor</option><option value="both">Both</option></select></div>
-      <button class="btn" onclick="addGuard()">Add login</button></div>
-    <p class="help" style="margin-top:8px">Guards and the housekeeping supervisor all use the same app link and log in with code + PIN (e.g. <b>HK1</b> for Vasant ba). A <b>housekeeping supervisor</b> sees only attendance and cleaning work. The account locks to the first phone used; use <b>Reset phone</b> when a guard changes phones.</p></div>
-    <div class="card"><h3>Guards (${guards.length})</h3>${guards.length ? `<table><tr><th>Code</th><th>Name</th><th>Works as</th><th>Mobile</th><th>Agency</th><th>Phone lock</th><th>Status</th><th></th></tr>
-    ${guards.map((g) => `<tr><td><b>${esc(g.code)}</b></td><td>${esc(g.name)}</td>
-      <td><select onchange="setRole('${g.id}', this.value)">${[["guard","Security guard"],["hk_supervisor","Housekeeping supervisor"],["both","Both"]].map(([v, l]) => `<option value="${v}" ${(g.role || "guard") === v ? "selected" : ""}>${l}</option>`).join("")}</select></td>
-      <td>${esc(g.phone || "")}</td><td>${esc(g.agency || "")}</td>
-      <td>${g.device_id ? `Locked ${g.device_bound_at ? fmtDate(g.device_bound_at) : ""}` : `<span class="muted">Not yet used</span>`}</td>
-      <td>${g.active ? `<span class="chip ok">Active</span>` : `<span class="chip">Inactive</span>`}</td>
-      <td class="r"><button class="btn s xs" onclick="resetPin('${g.id}')">Reset PIN</button>
-        <button class="btn s xs" onclick="resetPhone('${g.id}')">Reset phone</button>
-        <button class="btn s xs" onclick="toggleGuard('${g.id}', ${!g.active})">${g.active ? "Deactivate" : "Activate"}</button></td></tr>`).join("")}</table>`
-      : `<div class="empty">No guards yet.</div>`}</div>`;
+  const ROLES = [["guard","Security guard"],["hk_supervisor","Housekeeping supervisor"],["both","Both"]];
+  const roleSel = (g) => `<select onchange="setRole('${g.id}', this.value)">${ROLES.map(([v, l]) => `<option value="${v}" ${(g.role || "guard") === v ? "selected" : ""}>${l}</option>`).join("")}</select>`;
+  m.innerHTML = `<div class="card">
+    <div class="ghead"><h3>Guards & supervisor logins (${guards.length})</h3>
+      <button class="btn" id="gAddBtn" onclick="toggleAddGuard(true)">➕ New login</button></div>
+    <div id="gAdd" class="gadd" style="display:none">
+      <div class="fgrid">
+        <div><label>Login code</label><input id="gc" placeholder="G01 / HK1" autocapitalize="characters"></div>
+        <div><label>Name</label><input id="gn"></div>
+        <div><label>Mobile</label><input id="gp" inputmode="tel"></div>
+        <div><label>Agency</label><input id="gag"></div>
+        <div><label>6-digit PIN</label><input id="gpin" inputmode="numeric" maxlength="6"></div>
+        <div><label>Works as</label><select id="grole">${ROLES.map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></div>
+      </div>
+      <div class="factions"><button class="btn s" onclick="toggleAddGuard(false)">Cancel</button><button class="btn" onclick="addGuard()">Add login</button></div>
+      <p class="help" style="margin-top:10px">Everyone uses the same app link and logs in with code + PIN (e.g. <b>HK1</b> for Vasant ba). A <b>housekeeping supervisor</b> sees only attendance and cleaning work. The login locks to the first phone used; use <b>Reset phone</b> when someone changes phones.</p>
+    </div>
+    ${guards.length ? `<table class="gtable"><tr><th>Code</th><th>Name</th><th>Works as</th><th>Mobile</th><th>Agency</th><th>Phone lock</th><th>Status</th><th></th></tr>
+    ${guards.map((g) => `<tr><td data-l="Code"><b>${esc(g.code)}</b></td><td data-l="Name">${esc(g.name)}</td>
+      <td data-l="Works as">${roleSel(g)}</td>
+      <td data-l="Mobile">${esc(g.phone || "–")}</td><td data-l="Agency">${esc(g.agency || "–")}</td>
+      <td data-l="Phone lock">${g.device_id ? `Locked ${g.device_bound_at ? fmtDate(g.device_bound_at) : ""}` : `<span class="muted">Not yet used</span>`}</td>
+      <td data-l="Status">${g.active ? `<span class="chip ok">Active</span>` : `<span class="chip">Inactive</span>`}</td>
+      <td class="gact"><button class="btn s xs" onclick="resetPin('${g.id}')">🔑 Reset PIN</button>
+        <button class="btn s xs" onclick="resetPhone('${g.id}')">📱 Reset phone</button>
+        <button class="btn s xs" onclick="toggleGuard('${g.id}', ${!g.active})">${g.active ? "⛔ Deactivate" : "✅ Activate"}</button></td></tr>`).join("")}</table>`
+      : `<div class="empty">No logins yet. Tap ➕ New login.</div>`}</div>`;
 };
+function toggleAddGuard(show) {
+  const el = (x) => document.getElementById(x);
+  el("gAdd").style.display = show ? "block" : "none"; el("gAddBtn").style.display = show ? "none" : "";
+  if (show) el("gc").focus();
+}
 async function fn(body) {
   const { data, error } = await sb.functions.invoke("admin", { body });
   if (error) { let msg = error.message; try { msg = (await error.context.json()).error || msg; } catch (e) {} toast(msg, "err"); throw new Error(msg); }
