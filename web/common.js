@@ -1,3 +1,5 @@
+// Refuse to run inside another site's frame (clickjacking protection for all pages).
+if (window.top !== window.self) { try { window.top.location = window.self.location.href; } catch (_) { document.documentElement.style.display = "none"; } }
 // Tap feedback: the tapped button shows a spinner and dims; a bar runs at the top while the server is working.
 (function () {
   const css = `

@@ -8,9 +8,9 @@ let EVC = null;   // cache { seasons, venues, items }
 
 async function evLoad(force) {
   if (EVC && !force) return EVC;
-  const [seasons, venues, items] = await Promise.all([q(sb.from("ev_seasons").select("*").order("created_at")), q(sb.from("ev_venues").select("*").order("sort")),
-    q(sb.from("ev_items").select("*").order("sort"))]);
-  EVC = { seasons, venues, items };
+  const [seasons, venues, items, dates] = await Promise.all([q(sb.from("ev_seasons").select("*").order("created_at")), q(sb.from("ev_venues").select("*").order("sort")),
+    q(sb.from("ev_items").select("*").order("sort")), q(sb.from("ev_dates").select("*").order("on_date").order("sort"))]);
+  EVC = { seasons, venues, items, dates };
   if (!EVS.season || !seasons.some((s) => s.id === EVS.season)) EVS.season = seasons.find((s) => s.active)?.id || seasons[0]?.id || null;
   return EVC;
 }
@@ -95,6 +95,7 @@ VIEWS.evItems = async (m) => {
         <td data-l="Sessions"><textarea id="vs_${v.id}" rows="${Math.max(2, (v.sessions || []).length)}" style="width:230px;font-family:monospace;font-size:12px">${(v.sessions || []).map((x) => `${x.date} ${x.start}-${x.end}`).join("\n")}</textarea></td>
         <td><button class="btn xs" onclick="evSaveVenue('${v.id}')">Save</button></td></tr>`).join("")}</tbody></table>
       <div class="row" style="margin-top:8px"><div><label>New venue</label><input id="nvn" placeholder="e.g. Second TT table"></div><button class="btn" onclick="evAddVenue()">➕ Add venue</button></div></div>
+    ${evDatesCard()}
     <div class="card"><div class="ghead"><h3>Games / categories (${items.length})</h3><button class="btn" onclick="evEditItem(null)">➕ Add game / category</button></div>
       <table class="btable"><thead><tr><th>Game</th><th>Who</th><th>Entry</th><th class="r">Max</th><th>Format</th><th>Time</th><th class="r">Fee</th><th></th></tr></thead><tbody>
       ${items.map((i) => `<tr class="click" onclick="evEditItem('${i.id}')" style="${i.active ? "" : "opacity:.5"}"><td data-l="Game">${evLabel(i)}</td>
@@ -103,6 +104,31 @@ VIEWS.evItems = async (m) => {
         <td class="r" data-l="Max">${i.max_entries}</td><td data-l="Format">${EV_FMT[i.format]}</td><td data-l="Time">${i.slot_min}+${i.gap_min} min · ${esc(evVenue(i.venue_id).name || "–")}</td>
         <td class="r" data-l="Fee">${Number(i.fee) ? `₹${Number(i.fee)}/${i.fee_per}` : "Free"}</td><td>✏️</td></tr>`).join("")}</tbody></table></div>` : ""}`;
 };
+// ---- important dates (shown to residents in the "Dates" tab; ⭐ = big day with countdown)
+function evDatesCard() {
+  const ds = EVC.dates || [];
+  const row = (d) => `<tr><td data-l="Date"><input type="date" id="dd_${d.id}" value="${d.on_date || ""}"></td><td data-l="To"><input type="date" id="de_${d.id}" value="${d.end_date || ""}"></td>
+    <td data-l="Icon"><input id="di_${d.id}" value="${esc(d.icon || "📌")}" style="width:50px"></td><td data-l="Title"><input id="dt_${d.id}" value="${esc(d.title || "")}" style="min-width:180px"><input id="dg_${d.id}" value="${esc(d.title_gu || "")}" placeholder="ગુજરાતી" style="min-width:180px;margin-top:4px"></td>
+    <td data-l="Time"><input id="dm_${d.id}" value="${esc(d.time_text || "")}" placeholder="e.g. 7 – 10 pm" style="min-width:130px"></td>
+    <td data-l="Note"><input id="dn_${d.id}" value="${esc(d.note || "")}" style="min-width:180px"><input id="dq_${d.id}" value="${esc(d.note_gu || "")}" placeholder="ગુજરાતી" style="min-width:180px;margin-top:4px"></td>
+    <td data-l="Big day"><input type="checkbox" id="dh_${d.id}" ${d.highlight ? "checked" : ""}></td>
+    <td><button class="btn xs" onclick="evSaveDate('${d.id}')">Save</button> <button class="btn xs s" onclick="evDelDate('${d.id}')">✕</button></td></tr>`;
+  return `<div class="card"><div class="ghead"><h3>🗓️ Important dates (${ds.length})</h3><button class="btn" onclick="evAddDate()">➕ Add date</button></div>
+    <p class="help">Shown to all residents in the <b>Dates</b> tab, in date order. Tick <b>Big day</b> for the main event days – they get the countdown on top. Time is free text, e.g. <b>7:00 am – 12:00 noon</b>.</p>
+    <div style="overflow-x:auto"><table class="btable"><thead><tr><th>Date</th><th>To (optional)</th><th>Icon</th><th>Title (EN / GU)</th><th>Time</th><th>Note (EN / GU)</th><th>Big day</th><th></th></tr></thead><tbody>${ds.map(row).join("")}</tbody></table></div></div>`;
+}
+async function evSaveDate(id) {
+  const v = (k) => document.getElementById(k + "_" + id).value.trim();
+  if (!v("dd") || !v("dt")) return toast("Date and title are needed", "err");
+  await q(sb.from("ev_dates").update({ on_date: v("dd"), end_date: v("de") || null, icon: v("di") || "📌", title: v("dt"), title_gu: v("dg") || null, time_text: v("dm") || null,
+    note: v("dn") || null, note_gu: v("dq") || null, highlight: document.getElementById("dh_" + id).checked }).eq("id", id));
+  toast("Saved"); go("evItems");
+}
+async function evAddDate() {
+  const today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+  await q(sb.from("ev_dates").insert({ season_id: EVS.season, on_date: today, title: "New date", icon: "📌", sort: 99 })); go("evItems");
+}
+async function evDelDate(id) { if (!confirm("Delete this date?")) return; await q(sb.from("ev_dates").delete().eq("id", id)); go("evItems"); }
 async function evNewSeason() {
   const name = prompt("Name of the new event (e.g. Diwali Rangoli 2027)"); if (!name) return;
   const s = await q(sb.from("ev_seasons").insert({ name, reg_open: false }).select().single()); EVS.season = s.id; go("evItems");
@@ -210,6 +236,66 @@ VIEWS.evRegs = async (m) => {
         <td>${r.status !== "cancelled" ? `<button class="btn s xs" onclick="evCancelReg('${r.id}')">Cancel</button>` : ""}${r.status === "waitlist" ? ` <button class="btn xs" onclick="evConfirm('${r.id}')">Confirm</button>` : ""}</td></tr>`; }).join("")}</tbody></table>`
       : `<div class="empty">No registrations here yet. Share the registration link: <b>${location.origin}${location.pathname.replace(/admin\.html$/, "")}events.html</b></div>`}</div>`;
 };
+// =====================================================================
+// 💳 Payments (UPI) – resident submits reference no. / screenshot, committee confirms within 48 h
+// =====================================================================
+let EVP = { status: "submitted" };
+VIEWS.evPay = async (m) => {
+  await evLoad(true);
+  const [pays, profs, cfgLog] = await Promise.all([q(sb.from("ev_payments").select("*").order("submitted_at", { ascending: EVP.status === "submitted" })), q(sb.from("ev_profiles").select("*")),
+    sb.from("ev_pay_cfg_log").select("*").order("changed_at", { ascending: false }).limit(10).then((r) => r.data || [])]);
+  const sup = !!MYROLE?.is_super, dis = sup ? "" : "disabled";
+  const prof = Object.fromEntries(profs.map((p) => [p.user_id, p])), regIds = [...new Set(pays.flatMap((y) => y.reg_ids))];
+  const regs = regIds.length ? (await Promise.all(chunkE(regIds, 80).map((c) => q(sb.from("ev_regs").select("id, item_id, entry_name, fee_due, ev_people(name, sort)").in("id", c))))).flat() : [];
+  const reg = Object.fromEntries(regs.map((r) => [r.id, r])), now = Date.now(), H = (y) => (now - new Date(y.submitted_at)) / 36e5;
+  const wait = pays.filter((y) => y.status === "submitted"), late = wait.filter((y) => H(y) > 48), conf = pays.filter((y) => y.status === "confirmed");
+  const rows = pays.filter((y) => !EVP.status || y.status === EVP.status);
+  const s = evSeason();
+  m.innerHTML = `<div class="kpis"><div class="kpi ${wait.length ? "ka" : ""}"><div class="v">${wait.length}</div><div class="l">Waiting to check · ₹${wait.reduce((a, y) => a + Number(y.amount), 0)}</div></div>
+      <div class="kpi ${late.length ? "kr" : "kg"}"><div class="v">${late.length}</div><div class="l">Older than 48 hours</div></div>
+      <div class="kpi kg"><div class="v">₹${conf.reduce((a, y) => a + Number(y.amount), 0)}</div><div class="l">Confirmed (${conf.length})</div></div></div>
+    <div class="card"><div class="row"><div><label>Show</label><select onchange="EVP.status=this.value;go('evPay')">${[["submitted", "Waiting to check"], ["confirmed", "Confirmed"], ["rejected", "Rejected"], ["", "All"]].map(([k, l]) => `<option value="${k}" ${EVP.status === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+      <span style="flex:1"></span><div class="help" style="max-width:520px">Check each payment in the society bank account (GSC Bank statement / UPI app) by amount and reference no., then <b>Confirm</b>. Residents were told it is confirmed within <b>48 hours</b>.</div></div></div>
+    <div class="card"><h3>🔒 UPI details shown to residents</h3>
+      <p class="help">${sup ? "Only the super admin can change these. Every change is recorded below." : "Only the super admin can change the UPI ID or payee name."} Residents see the payee name and are told not to pay if their UPI app shows a different name.</p><div class="fgrid">
+      <div><label>UPI ID</label><input id="pyU" value="${esc(s.pay_upi || "")}" placeholder="name@bank" ${dis}></div><div><label>Payee name</label><input id="pyN" value="${esc(s.pay_name || "")}" ${dis}></div>
+      <div style="grid-column:span 2"><label>Line under the QR</label><input id="pyT" value="${esc(s.pay_note || "")}"></div></div>
+      <div class="factions"><button class="btn" onclick="evSavePayCfg()">Save for all events</button></div>
+      ${cfgLog.length ? `<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Change history (${cfgLog.length})</summary><table class="btable" style="margin-top:6px"><thead><tr><th>When</th><th>UPI ID</th><th>Payee name</th></tr></thead><tbody>
+        ${cfgLog.map((l) => `<tr><td>${fmtDateTime(l.changed_at)}</td><td>${esc(l.old_upi || "–")} → <b>${esc(l.new_upi || "–")}</b></td><td>${esc(l.old_name || "–")} → <b>${esc(l.new_name || "–")}</b></td></tr>`).join("")}</tbody></table></details>` : ""}</div>
+    <div class="card">${rows.length ? `<table class="btable"><thead><tr><th>Sent</th><th>Resident</th><th class="r">Amount</th><th>Reference</th><th>Screenshot</th><th>Entries</th><th></th></tr></thead><tbody>
+      ${rows.map((y) => { const b = prof[y.user_id] || {}, h = H(y);
+        return `<tr><td data-l="Sent">${fmtDateTime(y.submitted_at)}<br>${y.status === "submitted" ? `<span class="chip ${h > 48 ? "missed" : h > 24 ? "due" : ""}">${h < 1 ? "just now" : Math.floor(h) + " h ago"}${h > 48 ? " · late" : ""}</span>` : `<span class="chip ${y.status === "confirmed" ? "ok" : "missed"}">${y.status}</span>${y.note ? `<br><small>${esc(y.note)}</small>` : ""}`}</td>
+          <td data-l="Resident"><b>${esc(b.name || "?")}</b><br><small>${esc(b.block || "")}-${esc(b.flat || "")} · ${esc(b.mobile || "")}</small></td>
+          <td class="r" data-l="Amount"><b>₹${Number(y.amount)}</b></td><td data-l="Reference" style="font-family:monospace">${esc(y.ref || "–")}</td>
+          <td data-l="Screenshot">${y.proof_path ? `<button class="btn s xs" onclick="evShowProof('${esc(y.proof_path)}')">🖼️ View</button>` : "–"}</td>
+          <td data-l="Entries" style="font-size:12px">${y.reg_ids.map((id) => { const r = reg[id]; if (!r) return "?"; return `${evLabel(evItem(r.item_id))} · ${esc(r.entry_name || (r.ev_people || []).sort((a, z) => a.sort - z.sort).map((p) => p.name).join(", "))} · ₹${Number(r.fee_due)}`; }).join("<br>")}</td>
+          <td>${y.status === "submitted" ? `<button class="btn xs" onclick="evPayDecide('${y.id}',true)">✅ Confirm</button> <button class="btn s xs" onclick="evPayDecide('${y.id}',false)">✕ Reject</button>` : ""}</td></tr>`; }).join("")}</tbody></table>`
+      : `<div class="empty">${EVP.status === "submitted" ? "No payments waiting. 🎉" : "Nothing here."}</div>`}</div>`;
+};
+async function evPayDecide(id, ok) {
+  let note = null;
+  if (!ok) { note = prompt("Reason for rejecting (the resident will see this), e.g. Amount not received in bank account"); if (!note) return; }
+  else if (!confirm("Confirm this payment? The entries will be marked paid.")) return;
+  await q(sb.rpc("ev_pay_decide", { p_pay: id, p_ok: ok, p_note: note })); toast(ok ? "Payment confirmed" : "Payment rejected"); go("evPay");
+}
+async function evShowProof(path) {
+  const { data, error } = await sb.storage.from("ev-pay").createSignedUrl(path, 900);
+  if (error) return toast(error.message, "err"); window.open(data.signedUrl, "_blank");
+}
+async function evSavePayCfg() {
+  const v = (k) => document.getElementById(k).value.trim();
+  const row = { pay_note: v("pyT") || null };
+  if (MYROLE?.is_super) {
+    if (v("pyU") && !/^[A-Za-z0-9._-]{2,64}@[A-Za-z]{2,32}$/.test(v("pyU"))) return toast("UPI ID looks wrong (name@bank)", "err");
+    if (/[<>"'`\\]/.test(v("pyN"))) return toast("Payee name has characters that are not allowed", "err");
+    const cur = evSeason();
+    if ((v("pyU") || null) !== (cur.pay_upi || null) && !confirm(`Change the UPI ID residents pay to?\n\n${cur.pay_upi || "–"}  →  ${v("pyU") || "–"}\n\nMake sure this is the society's own bank account.`)) return;
+    Object.assign(row, { pay_upi: v("pyU") || null, pay_name: v("pyN") || null });
+  }
+  await q(sb.from("ev_seasons").update(row).in("id", EVC.seasons.map((s) => s.id)));
+  toast("Saved"); go("evPay");
+}
 async function evPaid(id, paid) { await q(sb.from("ev_regs").update({ paid }).eq("id", id)); toast(paid ? "Marked paid" : "Marked unpaid"); }
 async function evCancelReg(id) { if (!confirm("Cancel this registration? The first waitlisted entry moves up.")) return; await q(sb.rpc("ev_cancel", { p_reg: id })); go("evRegs"); }
 async function evConfirm(id) { await q(sb.from("ev_regs").update({ status: "confirmed" }).eq("id", id)); go("evRegs"); }

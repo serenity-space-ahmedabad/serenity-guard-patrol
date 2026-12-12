@@ -398,3 +398,5 @@ end $seed$;
 
 -- fees decided by the committee: ₹10 per person for every game and performance (box cricket ₹100)
 update public.ev_items set fee = 10, fee_per = 'person' where game <> 'Box cricket';
+-- minimum age 8 for box cricket and all kids' games (committee, 12 Dec 2026)
+update public.ev_items set age_min = 8 where game = 'Box cricket' or (game in ('Chess','Kho-kho') and name like 'Kids%');
