@@ -17,7 +17,7 @@ const TX = {
     myNone: "You have not registered yet.", status_confirmed: "Confirmed", status_waitlist: "Waitlist", status_cancelled: "Cancelled", feeDue: "Fee ₹{f}", paid: "paid ✓", unpaid: "to pay",
     details: "Performance details", saveDetails: "Save details", cancel: "Cancel registration", sure: "Cancel this registration?", team: "Your team: {t}",
     yourTimes: "Your time", noSched: "Schedule will appear here after registrations close.", who: "For", ages: "{a}–{b} years", agesFrom: "{a}+ years", agesTo: "up to {b} years", everyone: "everyone", boys: "boys / men", girls: "girls / women",
-    me: "Me", child: "child", logout: "Log out", rulesShort: "Rules", hi: "Hello {n}",
+    brand: "Serenity Society Management", install: "Install the app on this phone", installSub: "Opens like an app from your home screen", me: "Me", child: "child", logout: "Log out", rulesShort: "Rules", hi: "Hello {n}",
     nSport: "Sports", nCult: "Culture", nDates: "Dates", nMine: "My entries", nSched: "Schedule", dTitle: "Important dates", dSub: "Everything you need to remember, in one place.",
     inDays: "in {n} days", today: "Today", tomorrow: "Tomorrow", doneD: "Done", nextD: "Next", addCal: "＋ Add to calendar", days: "days", hrs: "hrs", mins: "min",
     upNext: "Coming up", live: "Happening now 🎉", noDates: "Dates will be announced soon.", tapGame: "Tap a category to register", edit: "Edit", jump: "Jump to",
@@ -27,19 +27,21 @@ const TX = {
     shotChange: "📷 Change screenshot", orBoth: "The screenshot is optional, but it helps the committee confirm faster.", refReq: "Please enter the 12-digit UPI reference number",
     checkName: "Before you pay, check that your UPI app shows the receiver as <b>{n}</b>. If it shows any other name, do not pay – tell the committee.", submitPay: "Submit payment details", payWait: "Payment of ₹{a} sent for checking on {d}. The committee will confirm within 48 hours.",
     payOk: "Payment details sent ✓ The committee will confirm within 48 hours.", payRej: "Your payment of ₹{a} could not be confirmed: {n}. Please check and send again.",
-    st_paid: "Paid ✓", st_review: "Payment being checked", st_topay: "To pay", payFor: "For {n} entries", uploading: "Uploading…", payNote: "Note in UPI app: {n}" },
+    tHome: "Residents' app", tEvents: "Sports & Events", tEventsSub: "Sports Day · Cultural Night", tMeal: "Meal Pass", tMealSub: "Book food passes", tDatesSub: "Don't miss a date",
+    tScore: "Scoreboard", tScoreSub: "Live scores", soon: "Coming soon", dueBar: "{n} payment(s) pending – pay now", home: "Home",
+    st_paid: "Paid ✓", st_review: "Payment being checked", st_topay: "To pay", payFor: "{n} item(s)", uploading: "Uploading…", payNote: "Note in UPI app: {n}" },
   gu: { login: "લૉગ ઇન", signup: "એકાઉન્ટ બનાવો", email: "ઈમેલ", pass: "પાસવર્ડ (ઓછામાં ઓછા 6 અક્ષર)", forgot: "પાસવર્ડ ભૂલી ગયા?", haveAcc: "એકાઉન્ટ છે? લૉગ ઇન કરો", newAcc: "નવા છો? એકાઉન્ટ બનાવો",
     resetSent: "પાસવર્ડ બદલવાની લિંક ઈમેલ પર મોકલી છે", confirmMail: "એકાઉન્ટ બન્યું. ઈમેલ ખોલીને કન્ફર્મ કરો, પછી લૉગ ઇન કરો.",
     profile: "તમારી વિગત", profHelp: "તમારા બધા રજીસ્ટ્રેશન માટે સંપર્ક તરીકે વપરાશે.", name: "પૂરું નામ", mobile: "મોબાઇલ", block: "બ્લોક", flat: "ફ્લેટ નં.", save: "સેવ કરો",
     sports: "🏅 રમતો", culture: "🎭 સાંસ્કૃતિક", mine: "📋 મારા નામ", sched: "📅 સમયપત્રક", left: "{n} જગ્યા બાકી", full: "ભરાઈ ગયું – વેઇટિંગ", free: "ફ્રી", fee: "₹{f} પ્રતિ {p}",
-    person: "વ્યક્તિ", entry: "એન્ટ્રી", age: "ઉંમર", gender: "જાતિ", male: "પુરુષ", female: "સ્ત્રી", other: "અન્ય", parentMob: "માતા-પિતાનો મોબાઇલ (18 થી નાના)",
+    person: "વ્યક્તિ", entry: "એન્ટ્રી", age: "ઉંમર", gender: "લિંગ", male: "પુરુષ", female: "સ્ત્રી", other: "અન્ય", parentMob: "માતા-પિતાનો મોબાઇલ (18 થી નાના)",
     captain: "હું કેપ્ટન બનવા માંગું છું (ડ્રો વખતે ધ્યાનમાં લેવાશે)", addPerson: "➕ પરિવારના બીજા સભ્ય ઉમેરો", addMember: "➕ સભ્ય ઉમેરો", remove: "કાઢો", groupName: "ગ્રુપ / ટીમનું નામ (પછી પણ આપી શકો)",
     register: "રજીસ્ટર કરો", rules: "નિયમો અને ફોર્મેટ", teamsByDraw: "ટીમો કમિટી ડ્રો દ્વારા બનાવશે.", pairsByDraw: "જોડીઓ કમિટી ડ્રો દ્વારા બનાવશે.",
     members: "{a}–{b} સભ્યો", solo: "એકલા", closed: "રજીસ્ટ્રેશન બંધ છે", back: "⬅ પાછળ", done: "રજીસ્ટર થઈ ગયું!", wait: "વેઇટિંગમાં ઉમેર્યું – કોઈ રદ કરશે તો જગ્યા મળશે.",
     myNone: "તમે હજી રજીસ્ટર કર્યું નથી.", status_confirmed: "કન્ફર્મ", status_waitlist: "વેઇટિંગ", status_cancelled: "રદ", feeDue: "ફી ₹{f}", paid: "ભરી ✓", unpaid: "ભરવાની બાકી",
     details: "પ્રસ્તુતિની વિગત", saveDetails: "વિગત સેવ કરો", cancel: "રજીસ્ટ્રેશન રદ કરો", sure: "આ રજીસ્ટ્રેશન રદ કરવું છે?", team: "તમારી ટીમ: {t}",
     yourTimes: "તમારો સમય", noSched: "રજીસ્ટ્રેશન બંધ થયા પછી સમયપત્રક અહીં દેખાશે.", who: "કોના માટે", ages: "{a}–{b} વર્ષ", agesFrom: "{a}+ વર્ષ", agesTo: "{b} વર્ષ સુધી", everyone: "બધા", boys: "છોકરા / પુરુષ", girls: "છોકરી / સ્ત્રી",
-    me: "હું", child: "બાળક", logout: "લૉગ આઉટ", rulesShort: "નિયમો", hi: "નમસ્તે {n}",
+    brand: "સેરેનિટી સોસાયટી મેનેજમેન્ટ", install: "આ ફોનમાં એપ ઇન્સ્ટોલ કરો", installSub: "હોમ સ્ક્રીનથી એપની જેમ ખૂલશે", me: "હું", child: "બાળક", logout: "લૉગ આઉટ", rulesShort: "નિયમો", hi: "નમસ્તે {n}",
     nSport: "રમતો", nCult: "સાંસ્કૃતિક", nDates: "તારીખો", nMine: "મારા નામ", nSched: "સમયપત્રક", dTitle: "મહત્વની તારીખો", dSub: "યાદ રાખવાની બધી તારીખો એક જ જગ્યાએ.",
     inDays: "{n} દિવસ બાકી", today: "આજે", tomorrow: "આવતીકાલે", doneD: "પૂર્ણ", nextD: "હવે પછી", addCal: "＋ કૅલેન્ડરમાં ઉમેરો", days: "દિવસ", hrs: "કલાક", mins: "મિનિટ",
     upNext: "આવી રહ્યું છે", live: "હાલ ચાલુ છે 🎉", noDates: "તારીખો ટૂંક સમયમાં જાહેર થશે.", tapGame: "રજીસ્ટર કરવા કેટેગરી પર ટૅપ કરો", edit: "બદલો", jump: "સીધા જાઓ",
@@ -49,10 +51,12 @@ const TX = {
     shotChange: "📷 સ્ક્રીનશોટ બદલો", orBoth: "સ્ક્રીનશોટ મરજિયાત છે, પણ તેનાથી કમિટી ઝડપથી કન્ફર્મ કરી શકે છે.", refReq: "કૃપા કરી 12 આંકડાનો UPI રેફરન્સ નંબર લખો",
     checkName: "ચુકવણી પહેલા તપાસો કે તમારી UPI એપમાં મેળવનારનું નામ <b>{n}</b> દેખાય છે. બીજું કોઈ નામ દેખાય તો ચુકવણી ન કરો – કમિટીને જણાવો.", submitPay: "ચુકવણીની વિગત મોકલો", payWait: "₹{a} ની ચુકવણી {d} ના રોજ તપાસ માટે મોકલી છે. કમિટી 48 કલાકમાં કન્ફર્મ કરશે.",
     payOk: "ચુકવણીની વિગત મોકલાઈ ✓ કમિટી 48 કલાકમાં કન્ફર્મ કરશે.", payRej: "તમારી ₹{a} ની ચુકવણી કન્ફર્મ થઈ શકી નથી: {n}. કૃપા કરી તપાસીને ફરી મોકલો.",
+    tHome: "રહેવાસીઓની એપ", tEvents: "રમતો અને કાર્યક્રમો", tEventsSub: "સ્પોર્ટ્સ ડે · સાંસ્કૃતિક સંધ્યા", tMeal: "ભોજન પાસ", tMealSub: "ભોજનના પાસ બુક કરો", tDatesSub: "કોઈ તારીખ ચૂકશો નહીં",
+    tScore: "સ્કોરબોર્ડ", tScoreSub: "લાઇવ સ્કોર", soon: "ટૂંક સમયમાં", dueBar: "{n} ચુકવણી બાકી – હમણાં ભરો", home: "હોમ",
     st_paid: "ભરી ✓", st_review: "ચુકવણી તપાસમાં", st_topay: "ભરવાની બાકી", payFor: "{n} એન્ટ્રી માટે", uploading: "અપલોડ થાય છે…", payNote: "UPI એપમાં નોંધ: {n}" },
 };
 const t = (k, v) => { let s = (TX[L] && TX[L][k]) || TX.en[k] || k; if (v) for (const x in v) s = s.replace(`{${x}}`, v[x]); return s; };
-function toggleLang() { L = L === "en" ? "gu" : "en"; localStorage.setItem("ev_lang", L); document.getElementById("langBtn").textContent = L === "en" ? "ગુજ" : "EN"; CAT && CAT.profile ? (VIEW && FORM ? (drawNav(), drawForm()) : render()) : boot(); }
+function toggleLang() { L = L === "en" ? "gu" : "en"; localStorage.setItem("ev_lang", L); try { localStorage.setItem("ssp_lang", L); } catch (_) {} setBrand(); CAT && CAT.profile ? (APP === "events" && VIEW && FORM ? (drawNav(), drawForm()) : render()) : boot(); }
 document.getElementById("langBtn").textContent = L === "en" ? "ગુજ" : "EN";
 function toast(m, kind) { const x = document.getElementById("toast"); x.textContent = m; x.className = (kind || "") + " show"; clearTimeout(x._t); x._t = setTimeout(() => (x.className = kind || ""), 3200); }
 // tactile feedback: ripple on every button / card tap, and a tiny vibration where supported
@@ -65,7 +69,8 @@ document.addEventListener("pointerdown", (e) => {
   if (navigator.vibrate && el.matches(".btn, nav.bn button")) try { navigator.vibrate(8); } catch (_) {}
 }, { passive: true });
 const BLOCKS = "ABCDEFGHI".split("");
-let CAT = null, MY = [], DATES = [], TAB = localStorage.getItem("ev_tab") || "dates", VIEW = null, SCH = null, TICK = null;
+let CAT = null, MY = [], DATES = [], PAYC = null, TAB = localStorage.getItem("ev_tab") || "dates", VIEW = null, SCH = null, TICK = null;
+let APP = localStorage.getItem("res_app") || "home";   // home | events | meal
 
 // ---------------- Auth ----------------
 let authMode = "login";
@@ -81,9 +86,9 @@ async function boot() {
 sb?.auth.onAuthStateChange((ev) => { if (ev === "PASSWORD_RECOVERY") renderNewPass(); });
 function hideNav() { document.getElementById("nav").style.display = "none"; app.classList.add("noNav"); }
 function renderAuth(msg) {
-  document.getElementById("outBtn").style.display = "none"; hideNav();
+  document.getElementById("outBtn").style.display = "none"; hideNav(); setBrand();
   app.innerHTML = `<div class="rise"><div class="auth-hero"><div class="big">🏆</div><h1>${t("welcome")}</h1><p>${t("welcomeSub")}</p>
-    <div class="pills"><span class="chip br">🏅 23–24 Jan</span><span class="chip br">🎭 26 Jan</span></div></div><div class="card"><h2>${authMode === "login" ? t("login") : t("signup")}</h2>
+    <div class="pills"><span class="chip br">🏅 23–24 Jan</span><span class="chip br">🎭 26 Jan</span></div>${installRow()}</div><div class="card"><h2>${authMode === "login" ? t("login") : t("signup")}</h2>
     <label>${t("email")}</label><input id="em" type="email" autocomplete="email" inputmode="email">
     <label>${t("pass")}</label><input id="pw" type="password" autocomplete="${authMode === "login" ? "current-password" : "new-password"}">
     <button class="btn" onclick="doAuth()">${authMode === "login" ? t("login") : t("signup")}</button>
@@ -117,9 +122,10 @@ async function logout() { await sb.auth.signOut(); CAT = null; clearInterval(TIC
 
 // ---------------- Data ----------------
 async function loadAll() {
-  const [c, m, d] = await Promise.all([sb.rpc("ev_catalog"), sb.rpc("ev_my"), sb.from("ev_dates").select("*").order("on_date").order("sort")]);
+  const [c, m, d, pc] = await Promise.all([sb.rpc("ev_catalog"), sb.rpc("ev_my"), sb.from("ev_dates").select("*").order("on_date").order("sort"),
+    sb.from("pay_config").select("pay_upi, pay_name, pay_note").maybeSingle(), typeof Meal !== "undefined" ? Meal.load() : null]);
   if (c.error) toast(c.error.message, "err");
-  CAT = c.data || { seasons: [] }; MY = m.data || []; DATES = d.data || [];
+  CAT = c.data || { seasons: [] }; MY = m.data || []; DATES = d.data || []; PAYC = pc?.data || null;
 }
 const allItems = () => CAT.seasons.flatMap((s) => s.items.map((i) => ({ ...i, season: s })));
 const itemById = (id) => allItems().find((i) => i.id === id);
@@ -144,14 +150,27 @@ async function saveProfile() {
 }
 
 // ---------------- Main ----------------
-const NAV = [["sport", "🏅", "nSport"], ["culture", "🎭", "nCult"], ["dates", "🗓️", "nDates"], ["mine", "📋", "nMine"], ["sched", "⏱️", "nSched"]];
+const NAV = [["home", "🏠", "home"], ["sport", "🏅", "nSport"], ["culture", "🎭", "nCult"], ["dates", "🗓️", "nDates"], ["mine", "📋", "nMine"], ["sched", "⏱️", "nSched"]];
 function drawNav() {
   const n = document.getElementById("nav"); n.style.display = ""; app.classList.remove("noNav");
   const mine = MY.filter((r) => r.status !== "cancelled").length;
-  document.getElementById("navIn").innerHTML = NAV.map(([k, e, l]) => `<button class="${TAB === k ? "on" : ""}" data-nobusy onclick="go('${k}')"><span class="e">${e}</span>${t(l)}${k === "mine" && mine ? `<span class="dot">${mine}</span>` : ""}</button>`).join("");
+  document.getElementById("navIn").innerHTML = NAV.map(([k, e, l]) => `<button class="${TAB === k ? "on" : ""}" data-nobusy onclick="${k === "home" ? "openApp('home')" : `go('${k}')`}"><span class="e">${e}</span>${t(l)}${k === "mine" && mine ? `<span class="dot">${mine}</span>` : ""}</button>`).join("");
 }
 function go(k) { TAB = k; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+function setBrand() {
+  const el = document.getElementById("brand"); if (el) el.textContent = t("brand");
+  document.getElementById("langBtn").textContent = L === "en" ? "ગુજ" : "EN"; document.documentElement.lang = L === "gu" ? "gu" : "en";
+}
+function setBack() {
+  setBrand();
+  const b = document.getElementById("homeBtn"); if (b) b.style.display = APP === "home" ? "none" : "";
+  document.getElementById("hsub").textContent = APP === "meal" ? t("tMeal") : APP === "events" ? t("tEvents") : t("tHome");
+}
+function openApp(a, tab) { APP = a; localStorage.setItem("res_app", a); if (a === "events" && tab) TAB = tab; if (a === "meal") return Meal.go(tab || Meal.tab()); render(); window.scrollTo({ top: 0 }); }
 function render() {
+  localStorage.setItem("res_app", APP); setBack();
+  if (APP === "home") return renderHome();
+  if (APP === "meal") return Meal.render();
   VIEW = null; localStorage.setItem("ev_tab", TAB); clearInterval(TICK);
   const p = CAT.profile; drawNav();
   app.innerHTML = `<div class="hello"><span>${t("hi", { n: `<b style="color:var(--text)">${esc(p.name.split(" ")[0])}</b>` })} · ${esc(p.block)}-${esc(p.flat)}</span><a href="#" onclick="renderProfile();return false">✏️ ${t("edit")}</a></div>
@@ -160,22 +179,44 @@ function render() {
   if (TAB === "sched") return renderSched();
   if (TAB === "dates") return renderDates();
   const seasons = CAT.seasons.filter((s) => s.items.some((i) => i.kind === TAB));
-  const allGames = seasons.flatMap((s) => [...new Set(s.items.filter((i) => i.kind === TAB).map((i) => i.game))].map((g) => [g, s.items.find((i) => i.game === g).icon]));
-  document.getElementById("body").innerHTML = heroHtml(TAB) + (allGames.length > 3 ? `<div class="gchips">${allGames.map(([g, ic]) => `<button class="gchip" data-nobusy onclick="document.getElementById('g_${slug(g)}').scrollIntoView({behavior:'smooth'})">${ic} ${esc(g)}</button>`).join("")}</div>` : "") +
+  const allGames = seasons.flatMap((s) => [...new Set(s.items.filter((i) => i.kind === TAB).map((i) => i.game))].map((g) => [g, s.items.find((i) => i.game === g).icon, gameGu(s, g)]));
+  document.getElementById("body").innerHTML = heroHtml(TAB) + (allGames.length > 3 ? `<div class="gchips">${allGames.map(([g, ic, gl]) => `<button class="gchip" data-nobusy onclick="document.getElementById('g_${slug(g)}').scrollIntoView({behavior:'smooth'})">${ic} ${esc(gl)}</button>`).join("")}</div>` : "") +
   (seasons.map((s) => {
     const games = [...new Set(s.items.filter((i) => i.kind === TAB).map((i) => i.game))];
-    return `<div>${s.info ? `<div class="info">ℹ️ ${esc(s.info)}</div>` : ""}${!s.open ? `<div class="info" style="background:var(--rbg);color:var(--red)">🔒 ${t("closed")}</div>` : ""}
+    const info = (L === "gu" && s.info_gu) || s.info;
+    return `<div>${info ? `<div class="info">ℹ️ ${esc(info)}</div>` : ""}${!s.open ? `<div class="info" style="background:var(--rbg);color:var(--red)">🔒 ${t("closed")}</div>` : ""}
       ${games.map((g) => { const its = s.items.filter((i) => i.kind === TAB && i.game === g);
-        return `<div class="game" id="g_${slug(g)}"><div class="gh"><span class="gi">${its[0].icon}</span>${esc(g)}</div>${its.map((i) => { const left = Math.max(0, i.max_entries - i.taken), mine = MY.filter((r) => r.item_id === i.id && r.status !== "cancelled").length;
+        return `<div class="game" id="g_${slug(g)}"><div class="gh"><span class="gi">${its[0].icon}</span>${esc(gGame(its[0]))}</div>${its.map((i) => { const left = Math.max(0, i.max_entries - i.taken), mine = MY.filter((r) => r.item_id === i.id && r.status !== "cancelled").length;
           const pct = Math.min(100, Math.round((i.taken / Math.max(1, i.max_entries)) * 100));
-          return `<div class="item" onclick="openItem('${i.id}')"><div class="body"><div style="display:flex;gap:8px;align-items:center;justify-content:space-between"><div class="nm">${esc(i.name)}</div>${mine ? `<span class="chip ok">✓ ${mine}</span>` : ""}</div>
+          return `<div class="item" onclick="openItem('${i.id}')"><div class="body"><div style="display:flex;gap:8px;align-items:center;justify-content:space-between"><div class="nm">${esc(gName(i))}</div>${mine ? `<span class="chip ok">✓ ${mine}</span>` : ""}</div>
             <div class="meta">${whoText(i)}</div><div class="bar"><i style="width:${Math.max(pct, 3)}%"></i></div>
             <div class="seats"><span class="${left ? "left" : "full"}">${left ? t("left", { n: left }) : t("full")}</span><span class="muted">${feeText(i)}</span></div></div><div class="chev">›</div></div>`; }).join("")}</div>`; }).join("")}</div>`;
   }).join("") || `<div class="card empty"><div class="big">🗓️</div>–</div>`);
   startTick();
 }
+// ---------------- Resident home: one tile per service ----------------
+const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const installRow = () => (!standalone() && window.sspInstall ? `<button class="instrow" data-nobusy onclick="sspInstall()"><span class="ic"></span><span>📲 ${t("install")}<br><small style="font-weight:500;color:var(--muted)">${t("installSub")}</small></span></button>` : "");
+function renderHome() {
+  clearInterval(TICK); const p = CAT.profile; document.getElementById("nav").style.display = "none"; app.classList.add("noNav");
+  const evMine = MY.filter((r) => r.status !== "cancelled").length, evDue = dueRegs().length, mpDue = typeof Meal !== "undefined" ? Meal.due().length : 0, mpPass = typeof Meal !== "undefined" ? Meal.paidCount() : 0;
+  const tile = (o) => `<button class="tile ${o.off ? "off" : ""}" ${o.off ? "disabled" : `onclick="${o.go}"`} style="--g1:${o.c1};--g2:${o.c2}">
+      <span class="ti">${o.icon}</span><span class="tn">${o.name}</span><span class="ts">${o.sub}</span>${o.badge ? `<span class="tb ${o.bad ? "due" : ""}">${o.badge}</span>` : ""}${o.off ? `<span class="tb">${t("soon")}</span>` : ""}</button>`;
+  app.innerHTML = `<div class="hello"><span>${t("hi", { n: `<b style="color:var(--text)">${esc(p.name.split(" ")[0])}</b>` })} · ${esc(p.block)}-${esc(p.flat)}</span><a href="#" onclick="renderProfile();return false">✏️ ${t("edit")}</a></div>
+    <div class="rise">${heroHtml(null)}
+    ${evDue || mpDue ? `<button class="duebar" onclick="openApp('${evDue ? "events" : "meal"}','${evDue ? "mine" : "passes"}')">💳 ${t("dueBar", { n: evDue + mpDue })} <b>›</b></button>` : ""}
+    <div class="tiles">
+      ${tile({ icon: "🏆", name: t("tEvents"), sub: t("tEventsSub"), go: "openApp('events','sport')", c1: "#ea580c", c2: "#9a3412", badge: evDue ? `💳 ${evDue}` : evMine ? `✓ ${evMine}` : "", bad: evDue })}
+      ${tile({ icon: "🍽️", name: t("tMeal"), sub: t("tMealSub"), go: "openApp('meal')", c1: "#16a34a", c2: "#166534", badge: mpDue ? `💳 ${mpDue}` : mpPass ? `🎫 ${mpPass}` : "", bad: mpDue })}
+      ${tile({ icon: "🗓️", name: t("nDates"), sub: t("tDatesSub"), go: "openApp('events','dates')", c1: "#2563eb", c2: "#1e3a8a" })}
+      ${tile({ icon: "🥇", name: t("tScore"), sub: t("tScoreSub"), off: true, c1: "#7c3aed", c2: "#4c1d95" })}
+    </div>${installRow()}</div>`;
+  startTick();
+}
 const slug = (g) => g.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 // ---------------- Countdown + important dates ----------------
+// show clock texts like "7:00 am – 12:00 noon" in Gujarati
+const tTime = (x) => (L === "gu" ? String(x || "").replace(/\bnoon\b/gi, "બપોરે").replace(/\bmidnight\b/gi, "મધરાત").replace(/(\d)\s*am\b/gi, "$1 સવારે").replace(/(\d)\s*pm\b/gi, "$1 સાંજે").replace(/\bonwards\b/gi, "થી") : x || "");
 const IST = (d, hm) => new Date(`${d}T${hm || "00:00"}:00+05:30`);
 function startOf(x) {   // first clock time in time_text ("7:00 am – 12:00 noon", "6:00 – 9:00 pm")
   const m = /(\d{1,2}):(\d{2})/.exec(x.time_text || ""); if (!m) return IST(x.on_date);
@@ -193,7 +234,7 @@ function heroHtml(kind) {
   const x = nextBig(kind); if (!x) return "";
   const live = startOf(x) <= new Date();
   return `<div class="hero"><div class="k">${live ? t("live") : t("upNext")}</div><div class="h">${x.icon} ${esc(dTitle(x))}</div>
-    <div class="d">${fmtRange(x)}${x.time_text ? ` · ${esc(x.time_text)}` : ""}</div>${live ? "" : `<div class="cd" data-at="${startOf(x).toISOString()}"></div>`}</div>`;
+    <div class="d">${fmtRange(x)}${x.time_text ? ` · ${esc(tTime(x.time_text))}` : ""}</div>${live ? "" : `<div class="cd" data-at="${startOf(x).toISOString()}"></div>`}</div>`;
 }
 function tick() {
   document.querySelectorAll(".cd[data-at]").forEach((el) => {
@@ -227,7 +268,7 @@ function renderDates() {
       <div class="tl-date"><b>${d.toLocaleDateString("en-IN", { day: "numeric", timeZone: "Asia/Kolkata" })}${x.end_date && x.end_date !== x.on_date ? `<small style="font-size:12px">–${IST(x.end_date, "12:00").toLocaleDateString("en-IN", { day: "numeric", timeZone: "Asia/Kolkata" })}</small>` : ""}</b><span>${d.toLocaleDateString(LOC(), { weekday: "short", timeZone: "Asia/Kolkata" })}</span></div>
       <div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div class="tt">${x.icon} ${esc(dTitle(x))}</div>
         <span class="chip ${isNext ? "br" : st === "now" ? "ok" : st === "soon" ? "due" : ""}">${isNext && st === "" ? `${t("nextD")} · ${rl}` : rl}</span></div>
-        ${x.time_text ? `<div class="tm">🕒 ${esc(x.time_text)}</div>` : ""}${dNote(x) ? `<div class="nt">${esc(dNote(x))}</div>` : ""}
+        ${x.time_text ? `<div class="tm">🕒 ${esc(tTime(x.time_text))}</div>` : ""}${dNote(x) ? `<div class="nt">${esc(dNote(x))}</div>` : ""}
         ${st !== "past" ? `<button class="mini" data-nobusy onclick="addCal('${x.id}')">${t("addCal")}</button>` : ""}</div></div></div>`;
   }).join("") + `</div></div>`;
   startTick();
@@ -241,7 +282,12 @@ function addCal(id) {   // .ics file – opens the phone's calendar app
     `SUMMARY:${dTitle(x)} – Serenity Space`, `DESCRIPTION:${[x.time_text, dNote(x)].filter(Boolean).join(" · ").replace(/[,;]/g, "\\$&")}`, "BEGIN:VALARM", "TRIGGER:-PT12H", "ACTION:DISPLAY", "DESCRIPTION:Reminder", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = `${x.title.replace(/\W+/g, "-")}.ics`; document.body.appendChild(a); a.click(); a.remove();
 }
+const gGame = (i) => (L === "gu" && i.game_gu) || i.game, gName = (i) => (L === "gu" && i.name_gu) || i.name, gRules = (i) => (L === "gu" && i.rules_gu) || i.rules;
+const gameGu = (s, g) => { const i = s.items.find((x) => x.game === g); return i ? gGame(i) : g; };
 function whoText(i) {
+  const grp = (i.group_ids || []).length ? (CAT.seasons.find((s) => s.items.includes(i))?.groups || []).filter((g) => i.group_ids.includes(g.id)) : [];
+  if (grp.length) { const m = i.team_mode === "group_self" ? (i.group_max === 1 ? t("solo") : t("members", { a: i.group_min, b: i.group_max })) : "";
+    return [grp.map((g) => esc((L === "gu" && g.name_gu) || g.name)).join(" / "), m].filter(Boolean).join(" · "); }
   const g = i.gender === "male" ? t("boys") : i.gender === "female" ? t("girls") : t("everyone");
   const a = i.age_min && i.age_max ? t("ages", { a: i.age_min, b: i.age_max }) : i.age_min ? t("agesFrom", { a: i.age_min }) : i.age_max ? t("agesTo", { b: i.age_max }) : "";
   const m = i.team_mode === "group_self" ? (i.group_max === 1 ? t("solo") : t("members", { a: i.group_min, b: i.group_max })) : "";
@@ -263,10 +309,10 @@ function drawForm(msg) {
   const left = Math.max(0, i.max_entries - i.taken);
   const b = document.getElementById("body"); b.classList.remove("rise"); void b.offsetWidth; if (!msg) b.classList.add("rise");
   b.innerHTML = `<div class="card"><button class="btn s sm" data-nobusy onclick="render()">${t("back")}</button>
-    <div style="display:flex;gap:12px;align-items:center;margin:14px 0 4px"><span class="logo" style="width:46px;height:46px;font-size:24px">${i.icon}</span><div><div class="muted" style="font-size:13px;font-weight:700">${esc(i.game)}</div><h2 style="margin:0">${esc(i.name)}</h2></div></div>
+    <div style="display:flex;gap:12px;align-items:center;margin:14px 0 4px"><span class="logo" style="width:46px;height:46px;font-size:24px">${i.icon}</span><div><div class="muted" style="font-size:13px;font-weight:700">${esc(gGame(i))}</div><h2 style="margin:0">${esc(gName(i))}</h2></div></div>
     <p class="muted" style="margin:0">${whoText(i)} · ${feeText(i)} · <span class="${left ? "left" : "full"}">${left ? t("left", { n: left }) : t("full")}</span></p>
     ${i.team_mode === "team_draw" ? `<p class="info" style="margin-top:10px">👥 ${t("teamsByDraw")}</p>` : i.team_mode === "pair_draw" ? `<p class="info" style="margin-top:10px">👥 ${t("pairsByDraw")}</p>` : ""}
-    ${i.rules ? `<details style="margin-top:12px"><summary class="sum">📖 ${t("rules")}</summary><div class="rules">${esc(i.rules)}</div></details>` : ""}
+    ${gRules(i) ? `<details style="margin-top:12px"><summary class="sum">📖 ${t("rules")}</summary><div class="rules">${esc(gRules(i))}</div></details>` : ""}
     ${!s.open ? `<p class="err">🔒 ${t("closed")}</p>` : `
     ${group && i.group_max > 1 ? `<label>${t("groupName")}</label><input value="${esc(FORM.entry)}" oninput="FORM.entry=this.value">` : ""}
     ${FORM.people.map((p, k) => personHtml(p, k, i)).join("")}
@@ -307,7 +353,7 @@ function renderMine() {
   if (!MY.length) return (b.innerHTML = `<div class="card empty"><div class="big">📋</div>${t("myNone")}<button class="btn" style="margin-top:16px" onclick="go('sport')">🏅 ${t("nSport")}</button></div>`);
   b.innerHTML = payHtml() + MY.map((r) => { const i = itemById(r.item_id) || { game: "?", name: "", perf_fields: [] };
     const st = { confirmed: "ok", waitlist: "due", cancelled: "missed" }[r.status];
-    return `<div class="card" style="${r.status === "cancelled" ? "opacity:.55" : ""}"><div style="display:flex;justify-content:space-between;gap:8px"><h3>${i.icon || ""} ${esc(i.game)} – ${esc(i.name)}</h3><span class="chip ${st}">${t("status_" + r.status)}</span></div>
+    return `<div class="card" style="${r.status === "cancelled" ? "opacity:.55" : ""}"><div style="display:flex;justify-content:space-between;gap:8px"><h3>${i.icon || ""} ${esc(gGame(i))} – ${esc(gName(i))}</h3><span class="chip ${st}">${t("status_" + r.status)}</span></div>
       ${r.entry_name ? `<b>${esc(r.entry_name)}</b><br>` : ""}<span class="muted">${(r.people || []).map((p) => `${esc(p.name)} (${p.age}${p.gender}, ${esc(p.block)})${p.captain ? " ⭐" : ""}`).join(", ")}</span>
       ${Number(r.fee_due) && r.status === "confirmed" ? `<p style="margin:8px 0 0;display:flex;gap:8px;align-items:center">${t("feeDue", { f: Number(r.fee_due) })} ${r.paid ? `<span class="chip ok">${t("st_paid")}</span>` : r.pay?.status === "submitted" ? `<span class="chip due">⏳ ${t("st_review")}</span>` : `<span class="chip missed">${t("st_topay")}</span>`}</p>` : ""}
       ${r.team ? `<p style="margin:6px 0 0">👥 ${t("team", { t: esc(r.team) })}</p>` : ""}
@@ -321,24 +367,27 @@ function renderMine() {
 // ---------------- UPI payment ----------------
 let PAY = { ref: "", file: null, url: null };
 const dueRegs = () => MY.filter((r) => r.status === "confirmed" && !r.paid && Number(r.fee_due) > 0 && r.pay?.status !== "submitted");
-function payHtml() {
-  const season = CAT.seasons.find((s) => UPI_OK(s.pay_upi)) || {}, out = [];
-  const waiting = [...new Map(MY.filter((r) => r.status === "confirmed" && !r.paid && r.pay?.status === "submitted").map((r) => [r.pay.id, r])).values()];
-  waiting.forEach((r) => { const amt = MY.filter((x) => x.pay?.id === r.pay.id).reduce((a, x) => a + Number(x.fee_due), 0);
-    out.push(`<div class="card" style="border-color:#fcd34d;background:linear-gradient(#fffbeb,#fff)"><h3>⏳ ${t("st_review")}</h3><p style="margin:0">${t("payWait", { a: amt, d: SSP.fmtDate(r.pay.submitted_at) })}</p>${r.pay.ref ? `<p class="muted" style="margin:6px 0 0;font-size:13px">Ref: ${esc(r.pay.ref)}</p>` : ""}</div>`); });
-  const due = dueRegs(); if (!due.length || !UPI_OK(season.pay_upi)) return out.join("");
-  const amt = due.reduce((a, r) => a + Number(r.fee_due), 0), rej = due.find((r) => r.pay?.status === "rejected");
-  const p = CAT.profile, note = `Events ${p.block}-${p.flat} ${p.name}`.slice(0, 40);
-  const upi = `upi://pay?pa=${season.pay_upi}&pn=${encodeURIComponent(season.pay_name || "")}&am=${amt.toFixed(2)}&cu=INR&tn=${encodeURIComponent(note)}`;
+const PAYCFG = () => (UPI_OK(PAYC?.pay_upi) ? PAYC : CAT.seasons.find((x) => UPI_OK(x.pay_upi))) || {};
+function waitingHtml(list, amtOf) {   // payments sent and being checked
+  return [...new Map(list.filter((r) => r.pay?.status === "submitted").map((r) => [r.pay.id, r])).values()].map((r) => {
+    const amt = list.filter((x) => x.pay?.id === r.pay.id).reduce((a, x) => a + amtOf(x), 0);
+    return `<div class="card" style="border-color:#fcd34d;background:linear-gradient(#fffbeb,#fff)"><h3>⏳ ${t("st_review")}</h3><p style="margin:0">${t("payWait", { a: amt, d: SSP.fmtDate(r.pay.submitted_at) })}</p>${r.pay.ref ? `<p class="muted" style="margin:6px 0 0;font-size:13px">Ref: ${esc(r.pay.ref)}</p>` : ""}</div>`; }).join("");
+}
+// kind: "ev" (sports & culture fees) or "mp" (meal passes); due = [{ id, amt, pay }]
+function payCardHtml(kind, due, notePrefix) {
+  const c = PAYCFG(); if (!due.length || !UPI_OK(c.pay_upi)) return "";
+  const amt = due.reduce((a, r) => a + r.amt, 0), rej = due.find((r) => r.pay?.status === "rejected");
+  const p = CAT.profile, note = `${notePrefix} ${p.block}-${p.flat} ${p.name}`.slice(0, 40);
+  const upi = `upi://pay?pa=${c.pay_upi}&pn=${encodeURIComponent(c.pay_name || "")}&am=${amt.toFixed(2)}&cu=INR&tn=${encodeURIComponent(note)}`;
   let qr = ""; try { const q = qrcode(0, "M"); q.addData(upi); q.make(); qr = q.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); } catch (_) {}
-  out.unshift(`<div class="card pay" id="payCard"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h2 style="margin:0">💳 ${t("payTitle")}</h2><div class="muted" style="font-size:13px">${t("payFor", { n: due.length })}</div></div>
+  return `<div class="card pay" id="payCard"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h2 style="margin:0">💳 ${t("payTitle")}</h2><div class="muted" style="font-size:13px">${t("payFor", { n: due.length })}</div></div>
       <div style="text-align:right"><div class="muted" style="font-size:12px;font-weight:700">${t("payTotal")}</div><div class="amt">₹${amt}</div></div></div>
     ${rej ? `<p class="err" style="animation:none">${t("payRej", { a: amt, n: esc(rej.pay.note || "") })}</p>` : ""}
     <div class="step"><span class="sn">1</span>${t("payStep1")}</div>
-    <div class="qrbox"><div class="qr">${qr}</div><div class="payee"><b>${esc(season.pay_name || "")}</b><span>${esc(season.pay_upi)}</span>${season.pay_note ? `<small>${esc(season.pay_note)}</small>` : ""}</div></div>
-    <p class="info" style="margin:12px 0 0;font-size:13.5px">🛡️ ${t("checkName", { n: esc(season.pay_name || season.pay_upi) })}</p>
+    <div class="qrbox"><div class="qr">${qr}</div><div class="payee"><b>${esc(c.pay_name || "")}</b><span>${esc(c.pay_upi)}</span>${c.pay_note ? `<small>${esc(c.pay_note)}</small>` : ""}</div></div>
+    <p class="info" style="margin:12px 0 0;font-size:13.5px">🛡️ ${t("checkName", { n: esc(c.pay_name || c.pay_upi) })}</p>
     <a class="btn g" href="${esc(upi)}" rel="noopener" style="text-align:center;text-decoration:none">📲 ${t("payApp", { a: amt })}</a>
-    <button class="btn s" data-nobusy data-upi="${esc(season.pay_upi)}" onclick="copyUpi(this.dataset.upi)">📋 ${t("copyUpi")}</button>
+    <button class="btn s" data-nobusy data-upi="${esc(c.pay_upi)}" onclick="copyUpi(this.dataset.upi)">📋 ${t("copyUpi")}</button>
     <p class="muted" style="font-size:12.5px;margin:8px 2px 0">${t("payNote", { n: esc(note) })}</p>
     <div class="step" style="margin-top:18px"><span class="sn">2</span>${t("payStep2")}</div>
     <label>${t("refNo")}</label><input id="payRef" inputmode="numeric" maxlength="12" pattern="[0-9]{12}" autocomplete="off" required value="${esc(PAY.ref)}" oninput="PAY.ref=this.value" placeholder="e.g. 412345678901">
@@ -347,13 +396,16 @@ function payHtml() {
     <button class="btn s" data-nobusy onclick="document.getElementById('payFile').click()">${PAY.url ? t("shotChange") : t("shot")}</button>
     ${PAY.url ? `<img src="${PAY.url}" class="shot" alt="">` : ""}
     <p class="muted" style="font-size:12.5px;margin:8px 2px 0">${t("orBoth")}</p>
-    <button class="btn" onclick="submitPay()">✅ ${t("submitPay")}</button></div>`);
-  return out.join("");
+    <button class="btn" onclick="submitPay('${kind}')">✅ ${t("submitPay")}</button></div>`;
+}
+function payHtml() {
+  const amtOf = (r) => Number(r.fee_due), conf = MY.filter((r) => r.status === "confirmed" && !r.paid && Number(r.fee_due) > 0);
+  return payCardHtml("ev", dueRegs().map((r) => ({ id: r.id, amt: amtOf(r), pay: r.pay })), "Events") + waitingHtml(conf, amtOf);
 }
 function copyUpi(v) { (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast(t("copied")), () => prompt("UPI ID", v)); }
 function pickShot(f) {
   if (!f) return; PAY.file = f; if (PAY.url) URL.revokeObjectURL(PAY.url); PAY.url = URL.createObjectURL(f);
-  PAY.ref = document.getElementById("payRef")?.value || PAY.ref; renderMine(); document.getElementById("payCard")?.scrollIntoView({ block: "end", behavior: "smooth" });
+  PAY.ref = document.getElementById("payRef")?.value || PAY.ref; APP === "meal" ? Meal.render() : renderMine(); document.getElementById("payCard")?.scrollIntoView({ block: "end", behavior: "smooth" });
 }
 async function shrink(file) {   // phone screenshots can be large: resize to max 1600 px JPEG
   try {
@@ -362,7 +414,7 @@ async function shrink(file) {   // phone screenshots can be large: resize to max
     return await new Promise((res) => c.toBlob((b) => res(b || file), "image/jpeg", 0.82));
   } catch (_) { return file; }
 }
-async function submitPay() {
+async function submitPay(kind) {
   const ref = (document.getElementById("payRef")?.value || "").replace(/\s/g, ""); PAY.ref = ref;
   if (!/^[0-9]{12}$/.test(ref)) { document.getElementById("payRef")?.focus(); return toast(t("refReq"), "err"); }
   let path = null;
@@ -373,10 +425,11 @@ async function submitPay() {
     const up = await sb.storage.from("ev-pay").upload(path, blob, { contentType: "image/jpeg", upsert: false });
     if (up.error) return toast(up.error.message, "err");
   }
-  const { error } = await sb.rpc("ev_pay_submit", { p_regs: dueRegs().map((r) => r.id), p_ref: ref, p_proof: path });
+  const { error } = kind === "mp" ? await sb.rpc("mp_pay_submit", { p_bookings: Meal.due().map((r) => r.id), p_ref: ref, p_proof: path })
+    : await sb.rpc("ev_pay_submit", { p_regs: dueRegs().map((r) => r.id), p_ref: ref, p_proof: path });
   if (error) return toast(error.message, "err");
   if (PAY.url) URL.revokeObjectURL(PAY.url); PAY = { ref: "", file: null, url: null };
-  await loadAll(); toast(t("payOk")); go("mine");
+  await loadAll(); toast(t("payOk")); kind === "mp" ? Meal.go("passes") : go("mine");
 }
 async function savePerf(id) {
   const r = MY.find((x) => x.id === id), i = itemById(r.item_id), perf = {};
@@ -407,4 +460,4 @@ async function renderSched() {
     return `<div class="sched ${me ? "me" : ""}"><b>${SSP.fmtTime(f.starts_at).slice(0, 5)}</b> · ${f.icon} ${esc(f.item)} <span class="muted">· ${esc(f.venue || "")}</span><br>
       ${esc(f.a || "")}${f.b ? ` <span class="muted">vs</span> ${esc(f.b)}` : ""}${f.winner ? ` · 🏆 ${esc(f.winner === "A" ? f.a : f.winner === "B" ? f.b : "draw")}` : ""}</div>`; }).join("")}</div>`).join("");
 }
-boot();
+document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", boot) : boot();

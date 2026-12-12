@@ -115,7 +115,7 @@ if (window.top !== window.self) { try { window.top.location = window.self.locati
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const L = (document.documentElement.lang || "en").slice(0, 2);
-  const lang = (() => { try { return localStorage.getItem("ssp_lang") || L; } catch (e) { return L; } })();
+  const lang = (() => { try { return localStorage.getItem("ev_lang") && /events\.html/.test(location.pathname) ? localStorage.getItem("ev_lang") : localStorage.getItem("ssp_lang") || L; } catch (e) { return L; } })();
   const T = {
     en: { btn: "📲 Install app", ios: "To install on iPhone: tap <b>Share</b> <span style='font-size:20px'>⎋</span> at the bottom of Safari, then <b>Add to Home Screen</b>.", ok: "OK",
           other: "Open this link in <b>Chrome</b>, then tap <b>⋮</b> (top right) → <b>Install app</b> / <b>Add to Home screen</b>." },
@@ -148,6 +148,7 @@ if (window.top !== window.self) { try { window.top.location = window.self.locati
   const show = () => { if (hidden()) return; if (!document.body.contains(btn)) document.body.appendChild(btn); btn.style.display = "block"; };
   addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; show(); });
   addEventListener("appinstalled", () => btn.remove());
+  window.sspInstall = () => btn.onclick();   // pages can offer their own "Install app" link
   // iPhone never fires the prompt – show the button with instructions instead
   if (ios) addEventListener("load", show);
 })();

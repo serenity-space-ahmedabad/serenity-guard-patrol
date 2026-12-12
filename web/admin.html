@@ -132,6 +132,7 @@
 <div id="root"></div>
 <script src="vendor/supabase.js"></script>
 <script src="vendor/qrcode.js"></script>
+<script src="vendor/jsQR.js"></script>
 <script src="config.js"></script>
 <script src="common.js"></script>
 <script src="i18n.js"></script>
@@ -180,8 +181,8 @@ async function logout() { await sb.auth.signOut(); location.replace("index.html"
 
 // ---------------- Shell ----------------
 // Three sections, each with its own tabs
-const ALL_MODS = ["patrol", "solar", "plant", "housekeeping", "billing", "events"];
-const MOD_LABEL = { patrol: "🛡️ Guard Patrol", solar: "☀️ Solar", plant: "🔧 Water Plant", housekeeping: "🧹 Housekeeping", billing: "🧾 Billing", events: "🏆 Events" };
+const ALL_MODS = ["patrol", "solar", "plant", "housekeeping", "billing", "events", "mealpass"];
+const MOD_LABEL = { patrol: "🛡️ Guard Patrol", solar: "☀️ Solar", plant: "🔧 Water Plant", housekeeping: "🧹 Housekeeping", billing: "🧾 Billing", events: "🏆 Events", mealpass: "🍽️ Meal Pass" };
 let MYROLE = null;
 const canMod = (m) => !m || (m === "super" ? MYROLE?.is_super : (MYROLE?.is_super || (MYROLE?.modules || []).includes(m)));
 const SECTIONS_ALL = [
@@ -191,6 +192,7 @@ const SECTIONS_ALL = [
   { k: "hk", mod: "housekeeping", label: "🧹 Housekeeping", tabs: [["hk","Today"],["hkReview","✅ Check work"],["hkAttendance","Attendance & bill"],["hkScore","📊 Monthly score"],["hkTasks","Task list"],["hkWorkers","Workers"]] },
   { k: "billing", mod: "billing", label: "🧾 Billing", tabs: [["billDash","📊 Expense dashboard"],["bills","Bills"],["billRates","Rate list"],["billSetup","Heads & vendors"]] },
   { k: "events", mod: "events", label: "🏆 Events", tabs: [["evPlan","📐 Plan"],["evRegs","Registrations"],["evPay","💳 Payments"],["evTeams","🎲 Team draw"],["evFix","📅 Fixtures & times"],["evReports","📊 Reports"],["evItems","Games & venues"]] },
+  { k: "mealpass", mod: "mealpass", label: "🍽️ Meal Pass", tabs: [["mpBook","📋 Bookings"],["mpPay","💳 Payments"],["mpCounter","📷 Food counter"],["mpReports","📊 Reports"],["mpEvents","⚙️ Events & menu"]] },
   { k: "settings", label: "⚙️ Settings", tabs: [["guards","Guards & logins","super"],["settings","Patrol rules","patrol"],["solarSettings","Solar rules","solar"],
       ["plantSettings","Water plant rules","plant"],["hkSettings","Housekeeping rules","housekeeping"],["society","Society","super"],["admins","Committee admins & storage","super"]] },
 ];
@@ -199,7 +201,7 @@ const SECTIONS_FOR = () => SECTIONS_ALL.filter((x) => canMod(x.mod)).map((x) => 
 let SECTIONS = [];
 const sectionOf = (t) => SECTIONS.find((s) => s.tabs.some(([k]) => k === t)) || SECTIONS[0];
 function shell() {
-  root.innerHTML = `<header><b>Serenity Society Management</b>${MYROLE?.is_super ? ' <span class="chip" style="margin-left:8px">Super admin</span>' : ""}<span class="sp"></span><a href="events.html" target="_blank" style="color:#bae6fd;text-decoration:none">🏆 Residents' events page ↗</a>
+  root.innerHTML = `<header><b>Serenity Society Management</b>${MYROLE?.is_super ? ' <span class="chip" style="margin-left:8px">Super admin</span>' : ""}<span class="sp"></span><a href="events.html" target="_blank" style="color:#bae6fd;text-decoration:none">🏠 Residents' app ↗</a>
       <span class="clk" id="clk"></span><span class="muted" style="color:#94a3b8">${esc(me.email)}</span><button onclick="logout()">Log out</button></header>
     <div class="secs" id="secs"></div><nav id="nav"></nav><main id="main"></main><div id="toast"></div>`;
   setInterval(() => { const c = document.getElementById("clk"); if (c) c.textContent = "Server time " + fmtDateTime(SSP.serverNow()); }, 1000);
@@ -855,5 +857,6 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 <script src="admin-duty.js"></script>
 <script src="admin-billing.js"></script>
 <script src="admin-events.js"></script>
+<script src="admin-meal.js"></script>
 </body>
 </html>

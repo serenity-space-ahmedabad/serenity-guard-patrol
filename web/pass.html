@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://rqpwejzsqgcfdmhozgng.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Meal pass · Serenity Space</title>
+<meta name="theme-color" content="#15803d">
+<style>
+  * { box-sizing:border-box; } body { margin:0; background:#f0fdf4; color:#1c1917; font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Gujarati",sans-serif; }
+  header { background:linear-gradient(135deg,#16a34a,#166534); color:#fff; padding:18px 16px 22px; text-align:center; }
+  header .k { font-size:12px; letter-spacing:1px; text-transform:uppercase; opacity:.85; font-weight:800; } header h1 { margin:4px 0 2px; font-size:22px; } header p { margin:0; opacity:.9; font-size:14px; }
+  main { max-width:520px; margin:-12px auto 0; padding:0 14px 30px; }
+  .card { background:#fff; border-radius:20px; padding:16px; margin-bottom:12px; box-shadow:0 6px 20px rgba(22,101,52,.1); text-align:center; }
+  .qr { width:min(260px,72vw); margin:6px auto; } .qr svg { width:100%; height:auto; display:block; }
+  .muted { color:#78716c; font-size:13.5px; } .no { font-family:ui-monospace,monospace; font-weight:800; letter-spacing:.5px; }
+  .ses { background:#f0fdf4; border-left:4px solid #16a34a; border-radius:0 12px 12px 0; padding:8px 12px; margin:6px 0; text-align:left; font-size:14px; }
+  .err { color:#b91c1c; font-weight:700; }
+</style>
+</head>
+<body>
+<header><div class="k">Serenity Space · Meal pass</div><h1 id="ev">…</h1><p id="sub"></p></header>
+<main id="m"><div class="card muted">Loading…</div></main>
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script>
+(async () => {
+  const m = document.getElementById("m"), esc = SSP.esc, tok = new URLSearchParams(location.search).get("t") || "";
+  const qr = (s) => { const q = qrcode(0, "M"); q.addData(s); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); };
+  if (!/^[0-9a-f]{32}$/.test(tok)) { m.innerHTML = `<div class="card err">This pass link is not valid.</div>`; return; }
+  const { data, error } = await SSP.sb.rpc("mp_public_pass", { p_token: tok });
+  if (error || !data) { m.innerHTML = `<div class="card err">Pass not found, not paid yet, or cancelled. Please ask the committee.</div>`; return; }
+  const n = data.adults + data.children, d = (x) => new Date(x + "T12:00:00+05:30").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+  document.getElementById("ev").textContent = `${data.event.icon || "🍽️"} ${data.event.name}`;
+  document.getElementById("sub").textContent = `${data.flat} · ${data.name}${data.event.venue ? " · " + data.event.venue : ""}`;
+  m.innerHTML = `<div class="card">${data.sessions.map((s) => `<div class="ses">🍴 ${d(s.date)} · ${esc(s.label || s.meal)}${s.time_text ? " · " + esc(s.time_text) : ""}</div>`).join("")}
+      <p class="muted">Show a QR at the food counter. One QR per person; the family QR covers all ${n}.</p></div>
+    <div class="card"><b>👨‍👩‍👧 Family QR – all ${n} persons</b><div class="qr">${qr(`SSMP:${tok}:0`)}</div><div class="no">${esc(data.pass_no)}</div></div>` +
+    Array.from({ length: n }, (_, k) => `<div class="card"><b>Person ${k + 1} of ${n} · ${k < data.adults ? "Adult" : "Child"}</b><div class="qr">${qr(`SSMP:${tok}:${k + 1}`)}</div><div class="no">${esc(data.pass_no)}</div></div>`).join("");
+})();
+</script>
+</body>
+</html>

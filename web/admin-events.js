@@ -8,9 +8,9 @@ let EVC = null;   // cache { seasons, venues, items }
 
 async function evLoad(force) {
   if (EVC && !force) return EVC;
-  const [seasons, venues, items, dates] = await Promise.all([q(sb.from("ev_seasons").select("*").order("created_at")), q(sb.from("ev_venues").select("*").order("sort")),
-    q(sb.from("ev_items").select("*").order("sort")), q(sb.from("ev_dates").select("*").order("on_date").order("sort"))]);
-  EVC = { seasons, venues, items, dates };
+  const [seasons, venues, items, dates, groups] = await Promise.all([q(sb.from("ev_seasons").select("*").order("created_at")), q(sb.from("ev_venues").select("*").order("sort")),
+    q(sb.from("ev_items").select("*").order("sort")), q(sb.from("ev_dates").select("*").order("on_date").order("sort")), q(sb.from("ev_groups").select("*").order("sort"))]);
+  EVC = { seasons, venues, items, dates, groups };
   if (!EVS.season || !seasons.some((s) => s.id === EVS.season)) EVS.season = seasons.find((s) => s.active)?.id || seasons[0]?.id || null;
   return EVC;
 }
@@ -18,6 +18,11 @@ const evSeason = () => EVC.seasons.find((s) => s.id === EVS.season) || {};
 const evItemsOf = (sid) => EVC.items.filter((i) => i.season_id === (sid || EVS.season));
 const evVenue = (id) => EVC.venues.find((v) => v.id === id) || {};
 const evItem = (id) => EVC.items.find((i) => i.id === id) || {};
+const evGroupsOf = (sid) => (EVC.groups || []).filter((g) => g.season_id === (sid || EVS.season));
+const evGroupTxt = (g) => `${g.gender === "male" ? "♂ " : g.gender === "female" ? "♀ " : ""}${g.age_min ?? 0}–${g.age_max ?? "∞"} yrs`;
+const evFits = (g, p) => (g.gender === "any" || (g.gender === "male" && p.gender === "M") || (g.gender === "female" && p.gender === "F")) && (g.age_min == null || p.age >= g.age_min) && (g.age_max == null || p.age <= g.age_max);
+const evWho = (i) => (i.group_ids || []).length ? (EVC.groups || []).filter((g) => i.group_ids.includes(g.id)).map((g) => esc(g.name)).join(" / ")
+  : `${i.gender === "any" ? "All" : i.gender === "male" ? "Boys / men" : "Girls / women"}${i.age_min || i.age_max ? ` · ${i.age_min || 0}–${i.age_max || "∞"} yrs` : ""}`;
 const evLabel = (i) => `${i.icon} ${esc(i.game)} – ${esc(i.name)}`;
 const evSeasonPick = () => `<div><label>Event</label><select onchange="EVS.season=this.value;EVS.item='';go(tab)">${EVC.seasons.map((s) => `<option value="${s.id}" ${s.id === EVS.season ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></div>`;
 const ist = (d, hm) => new Date(`${d}T${hm}:00+05:30`);
@@ -83,11 +88,12 @@ VIEWS.evItems = async (m) => {
   const s = evSeason(), venues = EVC.venues.filter((v) => v.season_id === EVS.season), items = evItemsOf();
   m.innerHTML = `<div class="card"><div class="row">${evSeasonPick()}<button class="btn s" onclick="evNewSeason()">➕ New event</button></div></div>
     ${s.id ? `<div class="card"><h3>Registration</h3><div class="fgrid">
-      <div><label>Event name</label><input id="esName" value="${esc(s.name)}"></div>
+      <div><label>Event name</label><input id="esName" value="${esc(s.name)}"></div><div><label>Event name (ગુજરાતી)</label><input id="esNameGu" value="${esc(s.name_gu || "")}"></div>
       <div><label>Registration</label><select id="esOpen"><option value="1" ${s.reg_open ? "selected" : ""}>Open</option><option value="0" ${s.reg_open ? "" : "selected"}>Closed</option></select></div>
       <div><label>Closes automatically at</label><input id="esClose" type="datetime-local" value="${s.reg_close_at ? new Date(new Date(s.reg_close_at).getTime() + 5.5 * 3600e3).toISOString().slice(0, 16) : ""}"></div>
       <div><label>Shown to residents</label><select id="esAct"><option value="1" ${s.active ? "selected" : ""}>Yes</option><option value="0" ${s.active ? "" : "selected"}>No (hidden)</option></select></div></div>
       <label style="margin-top:10px">Message to residents (timings, fee payment, contact)</label><textarea id="esInfo" rows="2" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px">${esc(s.info || "")}</textarea>
+      <label style="margin-top:10px">Message in ગુજરાતી</label><textarea id="esInfoGu" rows="2" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px">${esc(s.info_gu || "")}</textarea>
       <div class="factions"><button class="btn" onclick="evSaveSeason()">Save</button></div></div>
     <div class="card"><h3>Venues & timings</h3><p class="help">Sessions one per line: <b>2027-01-23 07:00-12:00</b>. "Parallel" = tables / boards / courts used at the same time.</p>
       <table class="btable"><thead><tr><th>Venue</th><th>Parallel</th><th>Sessions</th><th></th></tr></thead><tbody>
@@ -96,10 +102,11 @@ VIEWS.evItems = async (m) => {
         <td><button class="btn xs" onclick="evSaveVenue('${v.id}')">Save</button></td></tr>`).join("")}</tbody></table>
       <div class="row" style="margin-top:8px"><div><label>New venue</label><input id="nvn" placeholder="e.g. Second TT table"></div><button class="btn" onclick="evAddVenue()">➕ Add venue</button></div></div>
     ${evDatesCard()}
+    ${evGroupsCard()}
     <div class="card"><div class="ghead"><h3>Games / categories (${items.length})</h3><button class="btn" onclick="evEditItem(null)">➕ Add game / category</button></div>
       <table class="btable"><thead><tr><th>Game</th><th>Who</th><th>Entry</th><th class="r">Max</th><th>Format</th><th>Time</th><th class="r">Fee</th><th></th></tr></thead><tbody>
       ${items.map((i) => `<tr class="click" onclick="evEditItem('${i.id}')" style="${i.active ? "" : "opacity:.5"}"><td data-l="Game">${evLabel(i)}</td>
-        <td data-l="Who">${i.gender === "any" ? "All" : i.gender === "male" ? "Boys / men" : "Girls / women"}${i.age_min || i.age_max ? ` · ${i.age_min || 0}–${i.age_max || "∞"} yrs` : ""}</td>
+        <td data-l="Who">${evWho(i)}</td>
         <td data-l="Entry">${EV_MODE[i.team_mode]}${i.team_mode.endsWith("draw") ? ` (${i.team_size})` : i.team_mode === "group_self" ? ` (${i.group_min}–${i.group_max})` : ""}</td>
         <td class="r" data-l="Max">${i.max_entries}</td><td data-l="Format">${EV_FMT[i.format]}</td><td data-l="Time">${i.slot_min}+${i.gap_min} min · ${esc(evVenue(i.venue_id).name || "–")}</td>
         <td class="r" data-l="Fee">${Number(i.fee) ? `₹${Number(i.fee)}/${i.fee_per}` : "Free"}</td><td>✏️</td></tr>`).join("")}</tbody></table></div>` : ""}`;
@@ -116,6 +123,40 @@ function evDatesCard() {
   return `<div class="card"><div class="ghead"><h3>🗓️ Important dates (${ds.length})</h3><button class="btn" onclick="evAddDate()">➕ Add date</button></div>
     <p class="help">Shown to all residents in the <b>Dates</b> tab, in date order. Tick <b>Big day</b> for the main event days – they get the countdown on top. Time is free text, e.g. <b>7:00 am – 12:00 noon</b>.</p>
     <div style="overflow-x:auto"><table class="btable"><thead><tr><th>Date</th><th>To (optional)</th><th>Icon</th><th>Title (EN / GU)</th><th>Time</th><th>Note (EN / GU)</th><th>Big day</th><th></th></tr></thead><tbody>${ds.map(row).join("")}</tbody></table></div></div>`;
+}
+// ---- age & gender groups (per event). A category can allow one or more groups; or be split into one category per group.
+function evGroupsCard() {
+  const gs = evGroupsOf(), others = EVC.seasons.filter((x) => x.id !== EVS.season && evGroupsOf(x.id).length);
+  const used = (g) => EVC.items.filter((i) => (i.group_ids || []).includes(g.id)).length;
+  const row = (g) => `<tr><td data-l="Name"><input id="gn_${g.id}" value="${esc(g.name)}" style="min-width:140px"><input id="gg_${g.id}" value="${esc(g.name_gu || "")}" placeholder="ગુજરાતી" style="min-width:140px;margin-top:4px"></td>
+    <td data-l="Gender"><select id="gx_${g.id}">${[["any", "All"], ["male", "Boys / men"], ["female", "Girls / women"]].map(([a, b]) => `<option value="${a}" ${g.gender === a ? "selected" : ""}>${b}</option>`).join("")}</select></td>
+    <td data-l="Age from"><input id="ga_${g.id}" type="number" min="0" max="120" value="${g.age_min ?? ""}" style="width:70px"></td><td data-l="Age to"><input id="gb_${g.id}" type="number" min="0" max="120" value="${g.age_max ?? ""}" style="width:70px"></td>
+    <td data-l="Order"><input id="go_${g.id}" type="number" value="${g.sort}" style="width:60px"></td><td data-l="Used in">${used(g) ? `${used(g)} categories` : "–"}</td>
+    <td><button class="btn xs" onclick="evSaveGroup('${g.id}')">Save</button> <button class="btn xs s" onclick="evDelGroup('${g.id}')">✕</button></td></tr>`;
+  return `<div class="card"><div class="ghead"><h3>👥 Age & gender groups (${gs.length})</h3><div class="row" style="gap:6px">${others.length ? `<select id="gCopy"><option value="">Copy groups from…</option>${others.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select><button class="btn s" onclick="evCopyGroups()">Copy</button>` : ""}<button class="btn" onclick="evAddGroup()">➕ Add group</button></div></div>
+    <p class="help">Make the combinations you want for this event, e.g. <b>Boys 8–14</b>, <b>Women 15+</b>, <b>Seniors 50+</b>, <b>Kids up to 12</b>. Then open a game below and tick the groups that may enter, or use <b>One category per group</b> to create a separate category (and winner) for each group. Leave age empty for no limit.</p>
+    <div style="overflow-x:auto"><table class="btable"><thead><tr><th>Group name (EN / GU)</th><th>Gender</th><th>Age from</th><th>Age to</th><th>Order</th><th>Used in</th><th></th></tr></thead><tbody>${gs.map(row).join("") || `<tr><td colspan="7" class="muted">No groups yet.</td></tr>`}</tbody></table></div></div>`;
+}
+async function evSaveGroup(id) {
+  const v = (k) => document.getElementById(k + "_" + id).value.trim(), n = (k) => (v(k) === "" ? null : Number(v(k)));
+  if (!v("gn")) return toast("Group name is needed", "err");
+  if (n("ga") != null && n("gb") != null && n("ga") > n("gb")) return toast("'Age from' must be less than 'Age to'", "err");
+  await q(sb.from("ev_groups").update({ name: v("gn"), name_gu: v("gg") || null, gender: v("gx"), age_min: n("ga"), age_max: n("gb"), sort: n("go") || 0 }).eq("id", id));
+  toast("Saved"); go("evItems");
+}
+async function evAddGroup() { await q(sb.from("ev_groups").insert({ season_id: EVS.season, name: "New group", gender: "any", sort: 99 })); go("evItems"); }
+async function evDelGroup(id) {
+  const n = EVC.items.filter((i) => (i.group_ids || []).includes(id));
+  if (!confirm(n.length ? `This group is used in ${n.length} categories. Remove it from them and delete?` : "Delete this group?")) return;
+  for (const i of n) await q(sb.from("ev_items").update({ group_ids: i.group_ids.filter((x) => x !== id) }).eq("id", i.id));
+  await q(sb.from("ev_groups").delete().eq("id", id)); go("evItems");
+}
+async function evCopyGroups() {
+  const from = document.getElementById("gCopy").value; if (!from) return;
+  const have = new Set(evGroupsOf().map((g) => g.name.toLowerCase()));
+  const rows = evGroupsOf(from).filter((g) => !have.has(g.name.toLowerCase())).map(({ id, season_id, ...g }) => ({ ...g, season_id: EVS.season }));
+  if (rows.length) await q(sb.from("ev_groups").insert(rows));
+  toast(`${rows.length} groups copied`); go("evItems");
 }
 async function evSaveDate(id) {
   const v = (k) => document.getElementById(k + "_" + id).value.trim();
@@ -135,7 +176,7 @@ async function evNewSeason() {
 }
 async function evSaveSeason() {
   const v = (k) => document.getElementById(k).value, c = v("esClose");
-  await q(sb.from("ev_seasons").update({ name: v("esName").trim(), reg_open: v("esOpen") === "1", active: v("esAct") === "1", info: v("esInfo").trim() || null,
+  await q(sb.from("ev_seasons").update({ name: v("esName").trim(), reg_open: v("esOpen") === "1", active: v("esAct") === "1", info: v("esInfo").trim() || null, name_gu: v("esNameGu").trim() || null, info_gu: v("esInfoGu").trim() || null,
     reg_close_at: c ? new Date(c + ":00+05:30").toISOString() : null }).eq("id", EVS.season));
   toast("Saved"); go("evItems");
 }
@@ -166,10 +207,11 @@ function evEditItem(id) {
   modal(`<h2>${id ? "Edit" : "New"} game / category</h2><div class="fgrid">
       <div><label>Sport or culture</label>${sel("kind", [["sport", "🏅 Sport"], ["culture", "🎭 Culture"]], i.kind)}</div>
       <div><label>Game</label>${inp("game", i.game)}</div><div><label>Category</label>${inp("name", i.name)}</div><div><label>Icon</label>${inp("icon", i.icon, "text", "60px")}</div>
+      <div><label>Game (ગુજરાતી)</label>${inp("game_gu", i.game_gu)}</div><div><label>Category (ગુજરાતી)</label>${inp("name_gu", i.name_gu)}</div>
       <div><label>How people enter</label>${sel("team_mode", Object.entries(EV_MODE), i.team_mode)}</div>
       <div><label>Team / pair size (draw)</label>${inp("team_size", i.team_size, "number")}</div>
       <div><label>Group: min members</label>${inp("group_min", i.group_min, "number")}</div><div><label>Group: max members</label>${inp("group_max", i.group_max, "number")}</div>
-      <div><label>Gender</label>${sel("gender", [["any", "All"], ["male", "Boys / men"], ["female", "Girls / women"]], i.gender)}</div>
+      <div><label>Gender (simple limit)</label>${sel("gender", [["any", "All"], ["male", "Boys / men"], ["female", "Girls / women"]], i.gender)}</div>
       <div><label>Age from</label>${inp("age_min", i.age_min, "number")}</div><div><label>Age up to</label>${inp("age_max", i.age_max, "number")}</div>
       <div><label>Fee ₹</label>${inp("fee", i.fee, "number")}</div><div><label>Fee per</label>${sel("fee_per", [["person", "Person"], ["entry", "Entry / group"]], i.fee_per)}</div>
       <div><label>Max entries (persons; groups for own-group)</label>${inp("max_entries", i.max_entries, "number")}</div>
@@ -178,20 +220,40 @@ function evEditItem(id) {
       <div><label>Match / performance minutes</label>${inp("slot_min", i.slot_min, "number")}</div><div><label>Change-over / set-up minutes</label>${inp("gap_min", i.gap_min, "number")}</div>
       <div><label>Venue</label>${sel("venue_id", [["", "–"], ...EVC.venues.filter((v) => v.season_id === EVS.season).map((v) => [v.id, v.name])], i.venue_id || "")}</div>
       <div><label>Order</label>${inp("sort", i.sort, "number")}</div><div><label>Shown</label>${sel("active", [["true", "Yes"], ["false", "No"]], i.active)}</div></div>
+    ${evGroupsOf().length ? `<label style="margin-top:10px">👥 Age & gender groups allowed <span class="muted">(optional – if ticked, each person must fit one of them)</span></label>
+      <div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:4px">${evGroupsOf().map((g) => `<label style="display:flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" class="eiG" value="${g.id}" ${(i.group_ids || []).includes(g.id) ? "checked" : ""}> ${esc(g.name)} <small class="muted">${evGroupTxt(g)}</small></label>`).join("")}</div>
+      <p class="help">Tip: tick several groups and press <b>One category per group</b> to create e.g. Carrom – Boys 8–14, Carrom – Girls 8–14, Carrom – Women 15+, each with its own entries, draw and winner.</p>` : ""}
     <label style="margin-top:10px">Rules shown to residents</label><textarea id="ei_rules" rows="4" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px">${esc(i.rules || "")}</textarea>
+    <label style="margin-top:10px">Rules in ગુજરાતી</label><textarea id="ei_rules_gu" rows="3" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px">${esc(i.rules_gu || "")}</textarea>
     <label style="margin-top:10px">Details asked later (one per line, e.g. Song name)</label><textarea id="ei_perf" rows="3" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px">${esc((i.perf_fields || []).join("\n"))}</textarea>
-    <div class="factions">${id ? `<button class="btn d" onclick="evDelItem('${id}')">Delete</button>` : ""}<span style="flex:1"></span><button class="btn s" onclick="closeModal()">Cancel</button><button class="btn" onclick="evSaveItem(${id ? `'${id}'` : "null"})">Save</button></div>`);
+    <div class="factions">${id ? `<button class="btn d" onclick="evDelItem('${id}')">Delete</button>` : ""}<span style="flex:1"></span><button class="btn s" onclick="closeModal()">Cancel</button>${evGroupsOf().length ? `<button class="btn s" onclick="evSplitItem(${id ? `'${id}'` : "null"})">👥 One category per group</button>` : ""}<button class="btn" onclick="evSaveItem(${id ? `'${id}'` : "null"})">Save</button></div>`);
 }
-async function evSaveItem(id) {
+function evItemRow() {
   const v = (k) => document.getElementById("ei_" + k).value, n = (k) => (v(k) === "" ? null : Number(v(k)));
   const row = { season_id: EVS.season, kind: v("kind"), game: v("game").trim(), name: v("name").trim(), icon: v("icon").trim() || "🏅", team_mode: v("team_mode"), team_size: n("team_size") || 1,
     group_min: n("group_min") || 1, group_max: n("group_max") || 1, gender: v("gender"), age_min: n("age_min"), age_max: n("age_max"), fee: n("fee") || 0, fee_per: v("fee_per"),
     max_entries: n("max_entries") || 1, format: v("format"), group_size: n("group_size") || 3, rounds: n("rounds") || 1, slot_min: n("slot_min") || 1, gap_min: n("gap_min") ?? 0,
     venue_id: v("venue_id") || null, sort: n("sort") || 0, active: v("active") === "true", rules: v("rules").trim() || null,
-    perf_fields: v("perf").split("\n").map((x) => x.trim()).filter(Boolean) };
-  if (!row.game || !row.name) return toast("Game and category are needed", "err");
+    perf_fields: v("perf").split("\n").map((x) => x.trim()).filter(Boolean),
+    game_gu: v("game_gu").trim() || null, name_gu: v("name_gu").trim() || null, rules_gu: v("rules_gu").trim() || null,
+    group_ids: [...document.querySelectorAll(".eiG")].filter((x) => x.checked).map((x) => x.value) };
+  return row;
+}
+async function evSaveItem(id) {
+  const row = evItemRow(); if (!row.game || !row.name) return toast("Game and category are needed", "err");
   if (id) await q(sb.from("ev_items").update(row).eq("id", id)); else await q(sb.from("ev_items").insert(row));
   closeModal(); toast("Saved"); go("evItems");
+}
+// one category per ticked group: the first group keeps this category, the others become copies
+async function evSplitItem(id) {
+  const row = evItemRow(), gs = evGroupsOf().filter((g) => row.group_ids.includes(g.id));
+  if (!row.game) return toast("Game is needed", "err");
+  if (gs.length < 2) return toast("Tick at least two groups first", "err");
+  if (!confirm(`Create ${gs.length} separate categories of ${row.game}: ${gs.map((g) => g.name).join(", ")}?`)) return;
+  const make = (g) => ({ ...row, name: g.name, name_gu: g.name_gu || null, group_ids: [g.id], gender: "any", age_min: null, age_max: null });
+  if (id) await q(sb.from("ev_items").update(make(gs[0])).eq("id", id)); else await q(sb.from("ev_items").insert(make(gs[0])));
+  await q(sb.from("ev_items").insert(gs.slice(1).map(make)));
+  closeModal(); toast(`${gs.length} categories ready – check their limits and fees`); go("evItems");
 }
 async function evDelItem(id) {
   if (!confirm("Delete this game with all its registrations, teams and fixtures?")) return;
@@ -242,27 +304,18 @@ VIEWS.evRegs = async (m) => {
 let EVP = { status: "submitted" };
 VIEWS.evPay = async (m) => {
   await evLoad(true);
-  const [pays, profs, cfgLog] = await Promise.all([q(sb.from("ev_payments").select("*").order("submitted_at", { ascending: EVP.status === "submitted" })), q(sb.from("ev_profiles").select("*")),
-    sb.from("ev_pay_cfg_log").select("*").order("changed_at", { ascending: false }).limit(10).then((r) => r.data || [])]);
-  const sup = !!MYROLE?.is_super, dis = sup ? "" : "disabled";
+  const [pays, profs] = await Promise.all([q(sb.from("ev_payments").select("*").order("submitted_at", { ascending: EVP.status === "submitted" })), q(sb.from("ev_profiles").select("*"))]);
   const prof = Object.fromEntries(profs.map((p) => [p.user_id, p])), regIds = [...new Set(pays.flatMap((y) => y.reg_ids))];
   const regs = regIds.length ? (await Promise.all(chunkE(regIds, 80).map((c) => q(sb.from("ev_regs").select("id, item_id, entry_name, fee_due, ev_people(name, sort)").in("id", c))))).flat() : [];
   const reg = Object.fromEntries(regs.map((r) => [r.id, r])), now = Date.now(), H = (y) => (now - new Date(y.submitted_at)) / 36e5;
   const wait = pays.filter((y) => y.status === "submitted"), late = wait.filter((y) => H(y) > 48), conf = pays.filter((y) => y.status === "confirmed");
   const rows = pays.filter((y) => !EVP.status || y.status === EVP.status);
-  const s = evSeason();
   m.innerHTML = `<div class="kpis"><div class="kpi ${wait.length ? "ka" : ""}"><div class="v">${wait.length}</div><div class="l">Waiting to check · ₹${wait.reduce((a, y) => a + Number(y.amount), 0)}</div></div>
       <div class="kpi ${late.length ? "kr" : "kg"}"><div class="v">${late.length}</div><div class="l">Older than 48 hours</div></div>
       <div class="kpi kg"><div class="v">₹${conf.reduce((a, y) => a + Number(y.amount), 0)}</div><div class="l">Confirmed (${conf.length})</div></div></div>
     <div class="card"><div class="row"><div><label>Show</label><select onchange="EVP.status=this.value;go('evPay')">${[["submitted", "Waiting to check"], ["confirmed", "Confirmed"], ["rejected", "Rejected"], ["", "All"]].map(([k, l]) => `<option value="${k}" ${EVP.status === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
       <span style="flex:1"></span><div class="help" style="max-width:520px">Check each payment in the society bank account (GSC Bank statement / UPI app) by amount and reference no., then <b>Confirm</b>. Residents were told it is confirmed within <b>48 hours</b>.</div></div></div>
-    <div class="card"><h3>🔒 UPI details shown to residents</h3>
-      <p class="help">${sup ? "Only the super admin can change these. Every change is recorded below." : "Only the super admin can change the UPI ID or payee name."} Residents see the payee name and are told not to pay if their UPI app shows a different name.</p><div class="fgrid">
-      <div><label>UPI ID</label><input id="pyU" value="${esc(s.pay_upi || "")}" placeholder="name@bank" ${dis}></div><div><label>Payee name</label><input id="pyN" value="${esc(s.pay_name || "")}" ${dis}></div>
-      <div style="grid-column:span 2"><label>Line under the QR</label><input id="pyT" value="${esc(s.pay_note || "")}"></div></div>
-      <div class="factions"><button class="btn" onclick="evSavePayCfg()">Save for all events</button></div>
-      ${cfgLog.length ? `<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Change history (${cfgLog.length})</summary><table class="btable" style="margin-top:6px"><thead><tr><th>When</th><th>UPI ID</th><th>Payee name</th></tr></thead><tbody>
-        ${cfgLog.map((l) => `<tr><td>${fmtDateTime(l.changed_at)}</td><td>${esc(l.old_upi || "–")} → <b>${esc(l.new_upi || "–")}</b></td><td>${esc(l.old_name || "–")} → <b>${esc(l.new_name || "–")}</b></td></tr>`).join("")}</tbody></table></details>` : ""}</div>
+    ${await payCfgCard('evPay')}
     <div class="card">${rows.length ? `<table class="btable"><thead><tr><th>Sent</th><th>Resident</th><th class="r">Amount</th><th>Reference</th><th>Screenshot</th><th>Entries</th><th></th></tr></thead><tbody>
       ${rows.map((y) => { const b = prof[y.user_id] || {}, h = H(y);
         return `<tr><td data-l="Sent">${fmtDateTime(y.submitted_at)}<br>${y.status === "submitted" ? `<span class="chip ${h > 48 ? "missed" : h > 24 ? "due" : ""}">${h < 1 ? "just now" : Math.floor(h) + " h ago"}${h > 48 ? " · late" : ""}</span>` : `<span class="chip ${y.status === "confirmed" ? "ok" : "missed"}">${y.status}</span>${y.note ? `<br><small>${esc(y.note)}</small>` : ""}`}</td>
@@ -283,18 +336,30 @@ async function evShowProof(path) {
   const { data, error } = await sb.storage.from("ev-pay").createSignedUrl(path, 900);
   if (error) return toast(error.message, "err"); window.open(data.signedUrl, "_blank");
 }
-async function evSavePayCfg() {
+// ---- society UPI details (one setting for Events and Meal Pass) ----
+async function payCfgCard(back) {
+  const [c, cfgLog] = await Promise.all([sb.from("pay_config").select("*").maybeSingle().then((r) => r.data || {}), sb.from("ev_pay_cfg_log").select("*").order("changed_at", { ascending: false }).limit(10).then((r) => r.data || [])]);
+  const sup = !!MYROLE?.is_super, dis = sup ? "" : "disabled";
+  return `<div class="card"><h3>🔒 UPI details shown to residents (all modules)</h3>
+      <p class="help">${sup ? "Only the super admin can change these. Every change is recorded below." : "Only the super admin can change the UPI ID or payee name."} Residents see the payee name and are told not to pay if their UPI app shows a different name.</p><div class="fgrid">
+      <div><label>UPI ID</label><input id="pyU" value="${esc(c.pay_upi || "")}" placeholder="name@bank" ${dis}></div><div><label>Payee name</label><input id="pyN" value="${esc(c.pay_name || "")}" ${dis}></div>
+      <div style="grid-column:span 2"><label>Line under the QR</label><input id="pyT" value="${esc(c.pay_note || "")}"></div></div>
+      <div class="factions"><button class="btn" onclick="savePayCfg('${back}')">Save</button></div>
+      ${cfgLog.length ? `<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Change history (${cfgLog.length})</summary><table class="btable" style="margin-top:6px"><thead><tr><th>When</th><th>UPI ID</th><th>Payee name</th></tr></thead><tbody>
+        ${cfgLog.map((l) => `<tr><td>${fmtDateTime(l.changed_at)}</td><td>${esc(l.old_upi || "–")} → <b>${esc(l.new_upi || "–")}</b></td><td>${esc(l.old_name || "–")} → <b>${esc(l.new_name || "–")}</b></td></tr>`).join("")}</tbody></table></details>` : ""}</div>`;
+}
+async function savePayCfg(back) {
   const v = (k) => document.getElementById(k).value.trim();
   const row = { pay_note: v("pyT") || null };
   if (MYROLE?.is_super) {
     if (v("pyU") && !/^[A-Za-z0-9._-]{2,64}@[A-Za-z]{2,32}$/.test(v("pyU"))) return toast("UPI ID looks wrong (name@bank)", "err");
     if (/[<>"'`\\]/.test(v("pyN"))) return toast("Payee name has characters that are not allowed", "err");
-    const cur = evSeason();
+    const cur = (await sb.from("pay_config").select("*").maybeSingle()).data || {};
     if ((v("pyU") || null) !== (cur.pay_upi || null) && !confirm(`Change the UPI ID residents pay to?\n\n${cur.pay_upi || "–"}  →  ${v("pyU") || "–"}\n\nMake sure this is the society's own bank account.`)) return;
     Object.assign(row, { pay_upi: v("pyU") || null, pay_name: v("pyN") || null });
   }
-  await q(sb.from("ev_seasons").update(row).in("id", EVC.seasons.map((s) => s.id)));
-  toast("Saved"); go("evPay");
+  await q(sb.from("pay_config").update(row).eq("id", 1));
+  toast("Saved"); go(back);
 }
 async function evPaid(id, paid) { await q(sb.from("ev_regs").update({ paid }).eq("id", id)); toast(paid ? "Marked paid" : "Marked unpaid"); }
 async function evCancelReg(id) { if (!confirm("Cancel this registration? The first waitlisted entry moves up.")) return; await q(sb.rpc("ev_cancel", { p_reg: id })); go("evRegs"); }
@@ -589,6 +654,10 @@ VIEWS.evReports = async (m) => {
       <div class="kpi"><div class="v">${uniq.size}</div><div class="l">Different people</div></div><div class="kpi"><div class="v">₹${got} / ₹${fee}</div><div class="l">Fee received / due</div></div></div>
     <div class="grid2"><div class="card"><h3>Block-wise participation</h3><table>${blocks.map((b) => `<tr><td><b>Block ${b}</b></td><td class="r">${byBlock(b).length}</td><td style="width:60%"><div class="bar"><i style="width:${(byBlock(b).length * 100) / maxB}%"></i></div></td></tr>`).join("")}</table></div>
       <div class="card"><h3>Age & gender</h3><table><thead><tr><th>Age</th><th class="r">Male</th><th class="r">Female</th><th class="r">Other</th></tr></thead><tbody>${bands.map((bd) => `<tr><td>${bd}</td>${["M", "F", "O"].map((g) => `<td class="r">${people.filter((p) => ageBand(p.age) === bd && p.gender === g).length}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
+    ${evGroupsOf().length ? `<div class="card"><h3>👥 By age & gender group</h3><table class="btable"><thead><tr><th>Group</th><th>Who</th><th class="r">Participations</th><th class="r">Different people</th>${blocks.map((b) => `<th class="r">${b}</th>`).join("")}</tr></thead><tbody>
+      ${evGroupsOf().map((g) => { const ps = people.filter((p) => evFits(g, p)), u = new Set(ps.map((p) => p.name.trim().toLowerCase() + "|" + (p.mobile || p.parent_mobile)));
+        return `<tr><td><b>${esc(g.name)}</b></td><td>${evGroupTxt(g)}</td><td class="r">${ps.length}</td><td class="r">${u.size}</td>${blocks.map((b) => `<td class="r">${ps.filter((p) => p.block === b).length || ""}</td>`).join("")}</tr>`; }).join("")}</tbody></table>
+      <p class="help">A person is counted in every group they fit (groups may overlap).</p></div>` : ""}
     <div class="card"><h3>Per game</h3><table class="btable"><thead><tr><th>Game</th><th class="r">Entries</th><th class="r">Persons</th><th class="r">Limit</th><th class="r">Fee due</th><th class="r">Received</th>${blocks.map((b) => `<th class="r">${b}</th>`).join("")}</tr></thead><tbody>
       ${items.map((i) => { const rs = regs.filter((r) => r.item_id === i.id), ps = rs.flatMap((r) => r.ev_people);
         return `<tr><td data-l="Game">${evLabel(i)}</td><td class="r" data-l="Entries">${rs.length}</td><td class="r" data-l="Persons">${ps.length}</td><td class="r" data-l="Limit">${i.max_entries}</td>
