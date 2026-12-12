@@ -91,6 +91,20 @@
   .login { max-width:360px; margin:80px auto; }
   .login input { width:100%; margin-bottom:12px; }
   .empty { color:var(--muted); padding:24px; text-align:center; }
+  .bline { border:1px solid var(--line); border-radius:12px; padding:10px; margin-bottom:10px; background:#fff; }
+  .bline .bl1 { display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+  .bline .bl2 { display:flex; gap:10px; flex-wrap:wrap; align-items:end; }
+  .bline .bl2 input[type=number] { width:80px; }
+  .rateBox, .amtBox { padding:8px 10px; background:var(--sbg); border-radius:8px; font-weight:700; white-space:nowrap; } .rateBox small { color:var(--muted); font-weight:500; }
+  .amtBox { background:#ecfdf5; color:var(--green); }
+  @media (max-width:700px) {
+    .btable, .btable tbody, .btable tr, .btable td { display:block; width:100%; box-sizing:border-box; }
+    .btable thead { display:none; }
+    .btable tr { border:1px solid var(--line); border-radius:12px; padding:8px 10px; margin-bottom:10px; background:#fff; }
+    .btable td { border:none; padding:3px 0; display:flex; justify-content:space-between; align-items:center; gap:10px; text-align:right; }
+    .btable td::before { content:attr(data-l); color:var(--muted); font-size:12px; text-align:left; }
+    .bline .bl2 > div { flex:1 1 45%; } .bline .bl2 input, .bline .bl2 select { width:100%; box-sizing:border-box; }
+  }
   .ghead { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; } .ghead h3 { margin:0; }
   .gadd { border:1px dashed var(--line); border-radius:12px; padding:14px; margin:10px 0 16px; background:var(--sbg); }
   .fgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; }
@@ -166,8 +180,8 @@ async function logout() { await sb.auth.signOut(); location.replace("index.html"
 
 // ---------------- Shell ----------------
 // Three sections, each with its own tabs
-const ALL_MODS = ["patrol", "solar", "plant", "housekeeping"];
-const MOD_LABEL = { patrol: "🛡️ Guard Patrol", solar: "☀️ Solar", plant: "🔧 Water Plant", housekeeping: "🧹 Housekeeping" };
+const ALL_MODS = ["patrol", "solar", "plant", "housekeeping", "billing"];
+const MOD_LABEL = { patrol: "🛡️ Guard Patrol", solar: "☀️ Solar", plant: "🔧 Water Plant", housekeeping: "🧹 Housekeeping", billing: "🧾 Billing" };
 let MYROLE = null;
 const canMod = (m) => !m || (m === "super" ? MYROLE?.is_super : (MYROLE?.is_super || (MYROLE?.modules || []).includes(m)));
 const SECTIONS_ALL = [
@@ -175,6 +189,7 @@ const SECTIONS_ALL = [
   { k: "solar", mod: "solar", label: "☀️ Solar Panels", tabs: [["solar","Today & summary"],["solarCharts","📈 Analysis"],["solarReading","Meter Reading"],["solarGen","Daily Generation"],["solarPanels","Panel details"]] },
   { k: "plant", mod: "plant", label: "🔧 Water Plant", tabs: [["plant","Today"],["plantLog","Round register"],["plantSound","🎤 Pump sound"],["plantMotor","Borewell ON/OFF"],["plantSetup","Machines & round times"]] },
   { k: "hk", mod: "housekeeping", label: "🧹 Housekeeping", tabs: [["hk","Today"],["hkReview","✅ Check work"],["hkAttendance","Attendance & bill"],["hkScore","📊 Monthly score"],["hkTasks","Task list"],["hkWorkers","Workers"]] },
+  { k: "billing", mod: "billing", label: "🧾 Billing", tabs: [["billDash","📊 Expense dashboard"],["bills","Bills"],["billRates","Rate list"],["billSetup","Heads & vendors"]] },
   { k: "settings", label: "⚙️ Settings", tabs: [["guards","Guards & logins","super"],["settings","Patrol rules","patrol"],["solarSettings","Solar rules","solar"],
       ["plantSettings","Water plant rules","plant"],["hkSettings","Housekeeping rules","housekeeping"],["society","Society","super"],["admins","Committee admins & storage","super"]] },
 ];
@@ -837,5 +852,6 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 <script src="admin-plant.js"></script>
 <script src="admin-hk.js"></script>
 <script src="admin-duty.js"></script>
+<script src="admin-billing.js"></script>
 </body>
 </html>

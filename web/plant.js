@@ -4,7 +4,8 @@
 
 const PT = {
   en: {
-    vidStep: "10-second video with sound (QR on the pump in view)", vidBtn: "Record {s}-sec video + sound", vidHint: "Point the camera at the QR on the pump, hold the phone close and keep still – sound volume is measured", photoStep: "Live photo of the panel (QR in view)", photoBtn: "Take panel photo", photoHint: "Point the camera at the QR on the panel – the photo is taken by itself", noQrShot: "QR not working – take photo", qrNotSeen: "QR not seen – committee will check", photoOk: "Photo taken", retake: "Take again", optional: "optional", needPhoto: "Take the panel photo first",
+    photoStep: "Live photo of the panel", photoBtn: "Take panel photo", photoHint: "Point the camera at the panel and press the camera button (QR not needed)", qrBonus: "QR also read", shutter: "Take photo", pumpsTitle: "Pressure pumps", pumpsAsk: "Which pumps are running?", soundStep: "One {s}-second sound recording in the pump room", soundBtn: "Record pump room sound ({s} sec)", soundHint: "Stand in the pump room, point the camera at the pumps and keep still", needPumps: "Mark every pump running or off", savedPhone: "Saved on the phone", offlineMsg: "No network here. The round is saved on this phone and will upload by itself when network comes. Do not log out.", waiting: "{n} round(s) waiting to upload", uploaded: "Uploaded to the office", upErr: "Could not upload: {m}", 
+    vidStep: "10-second video with sound (QR on the pump in view)", vidBtn: "Record {s}-sec video + sound", vidHint: "Point the camera at the QR on the pump, hold the phone close and keep still – sound volume is measured", noQrShot: "QR not working – take photo", qrNotSeen: "QR not seen – committee will check", photoOk: "Photo taken", retake: "Take again", optional: "optional", needPhoto: "Take the panel photo first",
     title: "Water plant round", sub: "Borewell motors · pressure pumps · tank", start: "Start round", resume: "Continue round",
     extra: "Extra check (anytime)", rounds: "Today's rounds", s_done: "Done", s_open: "Started", s_due: "Do now", s_late: "Late – do now",
     s_upcoming: "Later", next: "Next round {t}", allDone: "All rounds done today", places: "Places", scanAt: "Scan QR: {p}",
@@ -22,10 +23,11 @@ const PT = {
     pumpsRunning: "{n} pumps running", pumpsUsual: "(usually {n})", code: "Code",
     fl_SOUND_HIGH: "Pump sound louder than normal", fl_NOISE_LOUD: "Very loud / strange pump noise", fl_NOISE_SOME: "Pump a little noisy",
     fl_FAULT: "Machine fault", fl_TANK_OVERFLOW: "Tank overflowing", fl_TANK_LOW: "Tank level low", fl_BOREWELL_OFF_DAY: "Borewell off in day time",
-    fl_NO_QR: "QR not working", fl_NO_PHOTO: "Photo missing", fl_LATE: "Round done late", fl_PUMPS: "Pumps running: {n} (usually {e})",
+    fl_NO_QR: "QR not working", fl_NO_SOUND: "Pump room sound not recorded", fl_WRONG_QR: "QR of another place in the photo", fl_NO_PHOTO: "Photo missing", fl_LATE: "Round done late", fl_PUMPS: "Pumps running: {n} (usually {e})",
   },
   hi: {
-    vidStep: "आवाज़ के साथ 10 सेकंड वीडियो (पंप का QR दिखे)", vidBtn: "{s} सेकंड वीडियो + आवाज़ रिकॉर्ड करें", vidHint: "कैमरा पंप के QR पर रखें, फोन पास रखें और हिलाएँ नहीं – आवाज़ नापी जाएगी", photoStep: "पैनल की लाइव फोटो (QR दिखे)", photoBtn: "पैनल की फोटो लें", photoHint: "कैमरा पैनल के QR पर रखें – फोटो अपने आप हो जाएगी", noQrShot: "QR नहीं चल रहा – फोटो लें", qrNotSeen: "QR नहीं दिखा – कमेटी देखेगी", photoOk: "फोटो हो गई", retake: "फिर से लें", optional: "ज़रूरी नहीं", needPhoto: "पहले पैनल की फोटो लें",
+    photoStep: "पैनल की लाइव फोटो", photoBtn: "पैनल की फोटो लें", photoHint: "कैमरा पैनल पर रखें और कैमरा बटन दबाएँ (QR ज़रूरी नहीं)", qrBonus: "QR भी पढ़ा गया", shutter: "फोटो लें", pumpsTitle: "प्रेशर पंप", pumpsAsk: "कौन से पंप चालू हैं?", soundStep: "पंप रूम में एक बार {s} सेकंड आवाज़ रिकॉर्ड", soundBtn: "पंप रूम की आवाज़ रिकॉर्ड करें ({s} सेकंड)", soundHint: "पंप रूम में खड़े रहें, कैमरा पंपों पर रखें और हिलें नहीं", needPumps: "हर पंप चालू या बंद चुनें", savedPhone: "फोन में सेव हो गया", offlineMsg: "यहाँ नेटवर्क नहीं है। राउंड इस फोन में सेव है, नेटवर्क आते ही अपने आप अपलोड हो जाएगा। लॉग आउट न करें।", waiting: "{n} राउंड अपलोड होना बाकी", uploaded: "ऑफिस में अपलोड हो गया", upErr: "अपलोड नहीं हुआ: {m}", 
+    vidStep: "आवाज़ के साथ 10 सेकंड वीडियो (पंप का QR दिखे)", vidBtn: "{s} सेकंड वीडियो + आवाज़ रिकॉर्ड करें", vidHint: "कैमरा पंप के QR पर रखें, फोन पास रखें और हिलाएँ नहीं – आवाज़ नापी जाएगी", noQrShot: "QR नहीं चल रहा – फोटो लें", qrNotSeen: "QR नहीं दिखा – कमेटी देखेगी", photoOk: "फोटो हो गई", retake: "फिर से लें", optional: "ज़रूरी नहीं", needPhoto: "पहले पैनल की फोटो लें",
     title: "पानी मोटर राउंड", sub: "बोरवेल मोटर · प्रेशर पंप · टंकी", start: "राउंड शुरू करें", resume: "राउंड जारी रखें",
     extra: "अतिरिक्त जाँच (कभी भी)", rounds: "आज के राउंड", s_done: "पूरा", s_open: "शुरू", s_due: "अभी करें", s_late: "देर – अभी करें",
     s_upcoming: "बाद में", next: "अगला राउंड {t}", allDone: "आज के सब राउंड पूरे", places: "जगहें", scanAt: "QR स्कैन करें: {p}",
@@ -43,10 +45,11 @@ const PT = {
     pumpsRunning: "{n} पंप चालू", pumpsUsual: "(आमतौर पर {n})", code: "कोड",
     fl_SOUND_HIGH: "पंप की आवाज़ सामान्य से ज़्यादा", fl_NOISE_LOUD: "पंप की बहुत ज़्यादा / अजीब आवाज़", fl_NOISE_SOME: "पंप में थोड़ी आवाज़",
     fl_FAULT: "मशीन में खराबी", fl_TANK_OVERFLOW: "टंकी ओवरफ्लो", fl_TANK_LOW: "टंकी में पानी कम", fl_BOREWELL_OFF_DAY: "दिन में बोरवेल बंद",
-    fl_NO_QR: "QR नहीं चला", fl_NO_PHOTO: "फोटो नहीं", fl_LATE: "राउंड देर से", fl_PUMPS: "चालू पंप: {n} (आमतौर पर {e})",
+    fl_NO_QR: "QR नहीं चला", fl_NO_SOUND: "पंप रूम की आवाज़ रिकॉर्ड नहीं", fl_WRONG_QR: "फोटो में दूसरी जगह का QR", fl_NO_PHOTO: "फोटो नहीं", fl_LATE: "राउंड देर से", fl_PUMPS: "चालू पंप: {n} (आमतौर पर {e})",
   },
   gu: {
-    vidStep: "અવાજ સાથે 10 સેકન્ડ વીડિયો (પંપનો QR દેખાય)", vidBtn: "{s} સેકન્ડ વીડિયો + અવાજ રેકોર્ડ કરો", vidHint: "કેમેરા પંપના QR પર રાખો, ફોન નજીક રાખો અને હલાવશો નહીં – અવાજ મપાશે", photoStep: "પેનલનો લાઇવ ફોટો (QR દેખાય)", photoBtn: "પેનલનો ફોટો લો", photoHint: "કેમેરા પેનલના QR પર રાખો – ફોટો આપમેળે લેવાશે", noQrShot: "QR ચાલતો નથી – ફોટો લો", qrNotSeen: "QR દેખાયો નહીં – કમિટી તપાસશે", photoOk: "ફોટો થઈ ગયો", retake: "ફરી લો", optional: "જરૂરી નથી", needPhoto: "પહેલા પેનલનો ફોટો લો",
+    photoStep: "પેનલનો લાઇવ ફોટો", photoBtn: "પેનલનો ફોટો લો", photoHint: "કેમેરા પેનલ પર રાખો અને કેમેરા બટન દબાવો (QR જરૂરી નથી)", qrBonus: "QR પણ વંચાયો", shutter: "ફોટો લો", pumpsTitle: "પ્રેશર પંપ", pumpsAsk: "કયા પંપ ચાલુ છે?", soundStep: "પંપ રૂમમાં એક વાર {s} સેકન્ડ અવાજ રેકોર્ડ", soundBtn: "પંપ રૂમનો અવાજ રેકોર્ડ કરો ({s} સેકન્ડ)", soundHint: "પંપ રૂમમાં ઊભા રહો, કેમેરા પંપ પર રાખો અને હલશો નહીં", needPumps: "દરેક પંપ ચાલુ કે બંધ પસંદ કરો", savedPhone: "ફોનમાં સેવ થઈ ગયું", offlineMsg: "અહીં નેટવર્ક નથી. રાઉન્ડ આ ફોનમાં સેવ છે, નેટવર્ક આવતાં જ આપમેળે અપલોડ થશે. લૉગ આઉટ કરશો નહીં.", waiting: "{n} રાઉન્ડ અપલોડ બાકી", uploaded: "ઑફિસમાં અપલોડ થઈ ગયું", upErr: "અપલોડ ન થયું: {m}", 
+    vidStep: "અવાજ સાથે 10 સેકન્ડ વીડિયો (પંપનો QR દેખાય)", vidBtn: "{s} સેકન્ડ વીડિયો + અવાજ રેકોર્ડ કરો", vidHint: "કેમેરા પંપના QR પર રાખો, ફોન નજીક રાખો અને હલાવશો નહીં – અવાજ મપાશે", noQrShot: "QR ચાલતો નથી – ફોટો લો", qrNotSeen: "QR દેખાયો નહીં – કમિટી તપાસશે", photoOk: "ફોટો થઈ ગયો", retake: "ફરી લો", optional: "જરૂરી નથી", needPhoto: "પહેલા પેનલનો ફોટો લો",
     title: "પાણી મોટર રાઉન્ડ", sub: "બોરવેલ મોટર · પ્રેશર પંપ · ટાંકી", start: "રાઉન્ડ શરૂ કરો", resume: "રાઉન્ડ ચાલુ રાખો",
     extra: "વધારાની તપાસ (ગમે ત્યારે)", rounds: "આજના રાઉન્ડ", s_done: "પૂર્ણ", s_open: "શરૂ", s_due: "હમણાં કરો", s_late: "મોડું – હમણાં કરો",
     s_upcoming: "પછી", next: "આગળનો રાઉન્ડ {t}", allDone: "આજના બધા રાઉન્ડ પૂર્ણ", places: "જગ્યાઓ", scanAt: "QR સ્કેન કરો: {p}",
@@ -64,26 +67,26 @@ const PT = {
     pumpsRunning: "{n} પંપ ચાલુ", pumpsUsual: "(સામાન્ય રીતે {n})", code: "કોડ",
     fl_SOUND_HIGH: "પંપનો અવાજ સામાન્ય કરતાં વધારે", fl_NOISE_LOUD: "પંપનો ખૂબ વધારે / અજીબ અવાજ", fl_NOISE_SOME: "પંપમાં થોડો અવાજ",
     fl_FAULT: "મશીનમાં ખરાબી", fl_TANK_OVERFLOW: "ટાંકી ઓવરફ્લો", fl_TANK_LOW: "ટાંકીમાં પાણી ઓછું", fl_BOREWELL_OFF_DAY: "દિવસે બોરવેલ બંધ",
-    fl_NO_QR: "QR ચાલ્યો નહીં", fl_NO_PHOTO: "ફોટો નથી", fl_LATE: "રાઉન્ડ મોડો", fl_PUMPS: "ચાલુ પંપ: {n} (સામાન્ય રીતે {e})",
+    fl_NO_QR: "QR ચાલ્યો નહીં", fl_NO_SOUND: "પંપ રૂમનો અવાજ રેકોર્ડ નથી", fl_WRONG_QR: "ફોટામાં બીજી જગ્યાનો QR", fl_NO_PHOTO: "ફોટો નથી", fl_LATE: "રાઉન્ડ મોડો", fl_PUMPS: "ચાલુ પંપ: {n} (સામાન્ય રીતે {e})",
   },
 };
 const pt = (k, v) => { let s = (PT[lang] && PT[lang][k]) || PT.en[k] || k; if (v) for (const x in v) s = s.replace(`{${x}}`, v[x]); return s; };
 
 Object.assign(SAY.en, {
-  plStart: "Water plant round. First scan the QR at the place.", plScan: (p) => `Go to ${p} and scan the QR.`,
-  plMachine: (m) => `${m}. What is the condition? Press a picture.`, plPhoto: "Point the camera at the QR on the panel.", plSound: "Point the camera at the QR on the pump and keep still for 10 seconds.",
+  plStart: "Water plant round. Check each machine.", plScan: (p) => `Go to ${p}.`, plPumps: "Pressure pumps. Press running or off for each pump, then record the sound once.", plSaved: "Saved on the phone. It will upload by itself when network comes.",
+  plMachine: (m) => `${m}. What is the condition? Press a picture.`, plPhoto: "Point the camera at the panel and press the camera button.", plSound: "Point the camera at the pumps and keep still for 10 seconds.",
   plLoud: "This pump is louder than normal. Please inform the committee.", plDone: "Round complete. Thank you.",
   plFlags: "Round complete. There is a problem, please inform the committee.",
 });
 Object.assign(SAY.hi, {
-  plStart: "पानी मोटर राउंड। पहले जगह पर QR स्कैन करें।", plScan: (p) => `${p} पर जाइए और QR स्कैन कीजिए।`,
-  plMachine: (m) => `${m}। हालत क्या है? तस्वीर दबाइए।`, plPhoto: "कैमरा पैनल के QR पर रखिए।", plSound: "कैमरा पंप के QR पर रखिए और दस सेकंड तक हिलाइए नहीं।",
+  plStart: "पानी मोटर राउंड। हर मशीन जाँचिए।", plScan: (p) => `${p} पर जाइए।`, plPumps: "प्रेशर पंप। हर पंप के लिए चालू या बंद दबाइए, फिर एक बार आवाज़ रिकॉर्ड कीजिए।", plSaved: "फोन में सेव हो गया। नेटवर्क आते ही अपने आप अपलोड होगा।",
+  plMachine: (m) => `${m}। हालत क्या है? तस्वीर दबाइए।`, plPhoto: "कैमरा पैनल पर रखिए और कैमरा बटन दबाइए।", plSound: "कैमरा पंपों पर रखिए और दस सेकंड तक हिलाइए नहीं।",
   plLoud: "इस पंप की आवाज़ सामान्य से ज़्यादा है। कमेटी को बताइए।", plDone: "राउंड पूरा हो गया। धन्यवाद।",
   plFlags: "राउंड पूरा। कुछ समस्या है, कमेटी को बताइए।",
 });
 Object.assign(SAY.gu, {
-  plStart: "પાણી મોટર રાઉન્ડ. પહેલા જગ્યા પર QR સ્કેન કરો.", plScan: (p) => `${p} પર જાઓ અને QR સ્કેન કરો.`,
-  plMachine: (m) => `${m}. સ્થિતિ શું છે? ચિત્ર દબાવો.`, plPhoto: "કેમેરા પેનલના QR પર રાખો.", plSound: "કેમેરા પંપના QR પર રાખો અને દસ સેકન્ડ સુધી હલાવશો નહીં.",
+  plStart: "પાણી મોટર રાઉન્ડ. દરેક મશીન તપાસો.", plScan: (p) => `${p} પર જાઓ.`, plPumps: "પ્રેશર પંપ. દરેક પંપ માટે ચાલુ કે બંધ દબાવો, પછી એક વાર અવાજ રેકોર્ડ કરો.", plSaved: "ફોનમાં સેવ થઈ ગયું. નેટવર્ક આવતાં જ આપમેળે અપલોડ થશે.",
+  plMachine: (m) => `${m}. સ્થિતિ શું છે? ચિત્ર દબાવો.`, plPhoto: "કેમેરા પેનલ પર રાખો અને કેમેરા બટન દબાવો.", plSound: "કેમેરા પંપ પર રાખો અને દસ સેકન્ડ સુધી હલાવશો નહીં.",
   plLoud: "આ પંપનો અવાજ સામાન્ય કરતાં વધારે છે. કમિટીને જણાવો.", plDone: "રાઉન્ડ પૂર્ણ થયો. આભાર.",
   plFlags: "રાઉન્ડ પૂર્ણ. કંઈક સમસ્યા છે, કમિટીને જણાવો.",
 });
@@ -110,8 +113,21 @@ function plantTile() {
   return `<div class="solarNote ${slots.length && slots.every((s) => s.state === "done") ? "ok" : ""}" onclick="openPlant()" style="cursor:pointer">🔧 ${slots.length && slots.every((s) => s.state === "done") ? "✅ " + pt("allDone") : up ? pt("next", { t: up.time }) : pt("title")}
     <div class="sgrid" style="margin-top:8px">${dots}</div></div>`;
 }
+// today's data; kept on the phone so the round also opens where there is no network
 async function refreshPlant() {
-  try { const { data, error } = await sb.rpc("plant_today"); if (!error && data) { PL = data; SSP.syncServer(data.server_now); } } catch (e) {}
+  try {
+    const { data, error } = await sb.rpc("plant_today");
+    if (!error && data) { PL = data; SSP.syncServer(data.server_now); localStorage.setItem("ssp_pl", JSON.stringify(data)); return; }
+  } catch (e) {}
+  if (!PL) { try { PL = JSON.parse(localStorage.getItem("ssp_pl") || "null"); } catch (e) {} }
+}
+let PL_WAIT = 0;   // rounds saved on this phone, not yet uploaded
+async function plCountWaiting() { try { PL_WAIT = (await OUTBOX.pending()).length; } catch (e) { PL_WAIT = 0; } return PL_WAIT; }
+const plDoneLocal = () => { try { return JSON.parse(localStorage.getItem("ssp_pl_done") || "{}"); } catch (e) { return {}; } };
+// slot state on this phone: a round finished offline counts as done for the guard
+function plSlots() {
+  const loc = plDoneLocal()[PL?.date] || [];
+  return (PL?.slots || []).map((sl) => (loc.includes(sl.schedule_id) && sl.state !== "done" ? { ...sl, state: "done", local: true } : sl));
 }
 
 // ---------- Panel ----------
@@ -121,89 +137,88 @@ function plantShow(html, keep) {
 function closePlant() { $("plant").style.display = "none"; PC = null; renderHome(); }
 const plHead = (title, backFn) => `<div class="shead"><button data-nobusy class="mid" onclick="${backFn || "closePlant()"}">${backFn ? "⬅️ " + pt("back") : "🏠 " + pt("home")}</button>
   <div class="stitle">${title}${PC ? `<small>${pt("code")} ${PC.code}</small>` : ""}</div></div>`;
+const plWaitBar = () => PL_WAIT ? `<div class="warn" style="text-align:center">📶 ${pt("waiting", { n: PL_WAIT })}</div>` : "";
+
+// the round in progress is kept on the phone (survives closing the app / no network)
+const plSaveDraft = () => { if (PC) localStorage.setItem("ssp_pc", JSON.stringify({ ...PC, cur: undefined })); };
+function plLoadDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem("ssp_pc") || "null");
+    if (d && Date.now() - new Date(d.started_at).getTime() < 6 * 3600e3) return d;
+  } catch (e) {}
+  localStorage.removeItem("ssp_pc"); return null;
+}
 
 async function openPlant() {
-  await refreshPlant();
-  if (!PL) return;
-  if (PL.open_check) return resumeCheck(PL.open_check);
-  const slots = PL.slots || [];
+  await refreshPlant(); await plCountWaiting();
+  if (!PL) return toast(t("netErr") || "No network", "err");
+  const d = plLoadDraft();
+  if (d) { PC = d; return roundScreen(); }
+  const slots = plSlots();
   plantShow(`${plHead("🔧 " + pt("title"))}
     <p class="muted" style="text-align:center;margin-top:-6px">${pt("sub")}</p>
+    ${plWaitBar()}
     <h2>${pt("rounds")}</h2>
     ${slots.map((s) => `<button class="slotRow ${s.state}" ${["due", "late", "open"].includes(s.state) ? `onclick="beginCheck('${s.schedule_id}')"` : "disabled"}>
-        <span class="st">${s.time}</span><span class="sl">${esc(LN(s.label))}</span><span class="chip2 ${s.state === "done" ? "on" : ""}">${s.state === "done" ? "✓ " : ""}${pt("s_" + s.state)}</span></button>`).join("")}
+        <span class="st">${s.time}</span><span class="sl">${esc(LN(s.label))}</span><span class="chip2 ${s.state === "done" ? "on" : ""}">${s.state === "done" ? (s.local ? "📶 " : "✓ ") : ""}${s.local ? pt("savedPhone") : pt("s_" + s.state)}</span></button>`).join("")}
     <button class="btn ghost" style="margin-top:16px" onclick="beginCheck(null)">➕ ${pt("extra")}</button>`);
 }
 
-async function beginCheck(scheduleId) {
-  const { data, error } = await sb.rpc("plant_start_check", { p_schedule_id: scheduleId });
-  if (error) { sayText(error.message); return toast(error.message, "err"); }
-  SSP.syncServer(data.server_now);
-  await refreshPlant();
-  resumeCheck(PL.open_check || { id: data.id, code: data.code, places: [], items: {} });
+function beginCheck(scheduleId) {
+  const id = crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+  PC = { client_id: id, schedule_id: scheduleId, code: String(Math.floor(1000 + Math.random() * 9000)),
+         started_at: SSP.serverNow().toISOString(), items: {}, pumps: null };
+  plSaveDraft();
+  roundScreen();
   say("plStart");
 }
-function resumeCheck(oc) {
-  PC = { id: oc.id, code: oc.code, places: new Set(oc.places || []), items: {} };
-  for (const k in oc.items || {}) PC.items[k] = { ...oc.items[k], saved: true };
-  roundScreen();
-}
 
-// ---------- Round overview: places and machines ----------
-const placeList = () => {
-  const places = (PL.places || []).map((p) => ({ ...p, eq: PL.equipment.filter((e) => e.checkpoint_id === p.checkpoint_id) }));
-  const loose = PL.equipment.filter((e) => !e.checkpoint_id);
-  if (loose.length) places.push({ checkpoint_id: null, name: "", eq: loose });
-  return places;
-};
-const nextMachine = () => { for (const p of placeList()) for (const e of p.eq) if (!PC.items[e.id]?.saved) return e; return null; };
+// ---------- Round overview ----------
+const PUMP = "__pumps";
+const pumpsOf = () => PL.equipment.filter((e) => e.kind === "pressure_pump");
+// steps: each machine except pressure pumps, plus ONE step for all pressure pumps
+function plSteps() {
+  const steps = [], pumps = pumpsOf();
+  for (const e of PL.equipment) {
+    if (e.kind === "pressure_pump") { if (e === pumps[0]) steps.push({ id: PUMP, icon: KIND_ICON.pressure_pump, name: () => pt("pumpsTitle"), done: !!PC.pumps }); }
+    else steps.push({ id: e.id, icon: KIND_ICON[e.kind], name: (l) => eqName(e, l), done: !!PC.items[e.id], e });
+  }
+  return steps;
+}
+const nextStep = () => plSteps().find((x) => !x.done) || null;
+const openStep = (id) => (id === PUMP ? pumpScreen() : machineScreen(id));
 
 function roundScreen() {
-  const places = placeList(), all = PL.equipment.length, done = PL.equipment.filter((e) => PC.items[e.id]?.saved).length;
-  const nm = nextMachine();
+  const steps = plSteps(), nm = nextStep();
   plantShow(`${plHead("🔧 " + pt("title"))}
-    <div class="dots" style="margin:4px 0 12px">${PL.equipment.map((e) => `<span class="dot ${PC.items[e.id]?.saved ? "ok" : e === nm ? "cur" : ""}">${PC.items[e.id]?.saved ? "✓" : KIND_ICON[e.kind]}</span>`).join("")}</div>
-    ${nm ? `<button class="big" onclick="machineScreen('${nm.id}')"><span class="i">${KIND_ICON[nm.kind]}</span>${esc(eqName(nm))}</button>` : ""}
-    ${places.map((p) => {
-      const pdone = p.eq.every((e) => PC.items[e.id]?.saved);
-      return `<div class="placeCard ${pdone ? "ok" : ""}">
-        <div class="ph"><span class="pi">${pdone ? "✅" : "📍"}</span><span>${esc(LN(p.name || pt("machines")))}${p.area ? `<small> · ${esc(LN(p.area))}</small>` : ""}</span></div>
-        <div class="mlist">${p.eq.map((e) => {
-          const it = PC.items[e.id];
-          return `<button class="mrow ${it?.saved ? "ok" : ""}" onclick="machineScreen('${e.id}')">
-            <span>${KIND_ICON[e.kind]} ${esc(eqName(e))}</span><span>${it?.saved ? `✓ ${pt(stKey(e, it.state))}${it.sound_db ? ` · ${it.sound_db} dB` : ""}` : "›"}</span></button>`;
-        }).join("")}</div></div>`;
-    }).join("")}
-    ${done === all ? `<div class="stepT">📝 ${pt("finishNote")}</div><textarea id="plNote" rows="2" style="width:100%;font-size:18px;border-radius:12px;padding:10px"></textarea>
+    ${navigator.onLine ? "" : `<div class="warn" style="text-align:center">📵 ${pt("offlineMsg").split(".")[0]}. ${pt("savedPhone")} ✓</div>`}
+    <div class="dots" style="margin:4px 0 12px">${steps.map((x) => `<span class="dot ${x.done ? "ok" : x === nm ? "cur" : ""}">${x.done ? "✓" : x.icon}</span>`).join("")}</div>
+    ${nm ? `<button class="big" onclick="openStep('${nm.id}')"><span class="i">${nm.icon}</span>${esc(nm.name())}</button>` : ""}
+    <div class="placeCard"><div class="mlist">${steps.map((x) => {
+      const it = x.id === PUMP ? null : PC.items[x.id];
+      const info = x.id === PUMP ? (PC.pumps ? `✓ ${pt("pumpsRunning", { n: Object.values(PC.pumps.states).filter((v) => v === "RUNNING").length })}${PC.pumps.sound ? ` · ${PC.pumps.sound.db} dB` : ""}` : "›")
+        : it ? `✓ ${pt(stKey(x.e, it.state))}` : "›";
+      return `<button class="mrow ${x.done ? "ok" : ""}" onclick="openStep('${x.id}')"><span>${x.icon} ${esc(x.name())}</span><span>${info}</span></button>`;
+    }).join("")}</div></div>
+    ${!nm ? `<div class="stepT">📝 ${pt("finishNote")}</div><textarea id="plNote" rows="2" style="width:100%;font-size:18px;border-radius:12px;padding:10px"></textarea>
         <button class="big" onclick="finishPlant()"><span class="i">✅</span>${pt("finish")}</button>` : ""}`);
-  if (nm) { const p = places.find((x) => x.eq.includes(nm)); say("plScan", (l) => `${LN(p?.name || "", l)} – ${eqName(nm, l)}`); }
+  if (nm) say("plScan", (l) => nm.name(l));
 }
 const stKey = (e, s) => (s === "OFF" && e.kind === "pressure_pump" ? "st_OFF_pump" : "st_" + s);
-
 const plDefaultCancel = () => { stopScan(); window.speechSynthesis?.cancel(); };
 
-async function plUpload(blob, ext, type) {
-  const { data: { user } } = await sb.auth.getUser();
-  const path = `${user.id}/plant/${PC.id}_${Date.now()}.${ext}`;
-  for (let i = 0; i < 3; i++) {
-    const { error } = await sb.storage.from("patrol-media").upload(path, blob, { contentType: type, upsert: false });
-    if (!error) return path;
-    await new Promise((r) => setTimeout(r, 1500));
-  }
-  return null;
-}
-
-// ---------- Live camera at the machine: photo (QR in view) or 10-sec video with sound (pumps) ----------
+// ---------- Live camera: photo (QR optional) or 10-sec video with sound (pump room) ----------
 // Only the live camera is used – there is no way to pick a photo from the gallery.
 async function plantCamera(withSound) {
-  const c = PC.cur, e = c.e, secs = Number(PL.sound_seconds) || 10;
+  const c = PC.cur, secs = Number(PL.sound_seconds) || 10;
+  const label = withSound ? pt("pumpsTitle") : `${c.e.code} · ${c.e.name}`;
+  const back = () => { stopScan(); $("shutterBtn").style.display = "none"; $("cancelScan").onclick = plDefaultCancel; withSound ? renderPumps() : renderMachine(); };
   $("plant").style.display = "none";
-  S = { mode: "plant", stopped: false, phase: "seek", opts: {}, label: `${e.code} · ${e.name}`.toUpperCase().slice(0, 40),
+  S = { mode: "plant", stopped: false, phase: "seek", opts: {}, label: label.toUpperCase().slice(0, 40),
         ch: { code: PC.code, guard_code: home.guard.code, expires_at: new Date(Date.now() + 600000).toISOString() }, qr: null };
   scanEl.style.display = "block"; scanEl.className = "";
-  $("hint").textContent = pt(withSound ? "vidHint" : "photoHint"); $("mode").textContent = withSound ? `🎥 ${secs}s + 🎤` : "📸";
+  $("hint").textContent = pt(withSound ? "soundHint" : "photoHint"); $("mode").textContent = withSound ? `🎥 ${secs}s + 🎤` : "📸";
   $("timer").textContent = ""; $("noqrBtn").style.display = "none";
-  const back = () => { stopScan(); $("shutterBtn").style.display = "none"; $("cancelScan").onclick = plDefaultCancel; renderMachine(); };
   $("cancelScan").textContent = "✖ " + t("cancel"); $("cancelScan").onclick = back;
   try {
     S.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
@@ -215,31 +230,26 @@ async function plantCamera(withSound) {
   drawLoop();
   const st = S;
   const snap = () => new Promise((res) => cv.toBlob(res, "image/jpeg", 0.75));
-  // watch for the QR the whole time; remember the first frame where it is seen as the panel photo
-  const watchQr = async () => {
-    while (!st.stopped && !st.qr) {
-      const val = await readQr().catch(() => null);
-      if (val && val.startsWith("SSP1:") && !st.stopped) { st.qr = val; navigator.vibrate?.(80); st.photo = await snap(); $("hint").textContent = "✅ QR"; }
-      else if (val) $("hint").textContent = "⚠️ " + t("notOurs");
-      await new Promise((r) => setTimeout(r, 200));
-    }
-  };
 
   if (!withSound) {
-    say("plPhoto"); watchQr();
-    // QR found → photo taken automatically. If the QR cannot be read, a shutter button appears after 8 s (flagged "QR not seen").
-    const sh = $("shutterBtn"); sh.style.display = "none";
-    const timer = setTimeout(() => { if (!st.stopped && !st.qr) { sh.style.display = "block"; sh.textContent = "📸 " + pt("noQrShot"); } }, 8000);
-    sh.onclick = async () => { st.photo = await snap(); st.manual = true; };
-    while (!st.stopped && !st.photo) await new Promise((r) => setTimeout(r, 150));
-    clearTimeout(timer); sh.style.display = "none";
+    say("plPhoto");
+    // QR is optional: the photo button is there from the start; a QR seen in the camera is noted as a bonus
+    const sh = $("shutterBtn"); sh.style.display = "block"; sh.textContent = "📸 " + pt("shutter");
+    sh.onclick = async () => { if (!st.photo) st.photo = await snap(); };
+    (async () => { while (!st.stopped && !st.photo && !st.qr) {
+      const val = await readQr().catch(() => null);
+      if (val && val.startsWith("SSP1:")) { st.qr = val; navigator.vibrate?.(60); $("hint").textContent = "✅ QR · " + pt("photoHint"); }
+      await new Promise((r) => setTimeout(r, 250));
+    } })();
+    while (!st.stopped && !st.photo) await new Promise((r) => setTimeout(r, 120));
+    sh.style.display = "none";
     if (st.stopped) return;
-    stopScan(); $("cancelScan").onclick = plDefaultCancel;
-    setMedia({ photo: st.photo, qr: st.qr || null });
+    stopScan(); $("cancelScan").onclick = plDefaultCancel; navigator.vibrate?.(100);
+    await setMedia(c, "photo", st.photo, { qr: st.qr || null });
     return renderMachine();
   }
 
-  // pump: 10-second video with sound; level measured from the microphone while the QR is in view
+  // pump room: one 10-second video with sound; level measured from the microphone
   say("plSound");
   await new Promise((r) => setTimeout(r, 600));
   const mic = S.stream.getAudioTracks()[0];
@@ -249,61 +259,54 @@ async function plantCamera(withSound) {
   const mixed = new MediaStream([...cv.captureStream(15).getVideoTracks(), mic]);
   const types = ["video/webm;codecs=vp8,opus", "video/webm", "video/mp4;codecs=avc1,mp4a", "video/mp4"];
   const mime = types.find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
-  const rec = new MediaRecorder(mixed, mime ? { mimeType: mime, videoBitsPerSecond: 500000 } : {});
+  const rec = new MediaRecorder(mixed, mime ? { mimeType: mime, videoBitsPerSecond: 400000 } : {});
   const chunks = []; rec.ondataavailable = (ev) => ev.data.size && chunks.push(ev.data);
-  st.phase = "rec"; st.recEnd = Date.now() + secs * 1000; scanEl.className = "rec"; rec.start(1000); watchQr();
+  st.phase = "rec"; st.recEnd = Date.now() + secs * 1000; scanEl.className = "rec"; rec.start(1000);
   let sumSq = 0, n = 0, peak = 0;
   while (!st.stopped && Date.now() < st.recEnd) {
     an.getFloatTimeDomainData(buf);
     let sq = 0; for (let i = 0; i < buf.length; i++) sq += buf[i] * buf[i];
     const rms = Math.sqrt(sq / buf.length) || 1e-8, db = Math.max(0, 20 * Math.log10(rms) + 100);
     sumSq += rms * rms; n++; if (db > peak) peak = db;
-    $("hint").textContent = `${st.qr ? "✅ QR · " : "🔎 QR… · "}🎤 ${Math.round(db)} dB`;
+    $("hint").textContent = `🎤 ${Math.round(db)} dB`;
     await new Promise((r) => setTimeout(r, 100));
   }
   if (st.stopped) { try { rec.stop(); } catch (er) {} try { ac.close(); } catch (er) {} return; }
   const blob = await new Promise((res) => { rec.onstop = () => res(new Blob(chunks, { type: (rec.mimeType || mime || "video/webm").split(";")[0] })); rec.stop(); });
-  if (!st.photo) st.photo = await snap();
   try { ac.close(); } catch (er) {}
   stopScan(); $("cancelScan").onclick = plDefaultCancel;
   navigator.vibrate?.(120);
   const avg = +Math.max(0, 20 * Math.log10(Math.sqrt(sumSq / Math.max(1, n)) || 1e-8) + 100).toFixed(1);
-  setMedia({ photo: st.photo, qr: st.qr || null, video: blob, sound: { db: avg, peak: +peak.toFixed(1) } });
-  c.noise = null;
-  renderMachine();
-  const base = e.baseline_db != null ? Number(e.baseline_db) : null;
-  if (base != null && avg - base > Number(PL.alert_db)) say("plLoud");
+  await setMedia(c, "audio", blob, { sound: { db: avg, peak: +peak.toFixed(1) } });
+  renderPumps();
+  if (PL.pump_baseline != null && avg - Number(PL.pump_baseline) > Number(PL.alert_db)) say("plLoud");
 }
-function setMedia(m) {
-  const c = PC.cur;
-  if (c.photoUrl) URL.revokeObjectURL(c.photoUrl);
-  c.photo = m.photo; c.photoUrl = m.photo ? URL.createObjectURL(m.photo) : null; c.qr = m.qr;
-  if (m.video !== undefined) { c.video = m.video; c.sound = m.sound; }
+// keep the media on the phone at once (IndexedDB) – nothing is lost if there is no network
+async function setMedia(c, kind, blob, extra) {
+  const key = `${PC.client_id}_${c.key}_${kind}`;
+  try { await OUTBOX.putMedia(key, blob); } catch (e) {}
+  if (c.url) URL.revokeObjectURL(c.url);
+  c.url = URL.createObjectURL(blob); c.blob = blob; c.mediaKey = key; c.mediaType = blob.type || (kind === "photo" ? "image/jpeg" : "video/webm");
+  Object.assign(c, extra);
 }
 
-// ---------- One machine ----------
+// ---------- One machine (borewell, tank, other) ----------
 function machineScreen(eqId) {
   const e = PL.equipment.find((x) => x.id === eqId);
   const prev = PC.items[eqId] || {};
-  // media is always taken fresh for this round (never reused)
-  PC.cur = { e, state: prev.state || null, action: prev.action || null, noise: null, sound: null, video: null, photo: null, photoUrl: null, qr: null,
-             fault: null, note: "", fresh: true };
+  // media is always taken fresh (never reused from earlier)
+  PC.cur = { key: e.code, e, state: prev.state || null, action: prev.action || null, fault: null, note: "", fresh: true };
   renderMachine();
   say("plMachine", (l) => eqName(e, l));
 }
 function renderMachine(msg) {
   const c = PC.cur, e = c.e;
-  const states = e.kind === "tank" ? [["FULL", "🟦"], ["OVERFLOW", "🌊"], ["HALF", "🌗"], ["LOW", "🔻"]]
-    : [["RUNNING", "✅"], ["OFF", e.kind === "pressure_pump" ? "😴" : "⛔"], ["FAULT", "⚠️"]];
-  const base = e.baseline_db != null ? Number(e.baseline_db) : null;
-  const needSound = e.sound_check && c.state === "RUNNING";
-  const diff = c.sound && base != null ? +(c.sound.db - base).toFixed(1) : null;
-  const loud = diff != null && diff > Number(PL.alert_db);
+  const states = e.kind === "tank" ? [["FULL", "🟦"], ["OVERFLOW", "🌊"], ["HALF", "🌗"], ["LOW", "🔻"]] : [["RUNNING", "✅"], ["OFF", "⛔"], ["FAULT", "⚠️"]];
   plantShow(`${plHead(KIND_ICON[e.kind] + " " + esc(eqName(e)), "roundScreen()")}
-    ${e.last ? `<p class="muted" style="text-align:center;margin-top:-6px">${pt("st_" + (e.last.state || "OFF")).replace(/\s*\(.*\)/, "")} · ${fmtTime(e.last.at)}${e.last.sound_db ? ` · ${e.last.sound_db} dB` : ""}</p>` : ""}
+    ${e.last ? `<p class="muted" style="text-align:center;margin-top:-6px">${pt("st_" + (e.last.state || "OFF")).replace(/\s*\(.*\)/, "")} · ${fmtTime(e.last.at)}</p>` : ""}
     <div class="stepT">${pt("isIt")}</div>
     <div class="grid ${states.length === 4 ? "" : "g3"}">${states.map(([k, i]) => `<button data-nobusy class="choice ${c.state === k ? "sel" : ""} ${k === "FAULT" || k === "OVERFLOW" || k === "LOW" ? "warnc" : ""}"
-        onclick="plSetState('${k}')"><span class="i">${i}</span>${pt(stKey(e, k))}</button>`).join("")}</div>
+        onclick="PC.cur.state='${k}';renderMachine()"><span class="i">${i}</span>${pt(stKey(e, k))}</button>`).join("")}</div>
     ${e.kind === "borewell" && c.state && c.state !== "FAULT" ? `<div class="stepT">${pt("switched")}</div>
       <div class="chips">${[[null, "a_none", "➖"], ["TURNED_ON", "a_TURNED_ON", "🔛"], ["TURNED_OFF", "a_TURNED_OFF", "📴"]].map(([v, k, i]) =>
         `<button data-nobusy class="chip2 ${c.action === v ? "on" : ""}" onclick="PC.cur.action=${v ? `'${v}'` : "null"};renderMachine()">${i} ${pt(k)}</button>`).join("")}</div>` : ""}
@@ -311,32 +314,15 @@ function renderMachine(msg) {
       <div class="chips">${FAULTS.map(([k, i]) => `<button data-nobusy class="chip2 ${c.fault === k ? "on" : ""}" onclick="PC.cur.fault='${k}';renderMachine()">${i} ${pt(k)}</button>`).join("")}</div>
       <div class="row2" style="margin-top:8px"><textarea id="plFault" rows="2" style="flex:1;font-size:18px;border-radius:12px;padding:8px" oninput="PC.cur.note=this.value">${esc(c.note)}</textarea>
       <button data-nobusy class="mid" id="plMic" onclick="plantMic()">🎤 ${pt("speak")}</button></div>` : ""}
-    ${c.state ? (needSound ? `<div class="stepT">🎥 ${pt("vidStep", { s: PL.sound_seconds })}</div>
-      ${c.sound ? `<div class="phrow"><img src="${c.photoUrl}" class="thumb"><div><div style="font-weight:800;color:${c.qr ? "var(--green)" : "#fbbf24"}">${c.qr ? "✓ QR" : "⚠️ " + pt("qrNotSeen")}</div></div></div>
-          <div class="meterBox ${loud ? "bad" : "good"}"><div class="db">${c.sound.db}<small> dB</small></div>
-          <div>${base != null ? `${pt("normalLvl")}: ${base} dB` : pt("noBase")}</div>
-          <div style="font-weight:800;margin-top:4px">${diff == null ? "" : loud ? "⚠️ " + pt("soundHigh", { d: diff }) : "✅ " + pt("soundOk")}</div></div>
-        <button class="btn ghost" onclick="plantCamera(true)">🔄 ${pt("reRec")}</button>
-        <div class="stepT">${pt("yourEar")}</div>
-        <div class="grid g3" id="noiseGrid">${[["NORMAL", "🙂"], ["SOME", "😐"], ["LOUD", "😣"]].map(([k, i]) => `<button data-nobusy class="choice ${c.noise === k ? "sel" : ""} ${k === "LOUD" ? "warnc" : ""}" onclick="PC.cur.noise='${k}';renderMachine()"><span class="i">${i}</span>${pt("n_" + k)}</button>`).join("")}</div>`
-      : `<button class="big" style="background:var(--blue);color:#082f49;box-shadow:0 6px 0 #0369a1" onclick="plantCamera(true)"><span class="i">🎥</span>${pt("vidBtn", { s: PL.sound_seconds })}</button>
-         <p class="muted" style="text-align:center">${pt("vidHint")}</p>`}`
-    : `<div class="stepT">📷 ${pt("photoStep")}${e.photo_required ? "" : ` <small class="muted">(${pt("optional")})</small>`}</div>
-      ${c.photo ? `<div class="phrow"><img src="${c.photoUrl}" class="thumb"><div><div style="font-weight:800;color:${c.qr ? "var(--green)" : "#fbbf24"}">${c.qr ? "✓ QR · " + pt("photoOk") : "⚠️ " + pt("qrNotSeen")}</div>
+    ${c.state ? `<div class="stepT">📷 ${pt("photoStep")}${e.photo_required ? "" : ` <small class="muted">(${pt("optional")})</small>`}</div>
+      ${c.mediaKey ? `<div class="phrow"><img src="${c.url}" class="thumb"><div><div style="font-weight:800;color:var(--green)">✓ ${pt("photoOk")}${c.qr ? " · " + pt("qrBonus") : ""}</div>
           <button class="btn ghost" style="margin-top:8px" onclick="plantCamera(false)">🔄 ${pt("retake")}</button></div></div>`
         : `<button class="big" style="background:var(--blue);color:#082f49;box-shadow:0 6px 0 #0369a1" onclick="plantCamera(false)"><span class="i">📷</span>${pt("photoBtn")}</button>
-           <p class="muted" style="text-align:center">${pt("photoHint")}</p>`}`) : ""}
+           <p class="muted" style="text-align:center">${pt("photoHint")}</p>`}` : ""}
     <p id="plMsg" style="color:#fca5a5;font-weight:800;text-align:center;font-size:18px">${msg ? esc(msg) : ""}</p>
     <button class="big" onclick="saveMachine()"><span class="i">✅</span>${pt("save")}</button>`, !c.fresh);
   c.fresh = false;
   if (msg) $("plMsg").scrollIntoView({ block: "center" });
-}
-
-function plSetState(k) {
-  const c = PC.cur, wasVideo = c.e.sound_check && c.state === "RUNNING", isVideo = c.e.sound_check && k === "RUNNING";
-  c.state = k;
-  if (wasVideo !== isVideo) { c.sound = null; c.video = null; c.noise = null; if (isVideo) { c.photo = null; c.photoUrl = null; c.qr = null; } }
-  renderMachine();
 }
 
 // voice note for a fault
@@ -353,53 +339,110 @@ function plantMic() {
   try { plRecog.start(); } catch (e) { plRecog = null; }
 }
 
-async function saveMachine() {
+function saveMachine() {
   const c = PC.cur, e = c.e;
   if (!c.state) { sayText(pt("needState")); return renderMachine(pt("needState")); }
-  const needSound = e.sound_check && c.state === "RUNNING";
-  if (needSound && !c.sound) { sayText(pt("needSound")); return renderMachine(pt("needSound")); }
-  if (needSound && !c.noise) { sayText(pt("yourEar")); return renderMachine(pt("yourEar")); }
-  if (!needSound && e.photo_required && !c.photo) { sayText(pt("needPhoto")); return renderMachine(pt("needPhoto")); }
+  if (e.photo_required && !c.mediaKey) { sayText(pt("needPhoto")); return renderMachine(pt("needPhoto")); }
   if (c.state === "FAULT" && !c.fault && !(c.note || "").trim()) { sayText(pt("needFault")); return renderMachine(pt("needFault")); }
-  plantShow(`<div class="status wait" style="margin-top:40px"><div class="ico">⏳</div><h2>${t("up")}</h2></div>`);
-  const photoPath = c.photo ? await plUpload(c.photo, "jpg", "image/jpeg") : null;
-  let videoPath = null;
-  if (needSound && c.video) { const ext = /mp4/.test(c.video.type) ? "mp4" : "webm"; videoPath = await plUpload(c.video, ext, c.video.type || "video/webm"); }
   const note = [c.fault ? PT.en[c.fault] : null, (c.note || "").trim() || null].filter(Boolean).join(": ") || null;
-  const { data, error } = await sb.rpc("plant_save_item", {
-    p_check_id: PC.id, p_equipment_id: e.id, p_state: c.state, p_action: e.kind === "borewell" && c.state !== "FAULT" ? c.action : null,
-    p_noise: needSound ? c.noise : null, p_sound_db: needSound ? c.sound.db : null, p_sound_peak: needSound ? c.sound.peak : null,
-    p_audio_path: videoPath, p_photo_path: photoPath, p_qr: c.qr || null, p_note: note });
-  if (error) {
-    const m = error.message.replace(/^OLD_QR:\s*/, "");
-    if (/QR/.test(error.message)) { c.qr = null; c.photo = null; c.photoUrl = null; c.sound = null; c.video = null; }   // retake at the right panel
-    sayText(m); return renderMachine(m);
-  }
-  navigator.vibrate?.(100);
-  PC.items[e.id] = { state: c.state, action: c.action, noise: c.noise, sound_db: c.sound?.db, saved: true, flags: data.flags };
-  const m = nextMachine();
-  if (m) machineScreen(m.id); else roundScreen();
+  PC.items[e.id] = { state: c.state, action: e.kind === "borewell" && c.state !== "FAULT" ? c.action : null, note,
+                     photo: c.mediaKey ? { key: c.mediaKey, type: c.mediaType } : null, qr: c.qr || null, taken_at: SSP.serverNow().toISOString() };
+  PC.cur = null; plSaveDraft(); navigator.vibrate?.(100);
+  const m = nextStep(); if (m) openStep(m.id); else roundScreen();
 }
 
+// ---------- Pressure pumps: running / off for each + ONE sound recording ----------
+function pumpScreen() {
+  const prev = PC.pumps || {};
+  PC.cur = { key: "PUMPS", states: { ...(prev.states || {}) }, fresh: true };
+  renderPumps(); say("plPumps");
+}
+function renderPumps(msg) {
+  const c = PC.cur, pumps = pumpsOf(), base = PL.pump_baseline != null ? Number(PL.pump_baseline) : null;
+  const anyRun = pumps.some((p) => c.states[p.id] === "RUNNING");
+  const diff = c.sound && base != null ? +(c.sound.db - base).toFixed(1) : null, loud = diff != null && diff > Number(PL.alert_db);
+  plantShow(`${plHead(KIND_ICON.pressure_pump + " " + pt("pumpsTitle"), "roundScreen()")}
+    <div class="stepT">${pt("pumpsAsk")}</div>
+    ${pumps.map((p) => `<div class="pumpRow"><div class="pn">⚙️ ${esc(eqName(p))}</div>
+      <button data-nobusy class="pb ${c.states[p.id] === "RUNNING" ? "on" : ""}" onclick="PC.cur.states['${p.id}']='RUNNING';renderPumps()">✅ ${pt("st_RUNNING")}</button>
+      <button data-nobusy class="pb off ${c.states[p.id] === "OFF" ? "on" : ""}" onclick="PC.cur.states['${p.id}']='OFF';renderPumps()">😴 ${pt("st_OFF")}</button></div>`).join("")}
+    <p class="muted" style="text-align:center">${pt("pumpsRunning", { n: pumps.filter((p) => c.states[p.id] === "RUNNING").length })} ${pt("pumpsUsual", { n: PL.pumps_running })}</p>
+    ${anyRun ? `<div class="stepT">🎤 ${pt("soundStep", { s: PL.sound_seconds })}</div>
+      ${c.sound ? `<div class="meterBox ${loud ? "bad" : "good"}"><div class="db">${c.sound.db}<small> dB</small></div>
+          <div>${base != null ? `${pt("normalLvl")}: ${base} dB` : pt("noBase")}</div>
+          <div style="font-weight:800;margin-top:4px">${diff == null ? "" : loud ? "⚠️ " + pt("soundHigh", { d: diff }) : "✅ " + pt("soundOk")}</div></div>
+        <button class="btn ghost" onclick="plantCamera(true)">🔄 ${pt("reRec")}</button>`
+      : `<button class="big" style="background:var(--blue);color:#082f49;box-shadow:0 6px 0 #0369a1" onclick="plantCamera(true)"><span class="i">🎤</span>${pt("soundBtn", { s: PL.sound_seconds })}</button>
+         <p class="muted" style="text-align:center">${pt("soundHint")}</p>`}` : ""}
+    <p id="plMsg" style="color:#fca5a5;font-weight:800;text-align:center;font-size:18px">${msg ? esc(msg) : ""}</p>
+    <button class="big" onclick="savePumps()"><span class="i">✅</span>${pt("save")}</button>`, !c.fresh);
+  c.fresh = false;
+  if (msg) $("plMsg").scrollIntoView({ block: "center" });
+}
+function savePumps() {
+  const c = PC.cur, pumps = pumpsOf();
+  if (pumps.some((p) => !c.states[p.id])) { sayText(pt("needPumps")); return renderPumps(pt("needPumps")); }
+  const anyRun = pumps.some((p) => c.states[p.id] === "RUNNING");
+  if (anyRun && !c.sound) { sayText(pt("needSound")); return renderPumps(pt("needSound")); }
+  PC.pumps = { states: c.states, sound: anyRun ? c.sound : null, audio: anyRun && c.mediaKey ? { key: c.mediaKey, type: c.mediaType } : null,
+               taken_at: SSP.serverNow().toISOString() };
+  PC.cur = null; plSaveDraft(); navigator.vibrate?.(100);
+  const m = nextStep(); if (m) openStep(m.id); else roundScreen();
+}
+
+// ---------- Finish: the round goes to the phone's outbox and uploads by itself ----------
 async function finishPlant() {
   const note = $("plNote")?.value || null;
-  const { data, error } = await sb.rpc("plant_finish_check", { p_check_id: PC.id, p_note: note });
-  if (error) { sayText(error.message); return toast(error.message, "err"); }
+  const files = [], ext = (type) => (/mp4/.test(type) ? "mp4" : /webm/.test(type) ? "webm" : "jpg");
+  const items = Object.entries(PC.items).map(([id, it]) => {
+    let photo_file = null;
+    if (it.photo) { photo_file = `${id.slice(0, 8)}.${ext(it.photo.type)}`; files.push({ key: it.photo.key, name: photo_file, type: it.photo.type }); }
+    return { equipment_id: id, state: it.state, action: it.action, note: it.note, qr: it.qr, taken_at: it.taken_at, photo_file };
+  });
+  let audio_file = null;
+  if (PC.pumps?.audio) { audio_file = `pumps.${ext(PC.pumps.audio.type)}`; files.push({ key: PC.pumps.audio.key, name: audio_file, type: PC.pumps.audio.type }); }
+  const bundle = { client_id: PC.client_id, schedule_id: PC.schedule_id, code: PC.code, started_at: PC.started_at,
+    finished_at: SSP.serverNow().toISOString(), note, items,
+    pumps: PC.pumps ? { states: PC.pumps.states, sound_db: PC.pumps.sound?.db ?? null, sound_peak: PC.pumps.sound?.peak ?? null, taken_at: PC.pumps.taken_at, audio_file } : null };
+  await OUTBOX.add({ id: PC.client_id, rpc: "plant_submit_round", uid: await OUTBOX.uid(), bundle, files, created: Date.now() });
+  // mark this slot as done on the phone; the draft is no longer needed
+  if (PC.schedule_id) { const d = plDoneLocal(); (d[PL.date] = d[PL.date] || []).push(PC.schedule_id); localStorage.setItem("ssp_pl_done", JSON.stringify({ [PL.date]: d[PL.date] })); }
+  localStorage.removeItem("ssp_pc");
+  const cid = PC.client_id; PC = null;
+  plantShow(`<div class="status wait" style="margin-top:40px"><div class="ico">⏳</div><h2>${t("up")}</h2></div>`);
+  const sent = await OUTBOX.flush();
+  const mine = sent.find((x) => x.entry.id === cid);
+  await plCountWaiting();
+  if (mine) return plResult(mine.reply);
+  const left = (await OUTBOX.pending()).find((x) => x.id === cid);
+  plantShow(`<div class="status done" style="margin-top:16px"><div class="ico">📶</div><h2>${pt("savedPhone")}</h2>
+      <p>${pt("offlineMsg")}</p></div>
+    ${left?.error ? `<div class="warn">${esc(pt("upErr", { m: left.error }))}</div>` : ""}
+    <button class="big" onclick="closePlant()"><span class="i">🏠</span>${pt("home")}</button>`);
+  say("plSaved");
+}
+function plResult(data) {
   const flags = (data.flags || []).filter((f) => !["LATE"].includes(f));
   const runN = data.running_pumps;
   plantShow(`<div class="status done" style="margin-top:16px"><div class="ico">${flags.length ? "⚠️" : "✅"}</div><h2>${pt("doneTitle")}</h2>
+      <p>☁️ ${pt("uploaded")}</p>
       <p>⚙️ ${pt("pumpsRunning", { n: runN })} ${runN !== PL.pumps_running ? pt("pumpsUsual", { n: PL.pumps_running }) : ""}</p></div>
     ${flags.length ? `<div class="warn"><b>${pt("flagsTitle")}</b><ul style="margin:8px 0 0 18px">${flags.map((f) => `<li>${esc(plFlagText(f))}</li>`).join("")}</ul></div>`
       : `<div class="okbar">✅ ${pt("allGood")}</div>`}
     <button class="big" onclick="closePlant()"><span class="i">🏠</span>${pt("home")}</button>`);
   say(flags.length ? "plFlags" : "plDone");
-  PC = null;
-  await refreshPlant();
+  refreshPlant();
 }
+// rounds that upload later (network came back) – tell the guard quietly
+window.onOutboxSent = (done) => {
+  plCountWaiting().then(() => { if (typeof renderHome === "function" && $("plant").style.display !== "block" && (!S || S.stopped)) renderHome(); });
+  toast("☁️ " + pt("uploaded") + (done.length > 1 ? ` (${done.length})` : ""));
+  refreshPlant();
+};
 
 // keep plant screens in the chosen language
 const _rerenderPl = rerender;
 rerender = function () {
-  if ($("plant").style.display === "block" && PL) { if (PC?.cur && $("plMsg")) renderMachine(); else if (PC) roundScreen(); else openPlant(); return; }
+  if ($("plant").style.display === "block" && PL) { if (PC?.cur && $("plMsg")) (PC.cur.key === "PUMPS" ? renderPumps() : renderMachine()); else if (PC) roundScreen(); else openPlant(); return; }
   _rerenderPl();
 };

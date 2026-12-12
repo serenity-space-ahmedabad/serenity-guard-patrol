@@ -3,7 +3,7 @@ const PL_KIND = { borewell: "⛲ Borewell motor", pressure_pump: "⚙️ Pressur
 const PL_STATE = { RUNNING: "✅ Running", OFF: "⛔ Off", FAULT: "⚠️ Fault", FULL: "🟦 Full", OVERFLOW: "🌊 Overflow", HALF: "🌗 Half", LOW: "🔻 Low" };
 const PL_FLAG = { SOUND_HIGH: "Pump louder than normal", NOISE_LOUD: "Guard: very loud / strange noise", NOISE_SOME: "Guard: a little noisy",
   FAULT: "Machine fault", TANK_OVERFLOW: "Tank overflowing", TANK_LOW: "Tank level low", BOREWELL_OFF_DAY: "Borewell OFF in day hours",
-  NO_QR: "QR not working (photo + reason)", NO_PHOTO: "Photo missing", LATE: "Round done late", TURNED_ON: "Switched ON", TURNED_OFF: "Switched OFF" };
+  NO_QR: "QR not working (photo + reason)", NO_SOUND: "Pump room sound not recorded", WRONG_QR: "Photo shows the QR of another place", NO_PHOTO: "Photo missing", LATE: "Round done late", TURNED_ON: "Switched ON", TURNED_OFF: "Switched OFF" };
 const PL_BAD = ["SOUND_HIGH", "NOISE_LOUD", "FAULT", "TANK_OVERFLOW", "TANK_LOW", "BOREWELL_OFF_DAY", "NO_PHOTO"];
 const plFlag = (f) => { const m = /^PUMPS_RUNNING_(\d+)$/.exec(f); return m ? `${m[1]} pumps running (usual ${PLA.settings?.plant_pumps_running || 2})` : PL_FLAG[f] || f; };
 const plFlagHtml = (fl) => (fl || []).filter((f) => !["TURNED_ON", "TURNED_OFF"].includes(f)).map((f) =>
@@ -84,8 +84,9 @@ async function plantCheckModal(id) {
   const places = await Promise.all(c.plant_check_places.map(async (p) => ({ ...p, url: await sign(p.photo_path) })));
   const items = await Promise.all([...c.plant_check_items].sort((a, b) => (eqById(a.equipment_id).sort || 0) - (eqById(b.equipment_id).sort || 0))
     .map(async (i) => ({ ...i, url: await sign(i.audio_path), purl: await sign(i.photo_path) })));
+  const shownVid = new Set();
   modal(`<h2>${esc(PLA.sched.find((s) => s.id === c.schedule_id)?.label || "Extra check")} · ${fmtDate(c.check_date + "T12:00:00+05:30")}</h2>
-    <p class="muted">Guard: <b>${esc(c.guards?.name || "–")}</b> (${esc(c.guards?.code || "")}) · started ${fmtTime(c.started_at)} · ${c.finished_at ? `finished ${fmtTime(c.finished_at)}` : "<b>not finished</b>"} · code ${esc(c.code)}</p>
+    <p class="muted">Guard: <b>${esc(c.guards?.name || "–")}</b> (${esc(c.guards?.code || "")}) · started ${fmtTime(c.started_at)} · ${c.finished_at ? `finished ${fmtTime(c.finished_at)}` : "<b>not finished</b>"} · code ${esc(c.code)}${c.synced_at && c.finished_at && new Date(c.synced_at) - new Date(c.finished_at) > 5 * 60000 ? ` · <span class="chip">📶 done without network, uploaded ${fmtTime(c.synced_at)}</span>` : ""}</p>
     <div>${plFlagHtml(c.flags)}</div>
     <h3 style="margin:14px 0 6px;font-size:15px">Places (first QR read)</h3>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">${places.map((p) => `<div class="kpi">
@@ -96,9 +97,9 @@ async function plantCheckModal(id) {
     <table><thead><tr><th>Machine</th><th>Panel photo</th><th>Condition</th><th>Switched</th><th>Sound (video)</th><th>Guard heard</th><th>Note / problems</th></tr></thead><tbody>
     ${items.map((i) => { const e = eqById(i.equipment_id); return `<tr><td>${PL_KIND[e.kind]?.split(" ")[0] || ""} ${esc(e.name || "")}</td>
       <td>${i.purl ? `<a href="${i.purl}" target="_blank"><img src="${i.purl}" style="width:120px;height:80px;object-fit:cover;border-radius:6px"></a>` : '<span class="muted">–</span>'}
-        <br>${i.qr_ok ? '<span class="chip ok">QR ✓</span>' : '<span class="flag f">QR not seen</span>'}</td><td>${PL_STATE[i.state]}</td>
+        ${i.qr_ok ? '<br><span class="chip ok">QR ✓</span>' : ""}</td><td>${PL_STATE[i.state]}</td>
       <td>${i.action === "TURNED_ON" ? "🔛 ON" : i.action === "TURNED_OFF" ? "📴 OFF" : ""}</td>
-      <td>${i.sound_db != null ? `<b>${i.sound_db} dB</b> <span class="muted">normal ${i.baseline_db ?? "–"}</span>${i.url ? `<br><video controls src="${i.url}" style="width:220px;border-radius:6px;margin-top:4px"></video>` : ""}` : ""}</td>
+      <td>${i.sound_db != null ? `<b>${i.sound_db} dB</b> <span class="muted">normal ${i.baseline_db ?? "–"}</span>${i.url && !shownVid.has(i.audio_path) && shownVid.add(i.audio_path) ? `<br><video controls src="${i.url}" style="width:220px;border-radius:6px;margin-top:4px"></video>` : i.url ? '<br><span class="muted">same pump-room recording</span>' : ""}` : ""}</td>
       <td>${i.noise ? { NORMAL: "🙂 Normal", SOME: "😐 A little more", LOUD: "😣 Very loud" }[i.noise] : ""}</td>
       <td>${esc(i.note || "")} ${plFlagHtml(i.flags)}</td></tr>`; }).join("")}</tbody></table>
     ${c.note ? `<p><b>Guard's note:</b> ${esc(c.note)}</p>` : ""}
@@ -119,7 +120,7 @@ VIEWS.plantLog = async (m) => {
   const L = await plantLoad(), eqs = L.eq.filter((e) => e.active);
   const cell = (c, e) => { const i = c.plant_check_items.find((x) => x.equipment_id === e.id); if (!i) return `<td class="muted">–</td>`;
     const bad = (i.flags || []).some((f) => PL_BAD.includes(f));
-    return `<td style="${bad || !i.qr_ok ? "background:#fee2e2" : ""};white-space:nowrap" title="${i.qr_ok ? "QR ✓" : "QR not seen"}">${PL_STATE[i.state].split(" ")[0]}${i.photo_path ? "📷" : ""}${i.action ? (i.action === "TURNED_ON" ? "🔛" : "📴") : ""}${i.sound_db != null ? ` <small>${i.sound_db}</small>` : ""}</td>`; };
+    return `<td style="${bad ? "background:#fee2e2" : ""};white-space:nowrap" title="${i.qr_ok ? "QR ✓" : ""}">${PL_STATE[i.state].split(" ")[0]}${i.photo_path ? "📷" : ""}${i.action ? (i.action === "TURNED_ON" ? "🔛" : "📴") : ""}${i.sound_db != null ? ` <small>${i.sound_db}</small>` : ""}</td>`; };
   m.innerHTML = `${plDaysBar(`<button class="btn g" onclick="plantExport()">⬇️ Download Excel</button>`)}
     <div class="card"><h3>Round register</h3><p class="help">✅ running · ⛔ off · ⚠️ fault · 🔛/📴 switched by guard · small number = pump sound (dB). 📷 live panel photo. Red = check this (problem or QR not seen). Click a row to see the photos and play the pump videos with sound.</p>
     <table style="min-width:1000px"><thead><tr><th>Date</th><th>Round</th><th>Guard</th><th>Time</th>${eqs.map((e) => `<th>${esc(e.code)}</th>`).join("")}<th>Problems</th><th>Reviewed</th></tr></thead><tbody>

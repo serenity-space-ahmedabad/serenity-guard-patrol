@@ -120,6 +120,11 @@
   #toast.show { opacity:1; transform:none; } #toast.err { background:#7f1d1d; }
 
   /* solar */
+  .pumpRow { display:grid; grid-template-columns:1fr 1fr; gap:8px; background:var(--card); border:2px solid var(--line); border-radius:16px; padding:10px; margin-bottom:10px; }
+  .pumpRow .pn { grid-column:1/-1; font-size:20px; font-weight:900; }
+  .pumpRow .pb { padding:16px 6px; border-radius:14px; border:3px solid var(--line); background:#0b1220; color:var(--text); font-size:19px; font-weight:800; }
+  .pumpRow .pb.on { border-color:var(--green); background:#14532d; }
+  .pumpRow .pb.off.on { border-color:#94a3b8; background:#334155; }
   .tiles { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
   .tile { aspect-ratio:1/1; min-width:0; overflow:hidden; border:3px solid var(--line); background:var(--card); color:var(--text); border-radius:22px; padding:10px 8px;
           display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; text-align:center; }
@@ -274,6 +279,7 @@
 <script src="i18n.js"></script>
 <script src="guard.js"></script>
 <script src="solar.js"></script>
+<script src="outbox.js"></script>
 <script src="plant.js"></script>
 <script src="hk.js"></script>
 <script src="duty.js"></script>

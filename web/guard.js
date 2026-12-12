@@ -261,7 +261,13 @@ function renderLogin(msg) {
     boot();
   };
 }
-async function logout() { window.speechSynthesis?.cancel(); await sb.auth.signOut(); home = null; ROLE = undefined; HK = null; openSeen = null; modSeen = null; VIEW = "home"; lastSpoken = ""; renderLogin(); }
+async function logout() {
+  // rounds saved on the phone upload under this login – try now, and warn before logging out
+  if (typeof OUTBOX !== "undefined") {
+    try { await OUTBOX.flush(); if ((await OUTBOX.pending()).length && !confirm(pt("waiting", { n: (await OUTBOX.pending()).length }) + "\n" + pt("offlineMsg"))) return; } catch (e) {}
+  }
+  localStorage.removeItem("ssp_pc");
+  window.speechSynthesis?.cancel(); await sb.auth.signOut(); home = null; ROLE = undefined; HK = null; openSeen = null; modSeen = null; VIEW = "home"; lastSpoken = ""; renderLogin(); }
 
 // ====================== HOME ======================
 let ROLE;   // guard / hk_supervisor / both
@@ -279,7 +285,7 @@ async function loadHome() {
   // solar is optional: never let it stop the home screen from loading
   try { const sol = await sb.rpc("solar_today"); home.solar = sol && !sol.error ? sol.data : prevSolar; }
   catch (e) { home.solar = prevSolar; }
-  if (typeof refreshPlant === "function") await refreshPlant();
+  if (typeof refreshPlant === "function") { await refreshPlant(); await plCountWaiting(); OUTBOX.flush(); }
   if (typeof refreshDuty === "function") await refreshDuty();
   detectNewRounds(); detectModuleAlerts();
   if ((!$("result").style.display || $("result").style.display === "none") && $("solar").style.display !== "block" && $("plant").style.display !== "block" && $("hk").style.display !== "block" && $("duty").style.display !== "block") renderHome();
@@ -379,12 +385,13 @@ function homeTiles(cur, doneOpen, upcoming) {
   }
   // Water plant
   if (typeof PL !== "undefined" && PL?.equipment?.length) {
-    const slots = PL.slots || [];
+    const slots = typeof plSlots === "function" ? plSlots() : PL.slots || [], draft = !!localStorage.getItem("ssp_pc");
     const todo = slots.find((s) => s.state === "open") || slots.find((s) => s.state === "due") || slots.find((s) => s.state === "late");
     const up = slots.find((s) => s.state === "upcoming");
     const all = slots.length && slots.every((s) => s.state === "done");
-    out.push(homeTile({ cls: PL.open_check || todo ? (todo?.state === "late" ? "now late" : "now") : all ? "ok" : "", on: "openPlant()", ic: "🔧", lbl: pt("title"),
-      st: PL.open_check ? pt("resume") : todo ? `${esc(LN(todo.label))} · ${pt("s_" + todo.state)}` : all ? "✅ " + pt("allDone") : up ? "⏰ " + pt("next", { t: up.time }) : "" }));
+    out.push(homeTile({ cls: draft || todo ? (todo?.state === "late" ? "now late" : "now") : all ? "ok" : "", on: "openPlant()", ic: "🔧", lbl: pt("title"),
+      extra: PL_WAIT ? `<span class="due">📶 ${PL_WAIT} ⏳</span>` : "",
+      st: draft ? pt("resume") : todo ? `${esc(LN(todo.label))} · ${pt("s_" + todo.state)}` : all ? "✅ " + pt("allDone") : up ? "⏰ " + pt("next", { t: up.time }) : "" }));
   }
   // Solar
   const s = home?.solar;
@@ -405,7 +412,7 @@ function homeTiles(cur, doneOpen, upcoming) {
 // ---------- In-app ring for every module (rounds are handled in detectNewRounds) ----------
 let modSeen = null;
 function moduleState() {
-  const slots = (typeof PL !== "undefined" && PL?.slots) || [];
+  const slots = (typeof PL !== "undefined" && PL && typeof plSlots === "function" && plSlots()) || [];
   const plantDue = slots.filter((s) => s.state === "open" || s.state === "due").map((s) => s.label + s.time).join("|");
   const sol = home?.solar, solOpen = !!(sol?.open && (sol.due ?? true) && sol.blocks?.some((b) => !b.today))   // ring only from the reminder time (18:30);
   const hkAtt = typeof HK !== "undefined" && HK && ROLE !== "guard" ? !HK.attendance?.taken_at && !!HK.late : false;

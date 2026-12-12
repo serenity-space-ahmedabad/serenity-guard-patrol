@@ -68,7 +68,7 @@ Deno.serve(async (req) => {
           email: body.email, password: body.password, email_confirm: true,
         });
         if (error) return json({ error: error.message }, 400);
-        const mods = (Array.isArray(body.modules) ? body.modules : []).filter((m: string) => ["patrol", "solar", "plant", "housekeeping"].includes(m));
+        const mods = (Array.isArray(body.modules) ? body.modules : []).filter((m: string) => ["patrol", "solar", "plant", "housekeeping", "billing"].includes(m));
         await admin.from("admins").upsert({ user_id: data.user.id, name: body.name ?? body.email, email: body.email, modules: mods, is_super: !!body.is_super });
         return json({ ok: true });
       }
