@@ -21,8 +21,8 @@ self.addEventListener("fetch", (e) => {
 
 self.addEventListener("push", (e) => {
   let d = {};
-  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { title: "Serenity Space Patrol", body: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title || "Serenity Space Patrol", {
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { title: "Serenity Society Management", body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || "Serenity Society Management", {
     body: d.body || "", tag: d.tag || "patrol", renotify: true, requireInteraction: true,
     vibrate: [500, 200, 500, 200, 500], icon: "icon.svg", badge: "icon.svg", data: { url: d.url || "./" },
   }));

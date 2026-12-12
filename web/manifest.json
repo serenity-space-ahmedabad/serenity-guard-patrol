@@ -1,7 +1,7 @@
 {
   "id": "./index.html",
-  "name": "Serenity Space Guard",
-  "short_name": "SS Guard",
+  "name": "Serenity Society Management",
+  "short_name": "Serenity",
   "description": "Guard patrol rounds and evening solar meter reading – Serenity Space",
   "start_url": "./index.html",
   "scope": "./",
@@ -10,8 +10,23 @@
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
   "icons": [
-    { "src": "icons/guard-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/guard-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/guard-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/guard-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/guard-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/guard-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Serenity Space · Patrol Admin</title>
+<title>Serenity Society Management · Admin</title>
 <link rel="icon" href="icons/admin.svg">
 <link rel="manifest" href="manifest-admin.json">
 <link rel="apple-touch-icon" href="icons/admin-180.png">
@@ -166,7 +166,7 @@ async function boot() {
   shell();
 }
 function renderLogin(msg) {
-  root.innerHTML = `<div class="login card"><h3>Serenity Space · Patrol Admin</h3>
+  root.innerHTML = `<div class="login card"><h3>Serenity Society Management</h3>
     <label>Email</label><input id="em" type="email" autocomplete="username">
     <label>Password</label><input id="pw" type="password" autocomplete="current-password">
     <button class="btn" id="go" style="width:100%">Log in</button>
@@ -180,8 +180,8 @@ async function logout() { await sb.auth.signOut(); location.replace("index.html"
 
 // ---------------- Shell ----------------
 // Three sections, each with its own tabs
-const ALL_MODS = ["patrol", "solar", "plant", "housekeeping", "billing"];
-const MOD_LABEL = { patrol: "🛡️ Guard Patrol", solar: "☀️ Solar", plant: "🔧 Water Plant", housekeeping: "🧹 Housekeeping", billing: "🧾 Billing" };
+const ALL_MODS = ["patrol", "solar", "plant", "housekeeping", "billing", "events"];
+const MOD_LABEL = { patrol: "🛡️ Guard Patrol", solar: "☀️ Solar", plant: "🔧 Water Plant", housekeeping: "🧹 Housekeeping", billing: "🧾 Billing", events: "🏆 Events" };
 let MYROLE = null;
 const canMod = (m) => !m || (m === "super" ? MYROLE?.is_super : (MYROLE?.is_super || (MYROLE?.modules || []).includes(m)));
 const SECTIONS_ALL = [
@@ -190,6 +190,7 @@ const SECTIONS_ALL = [
   { k: "plant", mod: "plant", label: "🔧 Water Plant", tabs: [["plant","Today"],["plantLog","Round register"],["plantSound","🎤 Pump sound"],["plantMotor","Borewell ON/OFF"],["plantSetup","Machines & round times"]] },
   { k: "hk", mod: "housekeeping", label: "🧹 Housekeeping", tabs: [["hk","Today"],["hkReview","✅ Check work"],["hkAttendance","Attendance & bill"],["hkScore","📊 Monthly score"],["hkTasks","Task list"],["hkWorkers","Workers"]] },
   { k: "billing", mod: "billing", label: "🧾 Billing", tabs: [["billDash","📊 Expense dashboard"],["bills","Bills"],["billRates","Rate list"],["billSetup","Heads & vendors"]] },
+  { k: "events", mod: "events", label: "🏆 Events", tabs: [["evPlan","📐 Plan"],["evRegs","Registrations"],["evTeams","🎲 Team draw"],["evFix","📅 Fixtures & times"],["evReports","📊 Reports"],["evItems","Games & venues"]] },
   { k: "settings", label: "⚙️ Settings", tabs: [["guards","Guards & logins","super"],["settings","Patrol rules","patrol"],["solarSettings","Solar rules","solar"],
       ["plantSettings","Water plant rules","plant"],["hkSettings","Housekeeping rules","housekeeping"],["society","Society","super"],["admins","Committee admins & storage","super"]] },
 ];
@@ -198,7 +199,7 @@ const SECTIONS_FOR = () => SECTIONS_ALL.filter((x) => canMod(x.mod)).map((x) => 
 let SECTIONS = [];
 const sectionOf = (t) => SECTIONS.find((s) => s.tabs.some(([k]) => k === t)) || SECTIONS[0];
 function shell() {
-  root.innerHTML = `<header><b>Serenity Space · Society Admin</b>${MYROLE?.is_super ? ' <span class="chip" style="margin-left:8px">Super admin</span>' : ""}<span class="sp"></span>
+  root.innerHTML = `<header><b>Serenity Society Management</b>${MYROLE?.is_super ? ' <span class="chip" style="margin-left:8px">Super admin</span>' : ""}<span class="sp"></span><a href="events.html" target="_blank" style="color:#bae6fd;text-decoration:none">🏆 Residents' events page ↗</a>
       <span class="clk" id="clk"></span><span class="muted" style="color:#94a3b8">${esc(me.email)}</span><button onclick="logout()">Log out</button></header>
     <div class="secs" id="secs"></div><nav id="nav"></nav><main id="main"></main><div id="toast"></div>`;
   setInterval(() => { const c = document.getElementById("clk"); if (c) c.textContent = "Server time " + fmtDateTime(SSP.serverNow()); }, 1000);
@@ -853,5 +854,6 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 <script src="admin-hk.js"></script>
 <script src="admin-duty.js"></script>
 <script src="admin-billing.js"></script>
+<script src="admin-events.js"></script>
 </body>
 </html>

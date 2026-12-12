@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Serenity Society Management · Events</title>
+<meta name="theme-color" content="#7c2d12">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+  :root { --bg:#fff7ed; --card:#fff; --text:#1c1917; --muted:#78716c; --line:#e7e5e4; --brand:#c2410c; --brand2:#7c2d12; --green:#15803d; --gbg:#dcfce7; --amber:#b45309; --abg:#fef3c7; --red:#b91c1c; --rbg:#fee2e2; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Gujarati",sans-serif; }
+  header { background:linear-gradient(120deg,var(--brand2),var(--brand)); color:#fff; padding:16px 16px 18px; }
+  header .t { font-size:20px; font-weight:800; } header .s { opacity:.85; font-size:13px; }
+  header .top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  header button { background:rgba(255,255,255,.15); color:#fff; border:1px solid rgba(255,255,255,.35); border-radius:10px; padding:6px 10px; font-size:14px; }
+  main { max-width:760px; margin:0 auto; padding:14px 12px 80px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:14px; box-shadow:0 1px 2px rgba(0,0,0,.03); }
+  h2 { font-size:18px; margin:4px 0 10px; } h3 { font-size:16px; margin:0 0 8px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; font-weight:600; }
+  input, select, textarea { width:100%; padding:12px; font-size:16px; border:1.5px solid var(--line); border-radius:12px; background:#fff; color:var(--text); }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--brand); }
+  .btn { display:block; width:100%; background:var(--brand); color:#fff; border:0; border-radius:12px; padding:14px; font-size:17px; font-weight:700; margin-top:14px; cursor:pointer; }
+  .btn.s { background:#fff; color:var(--text); border:1.5px solid var(--line); } .btn.g { background:var(--green); } .btn.sm { display:inline-block; width:auto; padding:8px 12px; font-size:14px; margin:0; }
+  .muted { color:var(--muted); } .err { color:var(--red); font-weight:700; margin-top:8px; }
+  .tabs { display:flex; gap:6px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:5px; margin-bottom:14px; position:sticky; top:6px; z-index:5; }
+  .tabs button { flex:1; border:0; background:none; padding:10px 6px; border-radius:10px; font-size:14px; font-weight:700; color:var(--muted); }
+  .tabs button.on { background:var(--brand); color:#fff; }
+  .game { margin-bottom:16px; } .game > .gh { font-size:17px; font-weight:800; margin:6px 2px 8px; }
+  .item { display:flex; gap:12px; align-items:center; border:1.5px solid var(--line); border-radius:14px; padding:12px; margin-bottom:8px; background:#fff; cursor:pointer; }
+  .item .ic { font-size:30px; } .item .nm { font-weight:800; } .item .meta { font-size:13px; color:var(--muted); }
+  .item .go { margin-left:auto; text-align:right; white-space:nowrap; font-size:13px; font-weight:700; }
+  .left { color:var(--green); } .full { color:var(--amber); }
+  .chip { display:inline-block; align-self:flex-start; height:fit-content; font-size:12px; padding:2px 9px; border-radius:99px; font-weight:700; background:#f5f5f4; }
+  .chip.ok { background:var(--gbg); color:var(--green); } .chip.due { background:var(--abg); color:var(--amber); } .chip.missed { background:var(--rbg); color:var(--red); }
+  .person { border:1.5px dashed #fdba74; border-radius:14px; padding:12px; margin-top:12px; background:#fffbf5; }
+  .person .ph { display:flex; justify-content:space-between; align-items:center; font-weight:800; }
+  .g2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .g3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+  .seg { display:flex; gap:6px; } .seg button { flex:1; padding:11px 4px; border:1.5px solid var(--line); background:#fff; border-radius:10px; font-size:15px; font-weight:700; }
+  .seg button.on { border-color:var(--brand); background:#ffedd5; color:var(--brand2); }
+  .cap { display:flex; gap:10px; align-items:center; margin-top:10px; font-weight:700; } .cap input { width:24px; height:24px; }
+  .rules { font-size:14px; background:#fafaf9; border-radius:12px; padding:10px 12px; white-space:pre-line; }
+  .info { background:#ffedd5; border-radius:12px; padding:10px 12px; font-size:14px; margin-bottom:12px; }
+  .sched { border-left:4px solid var(--brand); padding:6px 10px; margin:6px 0; background:#fff7ed; border-radius:0 10px 10px 0; font-size:14px; }
+  #toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#1c1917; color:#fff; padding:12px 18px; border-radius:12px; font-weight:600; display:none; z-index:99; max-width:90%; }
+  #toast.err { background:var(--red); }
+  .center { text-align:center; } a { color:var(--brand); }
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="t">🏆 Serenity Society Management</div><div class="s" id="hsub">Events · Sports Day · Cultural Night</div></div>
+  <div><button id="langBtn" onclick="toggleLang()">ગુજરાતી</button> <button id="outBtn" onclick="logout()" style="display:none">⏻</button></div></div></header>
+<main id="app"><div class="card center muted">Loading…</div></main>
+<div id="toast"></div>
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="events.js"></script>
+</body>
+</html>

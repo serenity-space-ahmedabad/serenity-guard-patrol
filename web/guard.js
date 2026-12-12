@@ -4,7 +4,7 @@
 // ====================== TEXT ======================
 const T = {
   en: {
-    sub: "Guard Patrol", guardTab: "Guard", committeeTab: "Committee", pickGuard: "Select your name", pin: "6-digit PIN",
+    evLink: "Residents: register for sports & cultural events", sub: "Guard Patrol", guardTab: "Guard", committeeTab: "Committee", pickGuard: "Select your name", pin: "6-digit PIN",
     login: "Log in", logout: "Log out", email: "Email", password: "Password", wrongLogin: "Wrong name or PIN",
     server: "Server time", phoneWarn: "This phone is not registered for you. Ask the committee to reset your phone.",
     gpsOff: "Location (GPS) is off. Please turn it on.",
@@ -30,7 +30,7 @@ const T = {
     fl_OTHER_PHONE: "A different phone was used", fl_LATE: "After the round time", fl_LOW_GPS: "Weak GPS", fl_OUT_OF_ORDER: "Not in route order",
   },
   hi: {
-    sub: "गार्ड पेट्रोल", guardTab: "गार्ड", committeeTab: "कमेटी", pickGuard: "अपना नाम चुनें", pin: "6 अंकों का पिन",
+    evLink: "निवासी: खेल और सांस्कृतिक कार्यक्रम में नाम लिखाएँ", sub: "गार्ड पेट्रोल", guardTab: "गार्ड", committeeTab: "कमेटी", pickGuard: "अपना नाम चुनें", pin: "6 अंकों का पिन",
     login: "लॉग इन", logout: "लॉग आउट", email: "ईमेल", password: "पासवर्ड", wrongLogin: "नाम या पिन गलत है",
     server: "सर्वर समय", phoneWarn: "यह फोन आपके नाम पर नहीं है। कमेटी से फोन रीसेट करवाएँ।",
     gpsOff: "लोकेशन (GPS) बंद है। कृपया चालू करें।",
@@ -56,7 +56,7 @@ const T = {
     fl_OTHER_PHONE: "दूसरे फोन का उपयोग हुआ", fl_LATE: "राउंड के समय के बाद", fl_LOW_GPS: "कमज़ोर GPS", fl_OUT_OF_ORDER: "रूट के क्रम में नहीं",
   },
   gu: {
-    sub: "ગાર્ડ પેટ્રોલ", guardTab: "ગાર્ડ", committeeTab: "કમિટી", pickGuard: "તમારું નામ પસંદ કરો", pin: "6 અંકનો પિન",
+    evLink: "રહેવાસીઓ: રમતો અને સાંસ્કૃતિક કાર્યક્રમમાં નામ નોંધાવો", sub: "ગાર્ડ પેટ્રોલ", guardTab: "ગાર્ડ", committeeTab: "કમિટી", pickGuard: "તમારું નામ પસંદ કરો", pin: "6 અંકનો પિન",
     login: "લૉગ ઇન", logout: "લૉગ આઉટ", email: "ઈમેલ", password: "પાસવર્ડ", wrongLogin: "નામ અથવા પિન ખોટો છે",
     server: "સર્વર સમય", phoneWarn: "આ ફોન તમારા નામે નથી. કમિટી પાસે ફોન રીસેટ કરાવો.",
     gpsOff: "લોકેશન (GPS) બંધ છે. કૃપા કરીને ચાલુ કરો.",
@@ -238,7 +238,7 @@ function renderLogin(msg) {
         `<option value="${esc(x.code)}" ${x.code === last ? "selected" : ""}>👤 ${esc(LN(x.name))} (${esc(x.code)})</option>`).join("")}</select>`
     : `<input id="code" autocapitalize="characters" autocomplete="username" placeholder="G01" value="${esc(last)}">`;
   app.innerHTML = `
-    <header><div class="brand">Serenity Space<small>${t("sub")}</small></div>${tools()}</header>
+    <header><div class="brand">Serenity Society Management<small>${t("sub")}</small></div>${tools()}</header>
     <div class="seg"><button class="${g ? "on" : ""}" onclick="loginMode='guard';history.replaceState(null,'',location.pathname);renderLogin()">🛡️ ${t("guardTab")}</button>
       <button class="${g ? "" : "on"}" onclick="loginMode='committee';renderLogin()">🏢 ${t("committeeTab")}</button></div>
     <div class="card">
@@ -250,6 +250,7 @@ function renderLogin(msg) {
       ${g ? `<button data-nobusy class="link" style="display:block;margin:10px auto 0" onclick="say('login')">🔊 ${t("hearAgain")}</button>` : ""}
       ${msg ? `<p style="color:#fca5a5;text-align:center;font-size:18px;font-weight:700">${esc(msg)}</p>` : ""}
     </div>
+    <a class="evlink" href="events.html">🏆 ${t("evLink")}</a>
     <div class="foot">Serenity Space Co-operative Housing Society</div>`;
   $("go").onclick = async () => {
     const id = $("code").value.trim(), pw = $("pin").value;
