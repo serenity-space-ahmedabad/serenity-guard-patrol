@@ -131,13 +131,17 @@ const allItems = () => CAT.seasons.flatMap((s) => s.items.map((i) => ({ ...i, se
 const itemById = (id) => allItems().find((i) => i.id === id);
 
 // ---------------- Profile ----------------
-function renderProfile() {
+let FLATS = null;   // the society's real flat list (society_flats); empty = free text
+const flatSel = (blk, cur) => { const fl = (FLATS || []).filter((f) => f.block === blk).map((f) => f.flat).sort((a, b) => a - b);
+  return fl.length ? `<select id="pf"><option value="">–</option>${fl.map((f) => `<option ${f === cur ? "selected" : ""}>${f}</option>`).join("")}</select>` : `<input id="pf" value="${esc(cur || "")}" inputmode="numeric">`; };
+async function renderProfile() {
+  if (!FLATS) { const { data } = await sb.from("society_flats").select("block, flat").limit(5000); FLATS = data || []; }
   const p = CAT.profile || {}; if (!CAT.profile) hideNav();
   app.innerHTML = `<div class="rise"><div class="card"><h2>👤 ${t("profile")}</h2><p class="muted">${t("profHelp")}</p>
     <label>${t("name")}</label><input id="pn" value="${esc(p.name || "")}" autocomplete="name">
     <label>${t("mobile")}</label><input id="pm" value="${esc(p.mobile || "")}" inputmode="tel" autocomplete="tel">
-    <div class="g2"><div><label>${t("block")}</label><select id="pb">${BLOCKS.map((b) => `<option ${p.block === b ? "selected" : ""}>${b}</option>`).join("")}</select></div>
-      <div><label>${t("flat")}</label><input id="pf" value="${esc(p.flat || "")}" inputmode="numeric"></div></div>
+    <div class="g2"><div><label>${t("block")}</label><select id="pb" onchange="document.getElementById('pfw').innerHTML=flatSel(this.value,'')">${BLOCKS.map((b) => `<option ${p.block === b ? "selected" : ""}>${b}</option>`).join("")}</select></div>
+      <div><label>${t("flat")}</label><span id="pfw">${flatSel(p.block || BLOCKS[0], p.flat)}</span></div></div>
     <button class="btn" onclick="saveProfile()">${t("save")}</button>${CAT.profile ? `<button class="btn s" onclick="render()">${t("back")}</button>` : ""}</div></div>`;
 }
 async function saveProfile() {
