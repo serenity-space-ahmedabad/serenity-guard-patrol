@@ -147,6 +147,17 @@
   #installBtn { bottom:calc(var(--nav) + 16px + env(safe-area-inset-bottom)) !important; background:#1c1917 !important; color:#fff !important; }
   .instrow { display:flex; align-items:center; gap:12px; width:100%; margin-top:12px; border:1px dashed #fdba74; background:#fff7ed; border-radius:16px; padding:12px 14px; font-family:inherit; font-size:14.5px; font-weight:700; color:var(--brand2); text-align:left; }
   .instrow .ic { width:40px; height:40px; border-radius:12px; flex:none; background:url(icons/resident-192.png) center/cover; }
+  /* ---------- live scoreboard ---------- */
+  .gchip.on { border-color:var(--brand); background:var(--soft); color:var(--brand2); }
+  .scc { padding:14px 16px; } .scc.live { border-color:#fca5a5; box-shadow:0 0 0 3px rgba(239,68,68,.08), var(--sh); }
+  .sch { display:flex; justify-content:space-between; align-items:center; gap:8px; font-weight:800; font-size:14px; margin-bottom:6px; }
+  .scr { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:6px 0; font-size:16px; } .scr + .scr { border-top:1px solid var(--line); }
+  .scr b { font-size:26px; font-weight:900; font-variant-numeric:tabular-nums; letter-spacing:-.5px; } .scr b small { font-size:15px; opacity:.6; }
+  .scr.w span { font-weight:900; color:var(--green); } .scr.w b { color:var(--green); } .srv { font-size:13px; }
+  .scl { font-size:12.5px; color:var(--muted); margin-top:4px; } .scw { margin-top:8px; font-weight:800; color:var(--green); font-size:14px; }
+  .pulse { display:inline-block; width:8px; height:8px; border-radius:50%; background:#ef4444; animation:pulse2 1.2s infinite; vertical-align:middle; }
+  @keyframes pulse2 { 50% { opacity:.25; } }
+  .champs { background:linear-gradient(135deg,#fef3c7,#fff); border-color:#fcd34d; } .chr { display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px dashed var(--line); font-size:14.5px; } .chr:last-child { border:0; }
   /* ---------- misc ---------- */
   .empty { text-align:center; padding:34px 18px; color:var(--muted); } .empty .big { font-size:44px; margin-bottom:6px; }
   .sk { height:74px; border-radius:16px; margin-bottom:10px; background:linear-gradient(90deg,#f3efe9 25%,#faf7f3 50%,#f3efe9 75%); background-size:200% 100%; animation:sk 1.2s infinite; }
@@ -174,5 +185,7 @@
 <script src="vendor/qrcode.js"></script>
 <script src="events.js"></script>
 <script src="meal.js"></script>
+<script src="scoring.js"></script>
+<script src="resscore.js"></script>
 </body>
 </html>

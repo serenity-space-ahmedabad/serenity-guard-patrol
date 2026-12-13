@@ -17,7 +17,7 @@ const TX = {
     myNone: "You have not registered yet.", status_confirmed: "Confirmed", status_waitlist: "Waitlist", status_cancelled: "Cancelled", feeDue: "Fee ₹{f}", paid: "paid ✓", unpaid: "to pay",
     details: "Performance details", saveDetails: "Save details", cancel: "Cancel registration", sure: "Cancel this registration?", team: "Your team: {t}",
     yourTimes: "Your time", noSched: "Schedule will appear here after registrations close.", who: "For", ages: "{a}–{b} years", agesFrom: "{a}+ years", agesTo: "up to {b} years", everyone: "everyone", boys: "boys / men", girls: "girls / women",
-    brand: "Serenity Society Management", install: "Install the app on this phone", installSub: "Opens like an app from your home screen", me: "Me", child: "child", logout: "Log out", rulesShort: "Rules", hi: "Hello {n}",
+    brand: "Serenity Society Management", install: "Install the app on this phone", installSub: "Opens like an app from your home screen", installOutA: "Tap to open in Chrome, then install from there", installOutI: "Link copied – open it in Safari → Share → Add to Home Screen", linkCopied: "Link copied", me: "Me", child: "child", logout: "Log out", rulesShort: "Rules", hi: "Hello {n}",
     nSport: "Sports", nCult: "Culture", nDates: "Dates", nMine: "My entries", nSched: "Schedule", dTitle: "Important dates", dSub: "Everything you need to remember, in one place.",
     inDays: "in {n} days", today: "Today", tomorrow: "Tomorrow", doneD: "Done", nextD: "Next", addCal: "＋ Add to calendar", days: "days", hrs: "hrs", mins: "min",
     upNext: "Coming up", live: "Happening now 🎉", noDates: "Dates will be announced soon.", tapGame: "Tap a category to register", edit: "Edit", jump: "Jump to",
@@ -41,7 +41,7 @@ const TX = {
     myNone: "તમે હજી રજીસ્ટર કર્યું નથી.", status_confirmed: "કન્ફર્મ", status_waitlist: "વેઇટિંગ", status_cancelled: "રદ", feeDue: "ફી ₹{f}", paid: "ભરી ✓", unpaid: "ભરવાની બાકી",
     details: "પ્રસ્તુતિની વિગત", saveDetails: "વિગત સેવ કરો", cancel: "રજીસ્ટ્રેશન રદ કરો", sure: "આ રજીસ્ટ્રેશન રદ કરવું છે?", team: "તમારી ટીમ: {t}",
     yourTimes: "તમારો સમય", noSched: "રજીસ્ટ્રેશન બંધ થયા પછી સમયપત્રક અહીં દેખાશે.", who: "કોના માટે", ages: "{a}–{b} વર્ષ", agesFrom: "{a}+ વર્ષ", agesTo: "{b} વર્ષ સુધી", everyone: "બધા", boys: "છોકરા / પુરુષ", girls: "છોકરી / સ્ત્રી",
-    brand: "સેરેનિટી સોસાયટી મેનેજમેન્ટ", install: "આ ફોનમાં એપ ઇન્સ્ટોલ કરો", installSub: "હોમ સ્ક્રીનથી એપની જેમ ખૂલશે", me: "હું", child: "બાળક", logout: "લૉગ આઉટ", rulesShort: "નિયમો", hi: "નમસ્તે {n}",
+    brand: "સેરેનિટી સોસાયટી મેનેજમેન્ટ", install: "આ ફોનમાં એપ ઇન્સ્ટોલ કરો", installSub: "હોમ સ્ક્રીનથી એપની જેમ ખૂલશે", installOutA: "Chrome માં ખોલવા ટૅપ કરો, પછી ત્યાંથી ઇન્સ્ટોલ કરો", installOutI: "લિંક કૉપી થઈ – Safari માં ખોલો → Share → Add to Home Screen", linkCopied: "લિંક કૉપી થઈ", me: "હું", child: "બાળક", logout: "લૉગ આઉટ", rulesShort: "નિયમો", hi: "નમસ્તે {n}",
     nSport: "રમતો", nCult: "સાંસ્કૃતિક", nDates: "તારીખો", nMine: "મારા નામ", nSched: "સમયપત્રક", dTitle: "મહત્વની તારીખો", dSub: "યાદ રાખવાની બધી તારીખો એક જ જગ્યાએ.",
     inDays: "{n} દિવસ બાકી", today: "આજે", tomorrow: "આવતીકાલે", doneD: "પૂર્ણ", nextD: "હવે પછી", addCal: "＋ કૅલેન્ડરમાં ઉમેરો", days: "દિવસ", hrs: "કલાક", mins: "મિનિટ",
     upNext: "આવી રહ્યું છે", live: "હાલ ચાલુ છે 🎉", noDates: "તારીખો ટૂંક સમયમાં જાહેર થશે.", tapGame: "રજીસ્ટર કરવા કેટેગરી પર ટૅપ કરો", edit: "બદલો", jump: "સીધા જાઓ",
@@ -164,13 +164,14 @@ function setBrand() {
 function setBack() {
   setBrand();
   const b = document.getElementById("homeBtn"); if (b) b.style.display = APP === "home" ? "none" : "";
-  document.getElementById("hsub").textContent = APP === "meal" ? t("tMeal") : APP === "events" ? t("tEvents") : t("tHome");
+  document.getElementById("hsub").textContent = APP === "meal" ? t("tMeal") : APP === "events" ? t("tEvents") : APP === "score" ? t("tScore") : t("tHome");
 }
-function openApp(a, tab) { APP = a; localStorage.setItem("res_app", a); if (a === "events" && tab) TAB = tab; if (a === "meal") return Meal.go(tab || Meal.tab()); render(); window.scrollTo({ top: 0 }); }
+function openApp(a, tab) { APP = a; localStorage.setItem("res_app", a); if (a === "events" && tab) TAB = tab; if (a === "meal") return Meal.go(tab || Meal.tab()); if (a === "score") return Score.go(tab); render(); window.scrollTo({ top: 0 }); }
 function render() {
   localStorage.setItem("res_app", APP); setBack();
   if (APP === "home") return renderHome();
   if (APP === "meal") return Meal.render();
+  if (APP === "score") return Score.render(true);
   VIEW = null; localStorage.setItem("ev_tab", TAB); clearInterval(TICK);
   const p = CAT.profile; drawNav();
   app.innerHTML = `<div class="hello"><span>${t("hi", { n: `<b style="color:var(--text)">${esc(p.name.split(" ")[0])}</b>` })} · ${esc(p.block)}-${esc(p.flat)}</span><a href="#" onclick="renderProfile();return false">✏️ ${t("edit")}</a></div>
@@ -196,7 +197,21 @@ function render() {
 }
 // ---------------- Resident home: one tile per service ----------------
 const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-const installRow = () => (!standalone() && window.sspInstall ? `<button class="instrow" data-nobusy onclick="sspInstall()"><span class="ic"></span><span>📲 ${t("install")}<br><small style="font-weight:500;color:var(--muted)">${t("installSub")}</small></span></button>` : "");
+try { if (/[?&]app=res\b/.test(location.search)) sessionStorage.setItem("res_pwa", "1"); } catch (_) {}
+const inResApp = () => standalone() && (() => { try { return sessionStorage.getItem("res_pwa") === "1"; } catch (_) { return false; } })();
+const RES_URL = () => location.href.split(/[?#]/)[0];
+// Opened inside the guards' app (same website): it cannot install a second app from there, so open it in Chrome / Safari
+function openOutside() {
+  const ua = navigator.userAgent;
+  if (/android/i.test(ua)) location.href = `intent://${RES_URL().replace(/^https?:\/\//, "")}#Intent;scheme=https;package=com.android.chrome;end`;
+  else { (navigator.clipboard ? navigator.clipboard.writeText(RES_URL()) : Promise.reject()).then(() => toast(t("linkCopied")), () => prompt("", RES_URL())); }
+}
+const installRow = () => {
+  if (inResApp()) return "";
+  const sub = (txt) => `<br><small style="font-weight:500;color:var(--muted)">${txt}</small>`;
+  if (standalone()) return `<button class="instrow" data-nobusy onclick="openOutside()"><span class="ic"></span><span>📲 ${t("install")}${sub(/android/i.test(navigator.userAgent) ? t("installOutA") : t("installOutI"))}</span></button>`;
+  return window.sspInstall ? `<button class="instrow" data-nobusy onclick="sspInstall()"><span class="ic"></span><span>📲 ${t("install")}${sub(t("installSub"))}</span></button>` : "";
+};
 function renderHome() {
   clearInterval(TICK); const p = CAT.profile; document.getElementById("nav").style.display = "none"; app.classList.add("noNav");
   const evMine = MY.filter((r) => r.status !== "cancelled").length, evDue = dueRegs().length, mpDue = typeof Meal !== "undefined" ? Meal.due().length : 0, mpPass = typeof Meal !== "undefined" ? Meal.paidCount() : 0;
@@ -209,7 +224,7 @@ function renderHome() {
       ${tile({ icon: "🏆", name: t("tEvents"), sub: t("tEventsSub"), go: "openApp('events','sport')", c1: "#ea580c", c2: "#9a3412", badge: evDue ? `💳 ${evDue}` : evMine ? `✓ ${evMine}` : "", bad: evDue })}
       ${tile({ icon: "🍽️", name: t("tMeal"), sub: t("tMealSub"), go: "openApp('meal')", c1: "#16a34a", c2: "#166534", badge: mpDue ? `💳 ${mpDue}` : mpPass ? `🎫 ${mpPass}` : "", bad: mpDue })}
       ${tile({ icon: "🗓️", name: t("nDates"), sub: t("tDatesSub"), go: "openApp('events','dates')", c1: "#2563eb", c2: "#1e3a8a" })}
-      ${tile({ icon: "🥇", name: t("tScore"), sub: t("tScoreSub"), off: true, c1: "#7c3aed", c2: "#4c1d95" })}
+      ${tile({ icon: "🥇", name: t("tScore"), sub: t("tScoreSub"), go: "openApp('score','live')", c1: "#7c3aed", c2: "#4c1d95" })}
     </div>${installRow()}</div>`;
   startTick();
 }

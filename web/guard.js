@@ -250,7 +250,7 @@ function renderLogin(msg) {
       ${g ? `<button data-nobusy class="link" style="display:block;margin:10px auto 0" onclick="say('login')">🔊 ${t("hearAgain")}</button>` : ""}
       ${msg ? `<p style="color:#fca5a5;text-align:center;font-size:18px;font-weight:700">${esc(msg)}</p>` : ""}
     </div>
-    <a class="evlink" href="events.html">🏠 ${t("evLink")}</a>
+    <a class="evlink" href="events.html" target="_blank" rel="noopener">🏠 ${t("evLink")}</a>
     <div class="foot">Serenity Space Co-operative Housing Society</div>`;
   $("go").onclick = async () => {
     const id = $("code").value.trim(), pw = $("pin").value;
