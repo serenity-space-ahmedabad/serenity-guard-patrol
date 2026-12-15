@@ -91,10 +91,13 @@ VIEWS.evItems = async (m) => {
       <div><label>Event name</label><input id="esName" value="${esc(s.name)}"></div><div><label>Event name (ગુજરાતી)</label><input id="esNameGu" value="${esc(s.name_gu || "")}"></div>
       <div><label>Registration</label><select id="esOpen"><option value="1" ${s.reg_open ? "selected" : ""}>Open</option><option value="0" ${s.reg_open ? "" : "selected"}>Closed</option></select></div>
       <div><label>Closes automatically at</label><input id="esClose" type="datetime-local" value="${s.reg_close_at ? new Date(new Date(s.reg_close_at).getTime() + 5.5 * 3600e3).toISOString().slice(0, 16) : ""}"></div>
+      <div><label>Timings & team details announced by</label><input id="esDet" type="date" value="${s.details_by || ""}"></div>
       <div><label>Max different cultural events per person</label><input id="esMaxC" type="number" min="1" max="20" value="${s.max_culture_items ?? ""}" placeholder="no limit"></div>
       <div><label>Shown to residents</label><select id="esAct"><option value="1" ${s.active ? "selected" : ""}>Yes</option><option value="0" ${s.active ? "" : "selected"}>No (hidden)</option></select></div></div>
       <label style="margin-top:10px">Message to residents (timings, fee payment, contact)</label><textarea id="esInfo" rows="2" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px">${esc(s.info || "")}</textarea>
       <label style="margin-top:10px">Message in ગુજરાતી</label><textarea id="esInfoGu" rows="2" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px">${esc(s.info_gu || "")}</textarea>
+      <label style="margin-top:10px">📝 Registration rules for every category of this event <span class="muted">(one per line – shown on each registration screen after the rules the app makes from your settings)</span></label><textarea id="esRR" rows="4" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px">${esc(s.reg_rules || "")}</textarea>
+      <label style="margin-top:10px">Registration rules in ગુજરાતી</label><textarea id="esRRGu" rows="4" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px">${esc(s.reg_rules_gu || "")}</textarea>
       <div class="factions"><button class="btn" onclick="evSaveSeason()">Save</button></div></div>
     <div class="card"><h3>Venues & timings</h3><p class="help">Sessions one per line: <b>2027-01-23 07:00-12:00</b>. "Parallel" = tables / boards / courts used at the same time.</p>
       <table class="btable"><thead><tr><th>Venue</th><th>Parallel</th><th>Sessions</th><th></th></tr></thead><tbody>
@@ -182,7 +185,8 @@ async function evNewSeason() {
 async function evSaveSeason() {
   const v = (k) => document.getElementById(k).value, c = v("esClose");
   await q(sb.from("ev_seasons").update({ name: v("esName").trim(), reg_open: v("esOpen") === "1", active: v("esAct") === "1", info: v("esInfo").trim() || null, name_gu: v("esNameGu").trim() || null, info_gu: v("esInfoGu").trim() || null,
-    reg_close_at: c ? new Date(c + ":00+05:30").toISOString() : null, max_culture_items: v("esMaxC") === "" ? null : Number(v("esMaxC")) }).eq("id", EVS.season));
+    reg_close_at: c ? new Date(c + ":00+05:30").toISOString() : null, max_culture_items: v("esMaxC") === "" ? null : Number(v("esMaxC")),
+    details_by: v("esDet") || null, reg_rules: v("esRR").trim() || null, reg_rules_gu: v("esRRGu").trim() || null }).eq("id", EVS.season));
   toast("Saved"); go("evItems");
 }
 function parseSessions(txt) {
@@ -231,7 +235,9 @@ function evEditItem(id) {
       <p class="help">Tip: tick several groups and press <b>One category per group</b> to create e.g. Carrom – Boys 8–14, Carrom – Girls 8–14, Carrom – Women 15+, each with its own entries, draw and winner.</p>` : ""}
     ${(() => { const others = evItemsOf().filter((o) => o.id !== id); return others.length ? `<label style="margin-top:10px">⛔ People in this category cannot also enter <span class="muted">(applies both ways)</span></label>
       <div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:4px">${others.map((o) => `<label style="display:flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" class="eiX" value="${o.id}" ${(i.exclusive_ids || []).includes(o.id) || (id && (o.exclusive_ids || []).includes(id)) ? "checked" : ""}> ${esc(o.game)} – ${esc(o.name)}</label>`).join("")}</div>` : ""; })()}
-    <label style="margin-top:10px">Rules shown to residents</label><textarea id="ei_rules" rows="4" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px">${esc(i.rules || "")}</textarea>
+    <label style="margin-top:10px">📝 Extra registration rules for this category <span class="muted">(one per line; age, fee, teams, one-entry and similar rules are added by the app from the settings above)</span></label><textarea id="ei_reg_rules" rows="3" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px">${esc(i.reg_rules || "")}</textarea>
+    <label style="margin-top:10px">Extra registration rules in ગુજરાતી</label><textarea id="ei_reg_rules_gu" rows="3" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px">${esc(i.reg_rules_gu || "")}</textarea>
+    <label style="margin-top:10px">Game rules shown to residents</label><textarea id="ei_rules" rows="4" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px">${esc(i.rules || "")}</textarea>
     <label style="margin-top:10px">Rules in ગુજરાતી</label><textarea id="ei_rules_gu" rows="3" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px">${esc(i.rules_gu || "")}</textarea>
     <label style="margin-top:10px">Details asked later (one per line, e.g. Song name)</label><textarea id="ei_perf" rows="3" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px">${esc((i.perf_fields || []).join("\n"))}</textarea>
     <div class="factions">${id ? `<button class="btn d" onclick="evDelItem('${id}')">Delete</button>` : ""}<span style="flex:1"></span><button class="btn s" onclick="closeModal()">Cancel</button>${id ? `<button class="btn s" onclick="closeModal();scCfg('${id}')">🥇 Scoring rules</button>` : ""}${evGroupsOf().length ? `<button class="btn s" onclick="evSplitItem(${id ? `'${id}'` : "null"})">👥 One category per group</button>` : ""}<button class="btn" onclick="evSaveItem(${id ? `'${id}'` : "null"})">Save</button></div>`);
@@ -241,6 +247,7 @@ function evItemRow() {
   const row = { season_id: EVS.season, kind: v("kind"), game: v("game").trim(), name: v("name").trim(), icon: v("icon").trim() || "🏅", team_mode: v("team_mode"), team_size: n("team_size") || 1,
     group_min: n("group_min") || 1, group_max: n("group_max") || 1, gender: v("gender"), age_min: n("age_min"), age_max: n("age_max"), fee: n("fee") || 0, fee_per: v("fee_per"),
     max_entries: n("max_entries") || 1, format: v("format"), group_size: n("group_size") || 3, rounds: n("rounds") || 1, slot_min: n("slot_min") || 1, gap_min: n("gap_min") ?? 0,
+    reg_rules: v("reg_rules").trim() || null, reg_rules_gu: v("reg_rules_gu").trim() || null,
     venue_id: v("venue_id") || null, multi_entry: v("multi_entry") === "true", sort: n("sort") || 0, active: v("active") === "true", rules: v("rules").trim() || null,
     perf_fields: v("perf").split("\n").map((x) => x.trim()).filter(Boolean),
     game_gu: v("game_gu").trim() || null, name_gu: v("name_gu").trim() || null, rules_gu: v("rules_gu").trim() || null,

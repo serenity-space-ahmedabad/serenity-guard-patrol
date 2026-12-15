@@ -12,7 +12,14 @@ const TX = {
     sports: "🏅 Sports", culture: "🎭 Culture", mine: "📋 My entries", sched: "📅 Schedule", left: "{n} places left", full: "Full – waitlist", free: "Free", fee: "₹{f} per {p}",
     person: "person", entry: "entry", age: "Age", gender: "Gender", male: "Male", female: "Female", other: "Other", parentMob: "Parent's mobile (under 18)",
     captain: "I want to be captain (considered in the draw)", addPerson: "➕ Add another family member", addMember: "➕ Add member", remove: "Remove", groupName: "Group / team name (optional now)",
-    register: "Register", rules: "Rules & format", teamsByDraw: "Teams are made by the committee by draw.", pairsByDraw: "Pairs are made by the committee by draw.",
+    register: "Register", rules: "Rules & format",
+    rrTitle: "Registration rules", rrWho: "Who can enter: {w}.", rrFee: "Fee ₹{f} per {p}. Pay in this app by UPI and enter the 12-digit UPI reference no. The committee confirms payment within 48 hours.",
+    rrFree: "No fee – entry is free.", rrDraw: "Register each player separately. Teams of {n} are made by the committee by draw. You may offer to be captain.", rrPair: "Register each player separately. Pairs are made by the committee by draw.",
+    rrGroup: "One registration per group of {a}–{b} members. Add every member with name, age and mobile.", rrSolo: "Solo entry – one person performs alone.", rrSoloSport: "Each player registers separately.",
+    rrOnce: "One person can register only once in this category.", rrMulti: "One person may be in more than one entry of this category.",
+    rrExcl: "People in {x} cannot enter this category (and the other way round).", rrMax: "One person can take part in at most {n} different cultural events.",
+    rrMinor: "For anyone under 18, a parent's mobile number is needed.", rrPlaces: "Places: {m}. After that, new entries go on a waiting list.", rrClose: "Registration closes on {d}.",
+    rrTeams: "Match timings and team details will be announced by the committee by {d}.", rrSlots: "Performance order and timings will be announced by the committee by {d}.", rrTimes: "Timings will be announced by the committee by {d}.", teamsByDraw: "Teams are made by the committee by draw.", pairsByDraw: "Pairs are made by the committee by draw.",
     members: "{a}–{b} members", solo: "Solo", closed: "Registration is closed", back: "⬅ Back", done: "Registered!", wait: "Added to the waitlist – you get a place if someone cancels.",
     myNone: "You have not registered yet.", status_confirmed: "Confirmed", status_waitlist: "Waitlist", status_cancelled: "Cancelled", feeDue: "Fee ₹{f}", paid: "paid ✓", unpaid: "to pay",
     details: "Performance details", saveDetails: "Save details", cancel: "Cancel registration", sure: "Cancel this registration?", team: "Your team: {t}",
@@ -36,6 +43,13 @@ const TX = {
     sports: "🏅 રમતો", culture: "🎭 સાંસ્કૃતિક", mine: "📋 મારા નામ", sched: "📅 સમયપત્રક", left: "{n} જગ્યા બાકી", full: "ભરાઈ ગયું – વેઇટિંગ", free: "ફ્રી", fee: "₹{f} પ્રતિ {p}",
     person: "વ્યક્તિ", entry: "એન્ટ્રી", age: "ઉંમર", gender: "લિંગ", male: "પુરુષ", female: "સ્ત્રી", other: "અન્ય", parentMob: "માતા-પિતાનો મોબાઇલ (18 થી નાના)",
     captain: "હું કેપ્ટન બનવા માંગું છું (ડ્રો વખતે ધ્યાનમાં લેવાશે)", addPerson: "➕ પરિવારના બીજા સભ્ય ઉમેરો", addMember: "➕ સભ્ય ઉમેરો", remove: "કાઢો", groupName: "ગ્રુપ / ટીમનું નામ (પછી પણ આપી શકો)",
+    rrTitle: "રજીસ્ટ્રેશનના નિયમો", rrWho: "કોણ ભાગ લઈ શકે: {w}.", rrFee: "ફી ₹{f} પ્રતિ {p}. આ એપમાં UPI થી ચૂકવો અને 12 અંકનો UPI રેફરન્સ નંબર લખો. કમિટી 48 કલાકમાં ચુકવણી કન્ફર્મ કરશે.",
+    rrFree: "કોઈ ફી નથી – પ્રવેશ મફત છે.", rrDraw: "દરેક ખેલાડી અલગ રજીસ્ટર કરે. {n} ખેલાડીની ટીમો કમિટી ડ્રો દ્વારા બનાવશે. તમે કેપ્ટન બનવાની ઇચ્છા જણાવી શકો.", rrPair: "દરેક ખેલાડી અલગ રજીસ્ટર કરે. જોડીઓ કમિટી ડ્રો દ્વારા બનાવશે.",
+    rrGroup: "{a}–{b} સભ્યોના ગ્રુપ માટે એક જ રજીસ્ટ્રેશન. દરેક સભ્યનું નામ, ઉંમર અને મોબાઇલ ઉમેરો.", rrSolo: "સોલો – એક વ્યક્તિ એકલા રજૂઆત કરશે.", rrSoloSport: "દરેક ખેલાડી અલગ રજીસ્ટર કરે.",
+    rrOnce: "એક વ્યક્તિ આ કેટેગરીમાં માત્ર એક જ વાર રજીસ્ટર કરી શકે.", rrMulti: "એક વ્યક્તિ આ કેટેગરીમાં એકથી વધુ એન્ટ્રીમાં ભાગ લઈ શકે.",
+    rrExcl: "{x} માં ભાગ લેનાર આ કેટેગરીમાં ભાગ લઈ શકે નહીં (અને આનાથી ઊલટું પણ).", rrMax: "એક વ્યક્તિ વધુમાં વધુ {n} અલગ સાંસ્કૃતિક કાર્યક્રમોમાં ભાગ લઈ શકે.",
+    rrMinor: "18 વર્ષથી નાના માટે માતા-પિતાનો મોબાઇલ નંબર જરૂરી છે.", rrPlaces: "જગ્યા: {m}. ત્યાર પછીની એન્ટ્રી વેઇટિંગ લિસ્ટમાં જશે.", rrClose: "રજીસ્ટ્રેશન {d} ના રોજ બંધ થશે.",
+    rrTeams: "મેચનો સમય અને ટીમની વિગતો કમિટી {d} સુધીમાં જાહેર કરશે.", rrSlots: "રજૂઆતનો ક્રમ અને સમય કમિટી {d} સુધીમાં જાહેર કરશે.", rrTimes: "સમય કમિટી {d} સુધીમાં જાહેર કરશે.",
     register: "રજીસ્ટર કરો", rules: "નિયમો અને ફોર્મેટ", teamsByDraw: "ટીમો કમિટી ડ્રો દ્વારા બનાવશે.", pairsByDraw: "જોડીઓ કમિટી ડ્રો દ્વારા બનાવશે.",
     members: "{a}–{b} સભ્યો", solo: "એકલા", closed: "રજીસ્ટ્રેશન બંધ છે", back: "⬅ પાછળ", done: "રજીસ્ટર થઈ ગયું!", wait: "વેઇટિંગમાં ઉમેર્યું – કોઈ રદ કરશે તો જગ્યા મળશે.",
     myNone: "તમે હજી રજીસ્ટર કર્યું નથી.", status_confirmed: "કન્ફર્મ", status_waitlist: "વેઇટિંગ", status_cancelled: "રદ", feeDue: "ફી ₹{f}", paid: "ભરી ✓", unpaid: "ભરવાની બાકી",
@@ -312,6 +326,26 @@ function whoText(i) {
   const m = i.team_mode === "group_self" ? (i.group_max === 1 ? t("solo") : t("members", { a: i.group_min, b: i.group_max })) : "";
   return [g, a, m].filter(Boolean).join(" · ");
 }
+const longDate = (d) => new Date(d).toLocaleDateString(LOC(), { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+function regRules(i) {
+  const s = i.season, out = [], grp = i.team_mode === "group_self", lines = (txt) => (txt || "").split("\n").map((x) => x.trim().replace(/^[-•*]\s*/, "")).filter(Boolean);
+  out.push(t("rrWho", { w: whoText(i) }));
+  if (i.team_mode === "team_draw") out.push(t("rrDraw", { n: i.team_size })); else if (i.team_mode === "pair_draw") out.push(t("rrPair"));
+  else if (grp) out.push(i.group_max > 1 ? t("rrGroup", { a: i.group_min, b: i.group_max }) : t("rrSolo")); else out.push(t("rrSoloSport"));
+  out.push(Number(i.fee) ? t("rrFee", { f: Number(i.fee), p: t(i.fee_per) }) : t("rrFree"));
+  out.push(i.multi_entry ? t("rrMulti") : t("rrOnce"));
+  const ex = (i.exclusive_ids || []).map((x) => s.items.find((o) => o.id === x)).concat(s.items.filter((o) => (o.exclusive_ids || []).includes(i.id))).filter(Boolean);
+  const exN = [...new Set(ex.map((o) => `${gGame(o)} – ${gName(o)}`))];
+  if (exN.length) out.push(t("rrExcl", { x: exN.join(", ") }));
+  if (i.kind === "culture" && s.max_culture_items) out.push(t("rrMax", { n: s.max_culture_items }));
+  out.push(t("rrMinor"));
+  out.push(t("rrPlaces", { m: i.max_entries }));
+  if (s.close_at) out.push(t("rrClose", { d: longDate(s.close_at) }));
+  const own = lines((L === "gu" && i.reg_rules_gu) || i.reg_rules).concat(lines((L === "gu" && s.reg_rules_gu) || s.reg_rules));
+  out.push(...own);
+  if (s.details_by) out.push(t(i.team_mode.endsWith("draw") ? "rrTeams" : i.format === "slots" ? "rrSlots" : "rrTimes", { d: longDate(s.details_by + "T12:00:00+05:30") }));
+  return out;
+}
 const feeText = (i) => (Number(i.fee) ? t("fee", { f: Number(i.fee), p: t(i.fee_per) }) : t("free"));
 
 // ---------------- Register ----------------
@@ -331,6 +365,7 @@ function drawForm(msg) {
     <div style="display:flex;gap:12px;align-items:center;margin:14px 0 4px"><span class="logo" style="width:46px;height:46px;font-size:24px">${i.icon}</span><div><div class="muted" style="font-size:13px;font-weight:700">${esc(gGame(i))}</div><h2 style="margin:0">${esc(gName(i))}</h2></div></div>
     <p class="muted" style="margin:0">${whoText(i)} · ${feeText(i)} · <span class="${left ? "left" : "full"}">${left ? t("left", { n: left }) : t("full")}</span></p>
     ${i.team_mode === "team_draw" ? `<p class="info" style="margin-top:10px">👥 ${t("teamsByDraw")}</p>` : i.team_mode === "pair_draw" ? `<p class="info" style="margin-top:10px">👥 ${t("pairsByDraw")}</p>` : ""}
+    <details class="rr" open style="margin-top:12px"><summary class="sum">📝 ${t("rrTitle")}</summary><ol class="rules rrl">${regRules(i).map((x) => `<li>${esc(x)}</li>`).join("")}</ol></details>
     ${gRules(i) ? `<details style="margin-top:12px"><summary class="sum">📖 ${t("rules")}</summary><div class="rules">${esc(gRules(i))}</div></details>` : ""}
     ${!s.open ? `<p class="err">🔒 ${t("closed")}</p>` : `
     ${group && i.group_max > 1 ? `<label>${t("groupName")}</label><input value="${esc(FORM.entry)}" oninput="FORM.entry=this.value">` : ""}
