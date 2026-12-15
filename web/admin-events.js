@@ -224,6 +224,7 @@ function evEditItem(id) {
       <div><label>Swiss rounds</label>${inp("rounds", i.rounds, "number")}</div>
       <div><label>Match / performance minutes</label>${inp("slot_min", i.slot_min, "number")}</div><div><label>Change-over / set-up minutes</label>${inp("gap_min", i.gap_min, "number")}</div>
       <div><label>Venue</label>${sel("venue_id", [["", "–"], ...EVC.venues.filter((v) => v.season_id === EVS.season).map((v) => [v.id, v.name])], i.venue_id || "")}</div>
+      <div><label>Same person in more than one entry</label>${sel("multi_entry", [["false", "No – one entry per person"], ["true", "Yes – allowed"]], !!i.multi_entry)}</div>
       <div><label>Order</label>${inp("sort", i.sort, "number")}</div><div><label>Shown</label>${sel("active", [["true", "Yes"], ["false", "No"]], i.active)}</div></div>
     ${evGroupsOf().length ? `<label style="margin-top:10px">👥 Age & gender groups allowed <span class="muted">(optional – if ticked, each person must fit one of them)</span></label>
       <div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:4px">${evGroupsOf().map((g) => `<label style="display:flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" class="eiG" value="${g.id}" ${(i.group_ids || []).includes(g.id) ? "checked" : ""}> ${esc(g.name)} <small class="muted">${evGroupTxt(g)}</small></label>`).join("")}</div>
@@ -240,7 +241,7 @@ function evItemRow() {
   const row = { season_id: EVS.season, kind: v("kind"), game: v("game").trim(), name: v("name").trim(), icon: v("icon").trim() || "🏅", team_mode: v("team_mode"), team_size: n("team_size") || 1,
     group_min: n("group_min") || 1, group_max: n("group_max") || 1, gender: v("gender"), age_min: n("age_min"), age_max: n("age_max"), fee: n("fee") || 0, fee_per: v("fee_per"),
     max_entries: n("max_entries") || 1, format: v("format"), group_size: n("group_size") || 3, rounds: n("rounds") || 1, slot_min: n("slot_min") || 1, gap_min: n("gap_min") ?? 0,
-    venue_id: v("venue_id") || null, sort: n("sort") || 0, active: v("active") === "true", rules: v("rules").trim() || null,
+    venue_id: v("venue_id") || null, multi_entry: v("multi_entry") === "true", sort: n("sort") || 0, active: v("active") === "true", rules: v("rules").trim() || null,
     perf_fields: v("perf").split("\n").map((x) => x.trim()).filter(Boolean),
     game_gu: v("game_gu").trim() || null, name_gu: v("name_gu").trim() || null, rules_gu: v("rules_gu").trim() || null,
     group_ids: [...document.querySelectorAll(".eiG")].filter((x) => x.checked).map((x) => x.value),
