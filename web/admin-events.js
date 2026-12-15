@@ -91,6 +91,7 @@ VIEWS.evItems = async (m) => {
       <div><label>Event name</label><input id="esName" value="${esc(s.name)}"></div><div><label>Event name (ગુજરાતી)</label><input id="esNameGu" value="${esc(s.name_gu || "")}"></div>
       <div><label>Registration</label><select id="esOpen"><option value="1" ${s.reg_open ? "selected" : ""}>Open</option><option value="0" ${s.reg_open ? "" : "selected"}>Closed</option></select></div>
       <div><label>Closes automatically at</label><input id="esClose" type="datetime-local" value="${s.reg_close_at ? new Date(new Date(s.reg_close_at).getTime() + 5.5 * 3600e3).toISOString().slice(0, 16) : ""}"></div>
+      <div><label>Max different cultural events per person</label><input id="esMaxC" type="number" min="1" max="20" value="${s.max_culture_items ?? ""}" placeholder="no limit"></div>
       <div><label>Shown to residents</label><select id="esAct"><option value="1" ${s.active ? "selected" : ""}>Yes</option><option value="0" ${s.active ? "" : "selected"}>No (hidden)</option></select></div></div>
       <label style="margin-top:10px">Message to residents (timings, fee payment, contact)</label><textarea id="esInfo" rows="2" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px">${esc(s.info || "")}</textarea>
       <label style="margin-top:10px">Message in ગુજરાતી</label><textarea id="esInfoGu" rows="2" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px">${esc(s.info_gu || "")}</textarea>
@@ -104,13 +105,17 @@ VIEWS.evItems = async (m) => {
     ${evDatesCard()}
     ${evGroupsCard()}
     <div class="card"><div class="ghead"><h3>Games / categories (${items.length})</h3><button class="btn" onclick="evEditItem(null)">➕ Add game / category</button></div>
-      <table class="btable"><thead><tr><th>Game</th><th>Who</th><th>Entry</th><th class="r">Max</th><th>Format</th><th>Time</th><th class="r">Fee</th><th></th></tr></thead><tbody>
-      ${items.map((i) => `<tr class="click" onclick="evEditItem('${i.id}')" style="${i.active ? "" : "opacity:.5"}"><td data-l="Game">${evLabel(i)}</td>
+      <p class="help">Switch a game <b>On / Off</b> to show or hide it for residents (registrations are kept). Change the fee here – <b>0 = free</b> – and press ✓. Press <b>✏️ Edit</b> for all other settings.</p>
+      <table class="btable"><thead><tr><th>On</th><th>Game</th><th>Who</th><th>Entry</th><th class="r">Max</th><th>Format</th><th>Time</th><th class="r">Fee ₹</th><th></th></tr></thead><tbody>
+      ${items.map((i) => `<tr style="${i.active ? "" : "opacity:.55"}"><td data-l="On"><label class="sw"><input type="checkbox" ${i.active ? "checked" : ""} onchange="evQuick('${i.id}',{active:this.checked})"><span></span></label></td><td data-l="Game">${evLabel(i)}${(i.exclusive_ids || []).length ? `<br><small class="muted">⛔ not with ${(i.exclusive_ids || []).map((x) => esc(evItem(x)?.name || "?")).join(", ")}</small>` : ""}</td>
         <td data-l="Who">${evWho(i)}</td>
         <td data-l="Entry">${EV_MODE[i.team_mode]}${i.team_mode.endsWith("draw") ? ` (${i.team_size})` : i.team_mode === "group_self" ? ` (${i.group_min}–${i.group_max})` : ""}</td>
         <td class="r" data-l="Max">${i.max_entries}</td><td data-l="Format">${EV_FMT[i.format]}</td><td data-l="Time">${i.slot_min}+${i.gap_min} min · ${esc(evVenue(i.venue_id).name || "–")}</td>
-        <td class="r" data-l="Fee">${Number(i.fee) ? `₹${Number(i.fee)}/${i.fee_per}` : "Free"}</td><td>✏️</td></tr>`).join("")}</tbody></table></div>` : ""}`;
+        <td class="r" data-l="Fee" style="white-space:nowrap"><input id="qf_${i.id}" type="number" min="0" step="10" value="${Number(i.fee)}" style="width:70px"> <button class="btn xs s" title="Save fee" onclick="evQuickFee('${i.id}')">✓</button><br><small class="muted">${Number(i.fee) ? `per ${i.fee_per}` : "Free"}</small></td>
+        <td><button class="btn xs" onclick="evEditItem('${i.id}')">✏️ Edit</button></td></tr>`).join("")}</tbody></table></div>` : ""}`;
 };
+async function evQuick(id, patch) { await q(sb.from("ev_items").update(patch).eq("id", id)); toast(patch.active === false ? "Switched off – hidden from residents" : patch.active ? "Switched on" : "Saved"); go("evItems"); }
+async function evQuickFee(id) { const v = Number(document.getElementById("qf_" + id).value); if (!(v >= 0)) return toast("Fee must be 0 or more", "err"); await evQuick(id, { fee: v }); }
 // ---- important dates (shown to residents in the "Dates" tab; ⭐ = big day with countdown)
 function evDatesCard() {
   const ds = EVC.dates || [];
@@ -177,7 +182,7 @@ async function evNewSeason() {
 async function evSaveSeason() {
   const v = (k) => document.getElementById(k).value, c = v("esClose");
   await q(sb.from("ev_seasons").update({ name: v("esName").trim(), reg_open: v("esOpen") === "1", active: v("esAct") === "1", info: v("esInfo").trim() || null, name_gu: v("esNameGu").trim() || null, info_gu: v("esInfoGu").trim() || null,
-    reg_close_at: c ? new Date(c + ":00+05:30").toISOString() : null }).eq("id", EVS.season));
+    reg_close_at: c ? new Date(c + ":00+05:30").toISOString() : null, max_culture_items: v("esMaxC") === "" ? null : Number(v("esMaxC")) }).eq("id", EVS.season));
   toast("Saved"); go("evItems");
 }
 function parseSessions(txt) {
@@ -223,6 +228,8 @@ function evEditItem(id) {
     ${evGroupsOf().length ? `<label style="margin-top:10px">👥 Age & gender groups allowed <span class="muted">(optional – if ticked, each person must fit one of them)</span></label>
       <div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:4px">${evGroupsOf().map((g) => `<label style="display:flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" class="eiG" value="${g.id}" ${(i.group_ids || []).includes(g.id) ? "checked" : ""}> ${esc(g.name)} <small class="muted">${evGroupTxt(g)}</small></label>`).join("")}</div>
       <p class="help">Tip: tick several groups and press <b>One category per group</b> to create e.g. Carrom – Boys 8–14, Carrom – Girls 8–14, Carrom – Women 15+, each with its own entries, draw and winner.</p>` : ""}
+    ${(() => { const others = evItemsOf().filter((o) => o.id !== id); return others.length ? `<label style="margin-top:10px">⛔ People in this category cannot also enter <span class="muted">(applies both ways)</span></label>
+      <div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:4px">${others.map((o) => `<label style="display:flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" class="eiX" value="${o.id}" ${(i.exclusive_ids || []).includes(o.id) || (id && (o.exclusive_ids || []).includes(id)) ? "checked" : ""}> ${esc(o.game)} – ${esc(o.name)}</label>`).join("")}</div>` : ""; })()}
     <label style="margin-top:10px">Rules shown to residents</label><textarea id="ei_rules" rows="4" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px">${esc(i.rules || "")}</textarea>
     <label style="margin-top:10px">Rules in ગુજરાતી</label><textarea id="ei_rules_gu" rows="3" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px">${esc(i.rules_gu || "")}</textarea>
     <label style="margin-top:10px">Details asked later (one per line, e.g. Song name)</label><textarea id="ei_perf" rows="3" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px">${esc((i.perf_fields || []).join("\n"))}</textarea>
@@ -236,12 +243,18 @@ function evItemRow() {
     venue_id: v("venue_id") || null, sort: n("sort") || 0, active: v("active") === "true", rules: v("rules").trim() || null,
     perf_fields: v("perf").split("\n").map((x) => x.trim()).filter(Boolean),
     game_gu: v("game_gu").trim() || null, name_gu: v("name_gu").trim() || null, rules_gu: v("rules_gu").trim() || null,
-    group_ids: [...document.querySelectorAll(".eiG")].filter((x) => x.checked).map((x) => x.value) };
+    group_ids: [...document.querySelectorAll(".eiG")].filter((x) => x.checked).map((x) => x.value),
+    exclusive_ids: [...document.querySelectorAll(".eiX")].filter((x) => x.checked).map((x) => x.value) };
   return row;
 }
 async function evSaveItem(id) {
   const row = evItemRow(); if (!row.game || !row.name) return toast("Game and category are needed", "err");
-  if (id) await q(sb.from("ev_items").update(row).eq("id", id)); else await q(sb.from("ev_items").insert(row));
+  const saved = id ? await q(sb.from("ev_items").update(row).eq("id", id).select().single()) : await q(sb.from("ev_items").insert(row).select().single());
+  // keep "cannot also enter" the same in both directions
+  for (const o of evItemsOf().filter((o) => o.id !== saved.id)) {
+    const want = row.exclusive_ids.includes(o.id), has = (o.exclusive_ids || []).includes(saved.id);
+    if (want !== has) await q(sb.from("ev_items").update({ exclusive_ids: want ? [...(o.exclusive_ids || []), saved.id] : o.exclusive_ids.filter((x) => x !== saved.id) }).eq("id", o.id));
+  }
   closeModal(); toast("Saved"); go("evItems");
 }
 // one category per ticked group: the first group keeps this category, the others become copies
