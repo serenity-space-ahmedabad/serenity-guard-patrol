@@ -114,7 +114,7 @@ VIEWS.evItems = async (m) => {
         <td data-l="Who">${evWho(i)}</td>
         <td data-l="Entry">${EV_MODE[i.team_mode]}${i.team_mode.endsWith("draw") ? ` (${i.team_size})` : i.team_mode === "group_self" ? ` (${i.group_min}–${i.group_max})` : ""}</td>
         <td class="r" data-l="Max">${i.max_entries}</td><td data-l="Format">${EV_FMT[i.format]}</td><td data-l="Time">${i.slot_min}+${i.gap_min} min · ${esc(evVenue(i.venue_id).name || "–")}</td>
-        <td class="r" data-l="Fee" style="white-space:nowrap"><input id="qf_${i.id}" type="number" min="0" step="10" value="${Number(i.fee)}" style="width:70px"> <button class="btn xs s" title="Save fee" onclick="evQuickFee('${i.id}')">✓</button><br><small class="muted">${Number(i.fee) ? `per ${i.fee_per}` : "Free"}</small></td>
+        <td class="r" data-l="Fee" style="white-space:nowrap"><input id="qf_${i.id}" type="number" min="0" step="10" value="${Number(i.fee)}" style="width:70px"> <button class="btn xs s" title="Save fee" onclick="evQuickFee('${i.id}')">✓</button><br><small class="muted">${Number(i.fee) ? `per ${i.fee_per}` : Number(i.cash_fee) ? `₹${Number(i.cash_fee)} via captain` : "Free"}</small></td>
         <td><button class="btn xs" onclick="evEditItem('${i.id}')">✏️ Edit</button></td></tr>`).join("")}</tbody></table></div>` : ""}`;
 };
 async function evQuick(id, patch) { await q(sb.from("ev_items").update(patch).eq("id", id)); toast(patch.active === false ? "Switched off – hidden from residents" : patch.active ? "Switched on" : "Saved"); go("evItems"); }
@@ -223,6 +223,7 @@ function evEditItem(id) {
       <div><label>Gender (simple limit)</label>${sel("gender", [["any", "All"], ["male", "Boys / men"], ["female", "Girls / women"]], i.gender)}</div>
       <div><label>Age from</label>${inp("age_min", i.age_min, "number")}</div><div><label>Age up to</label>${inp("age_max", i.age_max, "number")}</div>
       <div><label>Fee ₹</label>${inp("fee", i.fee, "number")}</div><div><label>Fee per</label>${sel("fee_per", [["person", "Person"], ["entry", "Entry / group"]], i.fee_per)}</div>
+      <div><label>Fee collected by captain (₹ per player, not in app)</label>${inp("cash_fee", i.cash_fee ?? "", "number")}</div>
       <div><label>Max entries (persons; groups for own-group)</label>${inp("max_entries", i.max_entries, "number")}</div>
       <div><label>Format</label>${sel("format", Object.entries(EV_FMT), i.format)}</div><div><label>Group size (groups format)</label>${inp("group_size", i.group_size, "number")}</div>
       <div><label>Swiss rounds</label>${inp("rounds", i.rounds, "number")}</div>
@@ -245,7 +246,7 @@ function evEditItem(id) {
 function evItemRow() {
   const v = (k) => document.getElementById("ei_" + k).value, n = (k) => (v(k) === "" ? null : Number(v(k)));
   const row = { season_id: EVS.season, kind: v("kind"), game: v("game").trim(), name: v("name").trim(), icon: v("icon").trim() || "🏅", team_mode: v("team_mode"), team_size: n("team_size") || 1,
-    group_min: n("group_min") || 1, group_max: n("group_max") || 1, gender: v("gender"), age_min: n("age_min"), age_max: n("age_max"), fee: n("fee") || 0, fee_per: v("fee_per"),
+    group_min: n("group_min") || 1, group_max: n("group_max") || 1, gender: v("gender"), age_min: n("age_min"), age_max: n("age_max"), fee: n("fee") || 0, fee_per: v("fee_per"), cash_fee: n("cash_fee") || null,
     max_entries: n("max_entries") || 1, format: v("format"), group_size: n("group_size") || 3, rounds: n("rounds") || 1, slot_min: n("slot_min") || 1, gap_min: n("gap_min") ?? 0,
     reg_rules: v("reg_rules").trim() || null, reg_rules_gu: v("reg_rules_gu").trim() || null,
     venue_id: v("venue_id") || null, multi_entry: v("multi_entry") === "true", sort: n("sort") || 0, active: v("active") === "true", rules: v("rules").trim() || null,

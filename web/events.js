@@ -14,7 +14,7 @@ const TX = {
     captain: "I want to be captain (considered in the draw)", addPerson: "➕ Add another family member", addMember: "➕ Add member", remove: "Remove", groupName: "Group / team name (optional now)",
     register: "Register", rules: "Rules & format",
     rrTitle: "Registration rules", rrWho: "Who can enter: {w}.", rrFee: "Fee ₹{f} per {p}. Pay in this app by UPI and enter the 12-digit UPI reference no. The committee confirms payment within 48 hours.",
-    rrFree: "No fee – entry is free.", rrDraw: "Register each player separately. Teams of {n} are made by the committee by draw. You may offer to be captain.", rrPair: "Register each player separately. Pairs are made by the committee by draw.",
+    rrFree: "No fee – entry is free.", rrCash: "Fee ₹{f} per player – not paid in the app. Once your team is decided, your team captain will collect ₹{f} from every player and submit it to the committee.", cashFee: "₹{f} per player · paid to your captain", rrDraw: "Register each player separately. Teams of {n} are made by the committee by draw. You may offer to be captain.", rrPair: "Register each player separately. Pairs are made by the committee by draw.",
     rrGroup: "One registration per group of {a}–{b} members. Add every member with name, age and mobile.", rrSolo: "Solo entry – one person performs alone.", rrSoloSport: "Each player registers separately.",
     rrOnce: "One person can register only once in this category.", rrMulti: "One person may be in more than one entry of this category.",
     rrExcl: "People in {x} cannot enter this category (and the other way round).", rrMax: "One person can take part in at most {n} different cultural events.",
@@ -44,7 +44,7 @@ const TX = {
     person: "વ્યક્તિ", entry: "એન્ટ્રી", age: "ઉંમર", gender: "લિંગ", male: "પુરુષ", female: "સ્ત્રી", other: "અન્ય", parentMob: "માતા-પિતાનો મોબાઇલ (18 થી નાના)",
     captain: "હું કેપ્ટન બનવા માંગું છું (ડ્રો વખતે ધ્યાનમાં લેવાશે)", addPerson: "➕ પરિવારના બીજા સભ્ય ઉમેરો", addMember: "➕ સભ્ય ઉમેરો", remove: "કાઢો", groupName: "ગ્રુપ / ટીમનું નામ (પછી પણ આપી શકો)",
     rrTitle: "રજીસ્ટ્રેશનના નિયમો", rrWho: "કોણ ભાગ લઈ શકે: {w}.", rrFee: "ફી ₹{f} પ્રતિ {p}. આ એપમાં UPI થી ચૂકવો અને 12 અંકનો UPI રેફરન્સ નંબર લખો. કમિટી 48 કલાકમાં ચુકવણી કન્ફર્મ કરશે.",
-    rrFree: "કોઈ ફી નથી – પ્રવેશ મફત છે.", rrDraw: "દરેક ખેલાડી અલગ રજીસ્ટર કરે. {n} ખેલાડીની ટીમો કમિટી ડ્રો દ્વારા બનાવશે. તમે કેપ્ટન બનવાની ઇચ્છા જણાવી શકો.", rrPair: "દરેક ખેલાડી અલગ રજીસ્ટર કરે. જોડીઓ કમિટી ડ્રો દ્વારા બનાવશે.",
+    rrFree: "કોઈ ફી નથી – પ્રવેશ મફત છે.", rrCash: "ફી ₹{f} પ્રતિ ખેલાડી – એપમાં ભરવાની નથી. ટીમ નક્કી થયા પછી તમારી ટીમના કેપ્ટન દરેક ખેલાડી પાસેથી ₹{f} ઉઘરાવીને કમિટીને જમા કરાવશે.", cashFee: "₹{f} પ્રતિ ખેલાડી · કેપ્ટનને ચૂકવવાના", rrDraw: "દરેક ખેલાડી અલગ રજીસ્ટર કરે. {n} ખેલાડીની ટીમો કમિટી ડ્રો દ્વારા બનાવશે. તમે કેપ્ટન બનવાની ઇચ્છા જણાવી શકો.", rrPair: "દરેક ખેલાડી અલગ રજીસ્ટર કરે. જોડીઓ કમિટી ડ્રો દ્વારા બનાવશે.",
     rrGroup: "{a}–{b} સભ્યોના ગ્રુપ માટે એક જ રજીસ્ટ્રેશન. દરેક સભ્યનું નામ, ઉંમર અને મોબાઇલ ઉમેરો.", rrSolo: "સોલો – એક વ્યક્તિ એકલા રજૂઆત કરશે.", rrSoloSport: "દરેક ખેલાડી અલગ રજીસ્ટર કરે.",
     rrOnce: "એક વ્યક્તિ આ કેટેગરીમાં માત્ર એક જ વાર રજીસ્ટર કરી શકે.", rrMulti: "એક વ્યક્તિ આ કેટેગરીમાં એકથી વધુ એન્ટ્રીમાં ભાગ લઈ શકે.",
     rrExcl: "{x} માં ભાગ લેનાર આ કેટેગરીમાં ભાગ લઈ શકે નહીં (અને આનાથી ઊલટું પણ).", rrMax: "એક વ્યક્તિ વધુમાં વધુ {n} અલગ સાંસ્કૃતિક કાર્યક્રમોમાં ભાગ લઈ શકે.",
@@ -69,7 +69,7 @@ const TX = {
     tScore: "સ્કોરબોર્ડ", tScoreSub: "લાઇવ સ્કોર", soon: "ટૂંક સમયમાં", dueBar: "{n} ચુકવણી બાકી – હમણાં ભરો", home: "હોમ",
     st_paid: "ભરી ✓", st_review: "ચુકવણી તપાસમાં", st_topay: "ભરવાની બાકી", payFor: "{n} એન્ટ્રી માટે", uploading: "અપલોડ થાય છે…", payNote: "UPI એપમાં નોંધ: {n}" },
 };
-const t = (k, v) => { let s = (TX[L] && TX[L][k]) || TX.en[k] || k; if (v) for (const x in v) s = s.replace(`{${x}}`, v[x]); return s; };
+const t = (k, v) => { let s = (TX[L] && TX[L][k]) || TX.en[k] || k; if (v) for (const x in v) s = s.split(`{${x}}`).join(v[x]); return s; };
 function toggleLang() { L = L === "en" ? "gu" : "en"; localStorage.setItem("ev_lang", L); try { localStorage.setItem("ssp_lang", L); } catch (_) {} setBrand(); CAT && CAT.profile ? (APP === "events" && VIEW && FORM ? (drawNav(), drawForm()) : render()) : boot(); }
 document.getElementById("langBtn").textContent = L === "en" ? "ગુજ" : "EN";
 function toast(m, kind) { const x = document.getElementById("toast"); x.textContent = m; x.className = (kind || "") + " show"; clearTimeout(x._t); x._t = setTimeout(() => (x.className = kind || ""), 3200); }
@@ -332,7 +332,7 @@ function regRules(i) {
   out.push(t("rrWho", { w: whoText(i) }));
   if (i.team_mode === "team_draw") out.push(t("rrDraw", { n: i.team_size })); else if (i.team_mode === "pair_draw") out.push(t("rrPair"));
   else if (grp) out.push(i.group_max > 1 ? t("rrGroup", { a: i.group_min, b: i.group_max }) : t("rrSolo")); else out.push(t("rrSoloSport"));
-  out.push(Number(i.fee) ? t("rrFee", { f: Number(i.fee), p: t(i.fee_per) }) : t("rrFree"));
+  out.push(Number(i.fee) ? t("rrFee", { f: Number(i.fee), p: t(i.fee_per) }) : Number(i.cash_fee) ? t("rrCash", { f: Number(i.cash_fee) }) : t("rrFree"));
   out.push(i.multi_entry ? t("rrMulti") : t("rrOnce"));
   const ex = (i.exclusive_ids || []).map((x) => s.items.find((o) => o.id === x)).concat(s.items.filter((o) => (o.exclusive_ids || []).includes(i.id))).filter(Boolean);
   const exN = [...new Set(ex.map((o) => `${gGame(o)} – ${gName(o)}`))];
@@ -346,7 +346,7 @@ function regRules(i) {
   if (s.details_by) out.push(t(i.team_mode.endsWith("draw") ? "rrTeams" : i.format === "slots" ? "rrSlots" : "rrTimes", { d: longDate(s.details_by + "T12:00:00+05:30") }));
   return out;
 }
-const feeText = (i) => (Number(i.fee) ? t("fee", { f: Number(i.fee), p: t(i.fee_per) }) : t("free"));
+const feeText = (i) => (Number(i.fee) ? t("fee", { f: Number(i.fee), p: t(i.fee_per) }) : Number(i.cash_fee) ? t("cashFee", { f: Number(i.cash_fee) }) : t("free"));
 
 // ---------------- Register ----------------
 let FORM = null;
