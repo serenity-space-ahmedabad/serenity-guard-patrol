@@ -4,6 +4,9 @@
 
 const PT = {
   en: {
+    ampStep: "Ampere reading (normal about {x} A)", ampStep0: "Ampere reading", ampPh: "Amps", ampBtn: "Photo of the ampere meter", ampHint: "Point the camera at the ampere meter so the number can be read, then press the camera button",
+    needAmps: "Enter the ampere reading", needAmpPhoto: "Take the photo of the ampere meter", ampHigh: "Higher than normal – inform the committee", ampLow: "Lower than normal – inform the committee", ampOk: "Normal",
+    fl_AMP_HIGH: "Ampere higher than normal", fl_AMP_LOW: "Ampere lower than normal", fl_NO_AMPS: "Ampere reading missing", fl_NO_AMP_PHOTO: "Ampere meter photo missing",
     photoStep: "Live photo of the panel", photoBtn: "Take panel photo", photoHint: "Point the camera at the panel and press the camera button (QR not needed)", qrBonus: "QR also read", shutter: "Take photo", pumpsTitle: "Pressure pumps", pumpsAsk: "Which pumps are running?", soundStep: "One {s}-second sound recording in the pump room", soundBtn: "Record pump room sound ({s} sec)", soundHint: "Stand in the pump room, point the camera at the pumps and keep still", needPumps: "Mark every pump running or off", savedPhone: "Saved on the phone", offlineMsg: "No network here. The round is saved on this phone and will upload by itself when network comes. Do not log out.", waiting: "{n} round(s) waiting to upload", uploaded: "Uploaded to the office", upErr: "Could not upload: {m}", 
     vidStep: "10-second video with sound (QR on the pump in view)", vidBtn: "Record {s}-sec video + sound", vidHint: "Point the camera at the QR on the pump, hold the phone close and keep still – sound volume is measured", noQrShot: "QR not working – take photo", qrNotSeen: "QR not seen – committee will check", photoOk: "Photo taken", retake: "Take again", optional: "optional", needPhoto: "Take the panel photo first",
     title: "Water plant round", sub: "Borewell motors · pressure pumps · tank", start: "Start round", resume: "Continue round",
@@ -26,6 +29,9 @@ const PT = {
     fl_NO_QR: "QR not working", fl_NO_SOUND: "Pump room sound not recorded", fl_WRONG_QR: "QR of another place in the photo", fl_NO_PHOTO: "Photo missing", fl_LATE: "Round done late", fl_PUMPS: "Pumps running: {n} (usually {e})",
   },
   hi: {
+    ampStep: "एम्पियर रीडिंग (सामान्य लगभग {x} A)", ampStep0: "एम्पियर रीडिंग", ampPh: "एम्पियर", ampBtn: "एम्पियर मीटर की फोटो", ampHint: "कैमरा एम्पियर मीटर पर रखें ताकि नंबर पढ़ा जा सके, फिर कैमरा बटन दबाएँ",
+    needAmps: "एम्पियर रीडिंग लिखें", needAmpPhoto: "एम्पियर मीटर की फोटो लें", ampHigh: "सामान्य से ज़्यादा – कमेटी को बताएँ", ampLow: "सामान्य से कम – कमेटी को बताएँ", ampOk: "सामान्य",
+    fl_AMP_HIGH: "एम्पियर सामान्य से ज़्यादा", fl_AMP_LOW: "एम्पियर सामान्य से कम", fl_NO_AMPS: "एम्पियर रीडिंग नहीं", fl_NO_AMP_PHOTO: "एम्पियर मीटर की फोटो नहीं",
     photoStep: "पैनल की लाइव फोटो", photoBtn: "पैनल की फोटो लें", photoHint: "कैमरा पैनल पर रखें और कैमरा बटन दबाएँ (QR ज़रूरी नहीं)", qrBonus: "QR भी पढ़ा गया", shutter: "फोटो लें", pumpsTitle: "प्रेशर पंप", pumpsAsk: "कौन से पंप चालू हैं?", soundStep: "पंप रूम में एक बार {s} सेकंड आवाज़ रिकॉर्ड", soundBtn: "पंप रूम की आवाज़ रिकॉर्ड करें ({s} सेकंड)", soundHint: "पंप रूम में खड़े रहें, कैमरा पंपों पर रखें और हिलें नहीं", needPumps: "हर पंप चालू या बंद चुनें", savedPhone: "फोन में सेव हो गया", offlineMsg: "यहाँ नेटवर्क नहीं है। राउंड इस फोन में सेव है, नेटवर्क आते ही अपने आप अपलोड हो जाएगा। लॉग आउट न करें।", waiting: "{n} राउंड अपलोड होना बाकी", uploaded: "ऑफिस में अपलोड हो गया", upErr: "अपलोड नहीं हुआ: {m}", 
     vidStep: "आवाज़ के साथ 10 सेकंड वीडियो (पंप का QR दिखे)", vidBtn: "{s} सेकंड वीडियो + आवाज़ रिकॉर्ड करें", vidHint: "कैमरा पंप के QR पर रखें, फोन पास रखें और हिलाएँ नहीं – आवाज़ नापी जाएगी", noQrShot: "QR नहीं चल रहा – फोटो लें", qrNotSeen: "QR नहीं दिखा – कमेटी देखेगी", photoOk: "फोटो हो गई", retake: "फिर से लें", optional: "ज़रूरी नहीं", needPhoto: "पहले पैनल की फोटो लें",
     title: "पानी मोटर राउंड", sub: "बोरवेल मोटर · प्रेशर पंप · टंकी", start: "राउंड शुरू करें", resume: "राउंड जारी रखें",
@@ -48,6 +54,9 @@ const PT = {
     fl_NO_QR: "QR नहीं चला", fl_NO_SOUND: "पंप रूम की आवाज़ रिकॉर्ड नहीं", fl_WRONG_QR: "फोटो में दूसरी जगह का QR", fl_NO_PHOTO: "फोटो नहीं", fl_LATE: "राउंड देर से", fl_PUMPS: "चालू पंप: {n} (आमतौर पर {e})",
   },
   gu: {
+    ampStep: "એમ્પિયર રીડિંગ (સામાન્ય આશરે {x} A)", ampStep0: "એમ્પિયર રીડિંગ", ampPh: "એમ્પિયર", ampBtn: "એમ્પિયર મીટરનો ફોટો", ampHint: "કેમેરા એમ્પિયર મીટર પર રાખો જેથી આંકડો વંચાય, પછી કેમેરા બટન દબાવો",
+    needAmps: "એમ્પિયર રીડિંગ લખો", needAmpPhoto: "એમ્પિયર મીટરનો ફોટો લો", ampHigh: "સામાન્ય કરતાં વધારે – કમિટીને જણાવો", ampLow: "સામાન્ય કરતાં ઓછું – કમિટીને જણાવો", ampOk: "સામાન્ય",
+    fl_AMP_HIGH: "એમ્પિયર સામાન્ય કરતાં વધારે", fl_AMP_LOW: "એમ્પિયર સામાન્ય કરતાં ઓછું", fl_NO_AMPS: "એમ્પિયર રીડિંગ નથી", fl_NO_AMP_PHOTO: "એમ્પિયર મીટરનો ફોટો નથી",
     photoStep: "પેનલનો લાઇવ ફોટો", photoBtn: "પેનલનો ફોટો લો", photoHint: "કેમેરા પેનલ પર રાખો અને કેમેરા બટન દબાવો (QR જરૂરી નથી)", qrBonus: "QR પણ વંચાયો", shutter: "ફોટો લો", pumpsTitle: "પ્રેશર પંપ", pumpsAsk: "કયા પંપ ચાલુ છે?", soundStep: "પંપ રૂમમાં એક વાર {s} સેકન્ડ અવાજ રેકોર્ડ", soundBtn: "પંપ રૂમનો અવાજ રેકોર્ડ કરો ({s} સેકન્ડ)", soundHint: "પંપ રૂમમાં ઊભા રહો, કેમેરા પંપ પર રાખો અને હલશો નહીં", needPumps: "દરેક પંપ ચાલુ કે બંધ પસંદ કરો", savedPhone: "ફોનમાં સેવ થઈ ગયું", offlineMsg: "અહીં નેટવર્ક નથી. રાઉન્ડ આ ફોનમાં સેવ છે, નેટવર્ક આવતાં જ આપમેળે અપલોડ થશે. લૉગ આઉટ કરશો નહીં.", waiting: "{n} રાઉન્ડ અપલોડ બાકી", uploaded: "ઑફિસમાં અપલોડ થઈ ગયું", upErr: "અપલોડ ન થયું: {m}", 
     vidStep: "અવાજ સાથે 10 સેકન્ડ વીડિયો (પંપનો QR દેખાય)", vidBtn: "{s} સેકન્ડ વીડિયો + અવાજ રેકોર્ડ કરો", vidHint: "કેમેરા પંપના QR પર રાખો, ફોન નજીક રાખો અને હલાવશો નહીં – અવાજ મપાશે", noQrShot: "QR ચાલતો નથી – ફોટો લો", qrNotSeen: "QR દેખાયો નહીં – કમિટી તપાસશે", photoOk: "ફોટો થઈ ગયો", retake: "ફરી લો", optional: "જરૂરી નથી", needPhoto: "પહેલા પેનલનો ફોટો લો",
     title: "પાણી મોટર રાઉન્ડ", sub: "બોરવેલ મોટર · પ્રેશર પંપ · ટાંકી", start: "રાઉન્ડ શરૂ કરો", resume: "રાઉન્ડ ચાલુ રાખો",
@@ -197,7 +206,7 @@ function roundScreen() {
     <div class="placeCard"><div class="mlist">${steps.map((x) => {
       const it = x.id === PUMP ? null : PC.items[x.id];
       const info = x.id === PUMP ? (PC.pumps ? `✓ ${pt("pumpsRunning", { n: Object.values(PC.pumps.states).filter((v) => v === "RUNNING").length })}${PC.pumps.sound ? ` · ${PC.pumps.sound.db} dB` : ""}` : "›")
-        : it ? `✓ ${pt(stKey(x.e, it.state))}` : "›";
+        : it ? `✓ ${pt(stKey(x.e, it.state))}${it.amps != null ? ` · ${it.amps} A` : ""}` : "›";
       return `<button class="mrow ${x.done ? "ok" : ""}" onclick="openStep('${x.id}')"><span>${x.icon} ${esc(x.name())}</span><span>${info}</span></button>`;
     }).join("")}</div></div>
     ${!nm ? `<div class="stepT">📝 ${pt("finishNote")}</div><textarea id="plNote" rows="2" style="width:100%;font-size:18px;border-radius:12px;padding:10px"></textarea>
@@ -209,15 +218,15 @@ const plDefaultCancel = () => { stopScan(); window.speechSynthesis?.cancel(); };
 
 // ---------- Live camera: photo (QR optional) or 10-sec video with sound (pump room) ----------
 // Only the live camera is used – there is no way to pick a photo from the gallery.
-async function plantCamera(withSound) {
+async function plantCamera(withSound, amp) {
   const c = PC.cur, secs = Number(PL.sound_seconds) || 10;
-  const label = withSound ? pt("pumpsTitle") : `${c.e.code} · ${c.e.name}`;
+  const label = withSound ? pt("pumpsTitle") : `${c.e.code} · ${amp ? "AMPERE" : c.e.name}`;
   const back = () => { stopScan(); $("shutterBtn").style.display = "none"; $("cancelScan").onclick = plDefaultCancel; withSound ? renderPumps() : renderMachine(); };
   $("plant").style.display = "none";
   S = { mode: "plant", stopped: false, phase: "seek", opts: {}, label: label.toUpperCase().slice(0, 40),
         ch: { code: PC.code, guard_code: home.guard.code, expires_at: new Date(Date.now() + 600000).toISOString() }, qr: null };
   scanEl.style.display = "block"; scanEl.className = "";
-  $("hint").textContent = pt(withSound ? "soundHint" : "photoHint"); $("mode").textContent = withSound ? `🎥 ${secs}s + 🎤` : "📸";
+  $("hint").textContent = pt(withSound ? "soundHint" : amp ? "ampHint" : "photoHint"); $("mode").textContent = withSound ? `🎥 ${secs}s + 🎤` : "📸";
   $("timer").textContent = ""; $("noqrBtn").style.display = "none";
   $("cancelScan").textContent = "✖ " + t("cancel"); $("cancelScan").onclick = back;
   try {
@@ -245,7 +254,7 @@ async function plantCamera(withSound) {
     sh.style.display = "none";
     if (st.stopped) return;
     stopScan(); $("cancelScan").onclick = plDefaultCancel; navigator.vibrate?.(100);
-    await setMedia(c, "photo", st.photo, { qr: st.qr || null });
+    if (amp) await setAmpMedia(c, st.photo); else await setMedia(c, "photo", st.photo, { qr: st.qr || null });
     return renderMachine();
   }
 
@@ -290,12 +299,24 @@ async function setMedia(c, kind, blob, extra) {
   Object.assign(c, extra);
 }
 
+// photo of the ampere meter – kept apart from the panel photo
+async function setAmpMedia(c, blob) {
+  const key = `${PC.client_id}_${c.key}_amp`;
+  try { await OUTBOX.putMedia(key, blob); } catch (e) {}
+  if (c.ampUrl) URL.revokeObjectURL(c.ampUrl);
+  c.ampUrl = URL.createObjectURL(blob); c.ampKey = key; c.ampType = blob.type || "image/jpeg";
+}
+const ampCheck = (e, a) => { const x = Number(a), exp = e.amp_expected != null ? Number(e.amp_expected) : null, tol = Number(e.amp_tol_pct ?? 25) / 100;
+  if (a === "" || a == null || isNaN(x) || exp == null) return null; return x > exp * (1 + tol) ? "high" : x < exp * (1 - tol) ? "low" : "ok"; };
+function ampNote() { const c = PC.cur, el = $("ampNote"); if (!el) return; const r = ampCheck(c.e, c.amps);
+  el.innerHTML = r === "high" ? `⚠️ ${pt("ampHigh")}` : r === "low" ? `⚠️ ${pt("ampLow")}` : r === "ok" ? `✅ ${pt("ampOk")}` : ""; el.style.color = r && r !== "ok" ? "#fca5a5" : "var(--green)"; }
+
 // ---------- One machine (borewell, tank, other) ----------
 function machineScreen(eqId) {
   const e = PL.equipment.find((x) => x.id === eqId);
   const prev = PC.items[eqId] || {};
   // media is always taken fresh (never reused from earlier)
-  PC.cur = { key: e.code, e, state: prev.state || null, action: prev.action || null, fault: null, note: "", fresh: true };
+  PC.cur = { key: e.code, e, state: prev.state || null, action: prev.action || null, fault: null, note: "", amps: prev.amps ?? "", fresh: true };
   renderMachine();
   say("plMachine", (l) => eqName(e, l));
 }
@@ -314,6 +335,14 @@ function renderMachine(msg) {
       <div class="chips">${FAULTS.map(([k, i]) => `<button data-nobusy class="chip2 ${c.fault === k ? "on" : ""}" onclick="PC.cur.fault='${k}';renderMachine()">${i} ${pt(k)}</button>`).join("")}</div>
       <div class="row2" style="margin-top:8px"><textarea id="plFault" rows="2" style="flex:1;font-size:18px;border-radius:12px;padding:8px" oninput="PC.cur.note=this.value">${esc(c.note)}</textarea>
       <button data-nobusy class="mid" id="plMic" onclick="plantMic()">🎤 ${pt("speak")}</button></div>` : ""}
+    ${e.amp_check && c.state === "RUNNING" ? `<div class="stepT">⚡ ${e.amp_expected != null ? pt("ampStep", { x: Number(e.amp_expected) }) : pt("ampStep0")}</div>
+      <div class="row2" style="align-items:center"><input id="plAmps" type="number" inputmode="decimal" step="0.1" min="0" max="500" placeholder="${pt("ampPh")}" value="${esc(String(c.amps ?? ""))}"
+        oninput="PC.cur.amps=this.value;ampNote()" style="flex:1;font-size:30px;font-weight:800;text-align:center;border-radius:12px;padding:10px"><span style="font-size:26px;font-weight:800">A</span></div>
+      <div id="ampNote" style="text-align:center;font-weight:800;margin:6px 0"></div>
+      ${c.ampKey ? `<div class="phrow"><img src="${c.ampUrl}" class="thumb"><div><div style="font-weight:800;color:var(--green)">✓ ${pt("photoOk")}</div>
+          <button class="btn ghost" style="margin-top:8px" onclick="plantCamera(false,true)">🔄 ${pt("retake")}</button></div></div>`
+        : `<button class="big" style="background:#fde68a;color:#422006;box-shadow:0 6px 0 #b45309" onclick="plantCamera(false,true)"><span class="i">⚡</span>${pt("ampBtn")}</button>
+           <p class="muted" style="text-align:center">${pt("ampHint")}</p>`}` : ""}
     ${c.state ? `<div class="stepT">📷 ${pt("photoStep")}${e.photo_required ? "" : ` <small class="muted">(${pt("optional")})</small>`}</div>
       ${c.mediaKey ? `<div class="phrow"><img src="${c.url}" class="thumb"><div><div style="font-weight:800;color:var(--green)">✓ ${pt("photoOk")}${c.qr ? " · " + pt("qrBonus") : ""}</div>
           <button class="btn ghost" style="margin-top:8px" onclick="plantCamera(false)">🔄 ${pt("retake")}</button></div></div>`
@@ -321,7 +350,7 @@ function renderMachine(msg) {
            <p class="muted" style="text-align:center">${pt("photoHint")}</p>`}` : ""}
     <p id="plMsg" style="color:#fca5a5;font-weight:800;text-align:center;font-size:18px">${msg ? esc(msg) : ""}</p>
     <button class="big" onclick="saveMachine()"><span class="i">✅</span>${pt("save")}</button>`, !c.fresh);
-  c.fresh = false;
+  c.fresh = false; ampNote();
   if (msg) $("plMsg").scrollIntoView({ block: "center" });
 }
 
@@ -342,11 +371,15 @@ function plantMic() {
 function saveMachine() {
   const c = PC.cur, e = c.e;
   if (!c.state) { sayText(pt("needState")); return renderMachine(pt("needState")); }
-  if (e.photo_required && !c.mediaKey) { sayText(pt("needPhoto")); return renderMachine(pt("needPhoto")); }
   if (c.state === "FAULT" && !c.fault && !(c.note || "").trim()) { sayText(pt("needFault")); return renderMachine(pt("needFault")); }
+  const needAmp = e.amp_check && c.state === "RUNNING";
+  if (needAmp && !(String(c.amps ?? "").trim() !== "" && Number(c.amps) >= 0 && Number(c.amps) <= 500)) { sayText(pt("needAmps")); return renderMachine(pt("needAmps")); }
+  if (needAmp && !c.ampKey) { sayText(pt("needAmpPhoto")); return renderMachine(pt("needAmpPhoto")); }
+  if (e.photo_required && !c.mediaKey) { sayText(pt("needPhoto")); return renderMachine(pt("needPhoto")); }
   const note = [c.fault ? PT.en[c.fault] : null, (c.note || "").trim() || null].filter(Boolean).join(": ") || null;
   PC.items[e.id] = { state: c.state, action: e.kind === "borewell" && c.state !== "FAULT" ? c.action : null, note,
-                     photo: c.mediaKey ? { key: c.mediaKey, type: c.mediaType } : null, qr: c.qr || null, taken_at: SSP.serverNow().toISOString() };
+                     photo: c.mediaKey ? { key: c.mediaKey, type: c.mediaType } : null, qr: c.qr || null, taken_at: SSP.serverNow().toISOString(),
+                     amps: needAmp ? String(Number(c.amps)) : null, amp_photo: needAmp && c.ampKey ? { key: c.ampKey, type: c.ampType } : null };
   PC.cur = null; plSaveDraft(); navigator.vibrate?.(100);
   const m = nextStep(); if (m) openStep(m.id); else roundScreen();
 }
@@ -397,7 +430,9 @@ async function finishPlant() {
   const items = Object.entries(PC.items).map(([id, it]) => {
     let photo_file = null;
     if (it.photo) { photo_file = `${id.slice(0, 8)}.${ext(it.photo.type)}`; files.push({ key: it.photo.key, name: photo_file, type: it.photo.type }); }
-    return { equipment_id: id, state: it.state, action: it.action, note: it.note, qr: it.qr, taken_at: it.taken_at, photo_file };
+    let amp_photo_file = null;
+    if (it.amp_photo) { amp_photo_file = `${id.slice(0, 8)}_amp.${ext(it.amp_photo.type)}`; files.push({ key: it.amp_photo.key, name: amp_photo_file, type: it.amp_photo.type }); }
+    return { equipment_id: id, state: it.state, action: it.action, note: it.note, qr: it.qr, taken_at: it.taken_at, photo_file, amps: it.amps ?? null, amp_photo_file };
   });
   let audio_file = null;
   if (PC.pumps?.audio) { audio_file = `pumps.${ext(PC.pumps.audio.type)}`; files.push({ key: PC.pumps.audio.key, name: audio_file, type: PC.pumps.audio.type }); }

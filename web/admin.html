@@ -386,7 +386,7 @@ VIEWS.checkpoints = async (m) => {
     ${cps.map((c) => `<tr><td><b>${esc(c.name)}</b><br><span class="muted">${esc(c.area || "")}</span>
         <br><span class="muted" style="font-size:12px">${both(c, "name")}</span></td>
       <td>${c.lat != null ? `${c.lat.toFixed(5)}, ${c.lng.toFixed(5)}<br><span class="muted">within ${c.radius_m} m</span>` : `<span class="chip missed">Not set</span>`}</td>
-      <td>${c.gps_required ? "On" : `<span class="muted">Off (indoor)</span>`}</td><td>v${c.qr_version}</td><td>${c.active ? chip("ok").replace("OK", "Active") : `<span class="chip">Inactive</span>`}</td>
+      <td>${c.gps_required ? "On" : `<span class="muted">Off (indoor)</span>`}</td><td>v${c.qr_version ?? 1}</td><td>${c.active ? chip("ok").replace("OK", "Active") : `<span class="chip">Inactive</span>`}</td>
       <td class="r"><button class="btn s xs" onclick="setLoc('${c.id}')">📍 Set location here</button>
         <button class="btn s xs" onclick="editCp('${c.id}')">Edit</button>
         <button class="btn s xs" onclick="printQr(['${c.id}'])">🖨 QR</button>
@@ -477,7 +477,7 @@ function printQr(ids) {
       <div class="n">${esc(c.name)}</div><div class="a">${esc(c.area || "")}</div>
       <div class="q">${qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true })}</div>
       <div class="f">Scan only with the Serenity Space Patrol app · Do not remove or copy<br>આ QR દૂર કરશો નહીં · ફક્ત પેટ્રોલ એપથી સ્કેન કરવું</div>
-      <div class="v">v${c.qr_version} · printed ${fmtDate(new Date())}</div></div>`;
+      <div class="v">v${c.qr_version ?? 1} · printed ${fmtDate(new Date())}</div></div>`;
   }).join("");
   const w = window.open("", "_blank");
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Patrol QR codes</title><style>

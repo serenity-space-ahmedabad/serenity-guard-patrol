@@ -47,6 +47,7 @@ const OUTBOX = (() => {
     }
     const body = JSON.parse(JSON.stringify(x.bundle));
     for (const it of body.items || []) if (it.photo_file) { it.photo_path = paths[it.photo_file] || null; delete it.photo_file; }
+    for (const it of body.items || []) if (it.amp_photo_file) { it.amp_photo_path = paths[it.amp_photo_file] || null; delete it.amp_photo_file; }
     if (body.pumps?.audio_file) { body.pumps.audio_path = paths[body.pumps.audio_file] || null; delete body.pumps.audio_file; }
     const { data, error } = await sb.rpc(x.rpc, { p: body });
     if (error) throw error;

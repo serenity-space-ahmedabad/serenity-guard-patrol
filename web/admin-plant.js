@@ -3,8 +3,9 @@ const PL_KIND = { borewell: "⛲ Borewell motor", pressure_pump: "⚙️ Pressur
 const PL_STATE = { RUNNING: "✅ Running", OFF: "⛔ Off", FAULT: "⚠️ Fault", FULL: "🟦 Full", OVERFLOW: "🌊 Overflow", HALF: "🌗 Half", LOW: "🔻 Low" };
 const PL_FLAG = { SOUND_HIGH: "Pump louder than normal", NOISE_LOUD: "Guard: very loud / strange noise", NOISE_SOME: "Guard: a little noisy",
   FAULT: "Machine fault", TANK_OVERFLOW: "Tank overflowing", TANK_LOW: "Tank level low", BOREWELL_OFF_DAY: "Borewell OFF in day hours",
-  NO_QR: "QR not working (photo + reason)", NO_SOUND: "Pump room sound not recorded", WRONG_QR: "Photo shows the QR of another place", NO_PHOTO: "Photo missing", LATE: "Round done late", TURNED_ON: "Switched ON", TURNED_OFF: "Switched OFF" };
-const PL_BAD = ["SOUND_HIGH", "NOISE_LOUD", "FAULT", "TANK_OVERFLOW", "TANK_LOW", "BOREWELL_OFF_DAY", "NO_PHOTO"];
+  NO_QR: "QR not working (photo + reason)", NO_SOUND: "Pump room sound not recorded", WRONG_QR: "Photo shows the QR of another place", NO_PHOTO: "Photo missing", LATE: "Round done late",
+  AMP_HIGH: "Ampere higher than normal", AMP_LOW: "Ampere lower than normal", NO_AMPS: "Ampere reading missing", NO_AMP_PHOTO: "Ampere meter photo missing", TURNED_ON: "Switched ON", TURNED_OFF: "Switched OFF" };
+const PL_BAD = ["SOUND_HIGH", "NOISE_LOUD", "FAULT", "TANK_OVERFLOW", "TANK_LOW", "BOREWELL_OFF_DAY", "NO_PHOTO", "AMP_HIGH", "AMP_LOW", "NO_AMPS", "NO_AMP_PHOTO"];
 const plFlag = (f) => { const m = /^PUMPS_RUNNING_(\d+)$/.exec(f); return m ? `${m[1]} pumps running (usual ${PLA.settings?.plant_pumps_running || 2})` : PL_FLAG[f] || f; };
 const plFlagHtml = (fl) => (fl || []).filter((f) => !["TURNED_ON", "TURNED_OFF"].includes(f)).map((f) =>
   `<span class="flag ${PL_BAD.includes(f) || f.startsWith("PUMPS_RUNNING") ? "f" : ""}">${esc(plFlag(f))}</span>`).join("") || "";
@@ -83,7 +84,7 @@ async function plantCheckModal(id) {
   const sign = async (p) => { if (!p) return null; const { data } = await sb.storage.from("patrol-media").createSignedUrl(p, 900); return data?.signedUrl || null; };
   const places = await Promise.all(c.plant_check_places.map(async (p) => ({ ...p, url: await sign(p.photo_path) })));
   const items = await Promise.all([...c.plant_check_items].sort((a, b) => (eqById(a.equipment_id).sort || 0) - (eqById(b.equipment_id).sort || 0))
-    .map(async (i) => ({ ...i, url: await sign(i.audio_path), purl: await sign(i.photo_path) })));
+    .map(async (i) => ({ ...i, url: await sign(i.audio_path), purl: await sign(i.photo_path), aurl: await sign(i.amp_photo_path) })));
   const shownVid = new Set();
   modal(`<h2>${esc(PLA.sched.find((s) => s.id === c.schedule_id)?.label || "Extra check")} · ${fmtDate(c.check_date + "T12:00:00+05:30")}</h2>
     <p class="muted">Guard: <b>${esc(c.guards?.name || "–")}</b> (${esc(c.guards?.code || "")}) · started ${fmtTime(c.started_at)} · ${c.finished_at ? `finished ${fmtTime(c.finished_at)}` : "<b>not finished</b>"} · code ${esc(c.code)}${c.synced_at && c.finished_at && new Date(c.synced_at) - new Date(c.finished_at) > 5 * 60000 ? ` · <span class="chip">📶 done without network, uploaded ${fmtTime(c.synced_at)}</span>` : ""}</p>
@@ -94,11 +95,12 @@ async function plantCheckModal(id) {
       <div style="margin-top:6px"><b>${esc(cpName(p.checkpoint_id))}</b> · ${fmtTime(p.scanned_at)}</div>
       ${p.no_qr_reason ? `<div class="muted">QR not working: ${esc(p.no_qr_reason)}</div>` : ""}${plFlagHtml(p.flags)}</div>`).join("") || '<div class="empty">None</div>'}</div>
     <h3 style="margin:14px 0 6px;font-size:15px">Machines</h3>
-    <table><thead><tr><th>Machine</th><th>Panel photo</th><th>Condition</th><th>Switched</th><th>Sound (video)</th><th>Guard heard</th><th>Note / problems</th></tr></thead><tbody>
+    <table><thead><tr><th>Machine</th><th>Panel photo</th><th>Condition</th><th>Switched</th><th>Ampere</th><th>Sound (video)</th><th>Guard heard</th><th>Note / problems</th></tr></thead><tbody>
     ${items.map((i) => { const e = eqById(i.equipment_id); return `<tr><td>${PL_KIND[e.kind]?.split(" ")[0] || ""} ${esc(e.name || "")}</td>
       <td>${i.purl ? `<a href="${i.purl}" target="_blank"><img src="${i.purl}" style="width:120px;height:80px;object-fit:cover;border-radius:6px"></a>` : '<span class="muted">–</span>'}
         ${i.qr_ok ? '<br><span class="chip ok">QR ✓</span>' : ""}</td><td>${PL_STATE[i.state]}</td>
       <td>${i.action === "TURNED_ON" ? "🔛 ON" : i.action === "TURNED_OFF" ? "📴 OFF" : ""}</td>
+      <td style="white-space:nowrap">${i.amps != null ? `<b style="font-size:16px">${Number(i.amps)} A</b>${e.amp_expected != null ? ` <span class="muted">normal ~${Number(e.amp_expected)}</span>` : ""}` : ""}${i.aurl ? `<br><a href="${i.aurl}" target="_blank"><img src="${i.aurl}" style="width:110px;height:74px;object-fit:cover;border-radius:6px;margin-top:4px"></a>` : ""}</td>
       <td>${i.sound_db != null ? `<b>${i.sound_db} dB</b> <span class="muted">normal ${i.baseline_db ?? "–"}</span>${i.url && !shownVid.has(i.audio_path) && shownVid.add(i.audio_path) ? `<br><video controls src="${i.url}" style="width:220px;border-radius:6px;margin-top:4px"></video>` : i.url ? '<br><span class="muted">same pump-room recording</span>' : ""}` : ""}</td>
       <td>${i.noise ? { NORMAL: "🙂 Normal", SOME: "😐 A little more", LOUD: "😣 Very loud" }[i.noise] : ""}</td>
       <td>${esc(i.note || "")} ${plFlagHtml(i.flags)}</td></tr>`; }).join("")}</tbody></table>
@@ -120,9 +122,9 @@ VIEWS.plantLog = async (m) => {
   const L = await plantLoad(), eqs = L.eq.filter((e) => e.active);
   const cell = (c, e) => { const i = c.plant_check_items.find((x) => x.equipment_id === e.id); if (!i) return `<td class="muted">–</td>`;
     const bad = (i.flags || []).some((f) => PL_BAD.includes(f));
-    return `<td style="${bad ? "background:#fee2e2" : ""};white-space:nowrap" title="${i.qr_ok ? "QR ✓" : ""}">${PL_STATE[i.state].split(" ")[0]}${i.photo_path ? "📷" : ""}${i.action ? (i.action === "TURNED_ON" ? "🔛" : "📴") : ""}${i.sound_db != null ? ` <small>${i.sound_db}</small>` : ""}</td>`; };
+    return `<td style="${bad ? "background:#fee2e2" : ""};white-space:nowrap" title="${i.qr_ok ? "QR ✓" : ""}">${PL_STATE[i.state].split(" ")[0]}${i.photo_path ? "📷" : ""}${i.action ? (i.action === "TURNED_ON" ? "🔛" : "📴") : ""}${i.sound_db != null ? ` <small>${i.sound_db}</small>` : ""}${i.amps != null ? ` <small>⚡${Number(i.amps)}A</small>` : ""}</td>`; };
   m.innerHTML = `${plDaysBar(`<button class="btn g" onclick="plantExport()">⬇️ Download Excel</button>`)}
-    <div class="card"><h3>Round register</h3><p class="help">✅ running · ⛔ off · ⚠️ fault · 🔛/📴 switched by guard · small number = pump sound (dB). 📷 live panel photo. Red = check this (problem or QR not seen). Click a row to see the photos and play the pump videos with sound.</p>
+    <div class="card"><h3>Round register</h3><p class="help">✅ running · ⛔ off · ⚠️ fault · 🔛/📴 switched by guard · small number = pump sound (dB) · ⚡ = ampere reading. 📷 live panel photo. Red = check this (problem or QR not seen). Click a row to see the photos and play the pump videos with sound.</p>
     <table style="min-width:1000px"><thead><tr><th>Date</th><th>Round</th><th>Guard</th><th>Time</th>${eqs.map((e) => `<th>${esc(e.code)}</th>`).join("")}<th>Problems</th><th>Reviewed</th></tr></thead><tbody>
     ${L.checks.map((c) => `<tr style="cursor:pointer" onclick="plantCheckModal('${c.id}')"><td style="white-space:nowrap">${fmtDate(c.check_date + "T12:00:00+05:30")}</td>
       <td>${esc(L.sched.find((s) => s.id === c.schedule_id)?.label || "Extra")}</td><td>${esc(c.guards?.name || "")}</td>
@@ -185,14 +187,17 @@ VIEWS.plantSetup = async (m) => {
   const L = await plantLoad(true);
   const cpOpts = (sel) => `<option value="">– none –</option>` + L.cps.filter((c) => c.active).map((c) => `<option value="${c.id}" ${c.id === sel ? "selected" : ""}>${esc(c.name)}</option>`).join("");
   m.innerHTML = `<div class="card"><h3>Machines</h3>
-      <p class="help">Link each machine to the <b>place (QR)</b> where it stands and stick that QR <b>on the machine's panel</b>: the guard's live photo is taken only when the camera reads it (no gallery photos). <b>Panel photo</b> = photo needed at every round. <b>Sound video</b> = when running, a 10-second video with sound is recorded and its volume measured (pressure pumps). Create the place and print its QR in 🛡️ Guard Patrol → Checkpoints & QR (e.g. “Borewell room”, “Pump room”). Leave <b>Normal dB</b> empty to let the app learn it from the first 3 normal recordings.</p>
-      <table style="min-width:1000px"><thead><tr><th>Code</th><th>Name</th><th>Hindi</th><th>Gujarati</th><th>Type</th><th>Place (QR)</th><th>Panel photo</th><th>Sound video</th><th>Normal dB</th><th>Order</th><th>In use</th><th></th></tr></thead><tbody>
+      <p class="help">Link each machine to the <b>place (QR)</b> where it stands and stick that QR <b>on the machine's panel</b>: the guard's live photo is taken only when the camera reads it (no gallery photos). <b>Panel photo</b> = photo needed at every round. <b>Ampere reading</b> = when running, the guard types the ampere meter reading and photographs the meter; outside <b>Normal A ± %</b> it is flagged. <b>Sound video</b> = when running, a 10-second video with sound is recorded and its volume measured (pressure pumps). Create the place and print its QR in 🛡️ Guard Patrol → Checkpoints & QR (e.g. “Borewell room”, “Pump room”). Leave <b>Normal dB</b> empty to let the app learn it from the first 3 normal recordings.</p>
+      <table style="min-width:1000px"><thead><tr><th>Code</th><th>Name</th><th>Hindi</th><th>Gujarati</th><th>Type</th><th>Place (QR)</th><th>Panel photo</th><th>Sound video</th><th>Ampere reading</th><th>Normal A</th><th>± %</th><th>Normal dB</th><th>Order</th><th>In use</th><th></th></tr></thead><tbody>
       ${L.eq.map((e) => `<tr data-id="${e.id}"><td><input value="${esc(e.code)}" data-k="code" style="width:60px"></td><td><input value="${esc(e.name)}" data-k="name" style="width:150px"></td>
         <td><input value="${esc(e.name_hi || "")}" data-k="name_hi" style="width:120px"></td><td><input value="${esc(e.name_gu || "")}" data-k="name_gu" style="width:120px"></td>
         <td><select data-k="kind">${Object.keys(PL_KIND).map((k) => `<option value="${k}" ${e.kind === k ? "selected" : ""}>${PL_KIND[k]}</option>`).join("")}</select></td>
         <td><select data-k="checkpoint_id">${cpOpts(e.checkpoint_id)}</select></td>
         <td><input type="checkbox" data-k="photo_required" ${e.photo_required ? "checked" : ""}></td>
         <td><input type="checkbox" data-k="sound_check" ${e.sound_check ? "checked" : ""}></td>
+        <td><input type="checkbox" data-k="amp_check" ${e.amp_check ? "checked" : ""}></td>
+        <td><input type="number" step="0.1" value="${e.amp_expected ?? ""}" data-k="amp_expected" style="width:60px"></td>
+        <td><input type="number" step="1" value="${e.amp_tol_pct ?? 25}" data-k="amp_tol_pct" style="width:50px"></td>
         <td><input type="number" step="0.1" value="${e.baseline_db ?? ""}" data-k="baseline_db" style="width:70px"></td>
         <td><input type="number" value="${e.sort}" data-k="sort" style="width:50px"></td>
         <td><input type="checkbox" data-k="active" ${e.active ? "checked" : ""}></td>
@@ -211,7 +216,7 @@ async function plantSaveEq(btn) {
   const [id, o] = rowVals(btn);
   if (!o.code.trim() || !o.name.trim()) return toast("Code and name are needed", "err");
   const row = { code: o.code.trim().toUpperCase(), name: o.name.trim(), name_hi: o.name_hi.trim() || null, name_gu: o.name_gu.trim() || null, kind: o.kind,
-    checkpoint_id: o.checkpoint_id || null, photo_required: o.photo_required, sound_check: o.sound_check, baseline_db: o.baseline_db === "" ? null : Number(o.baseline_db), sort: Number(o.sort) || 0, active: o.active };
+    checkpoint_id: o.checkpoint_id || null, photo_required: o.photo_required, sound_check: o.sound_check, amp_check: o.amp_check, amp_expected: o.amp_expected === "" ? null : Number(o.amp_expected), amp_tol_pct: o.amp_tol_pct === "" ? 25 : Number(o.amp_tol_pct), baseline_db: o.baseline_db === "" ? null : Number(o.baseline_db), sort: Number(o.sort) || 0, active: o.active };
   await q(sb.from("plant_equipment").update(row).eq("id", id)); toast("Saved"); plRefresh();
 }
 async function plantAddEq() {
@@ -240,7 +245,7 @@ async function plantExport() {
   const L = PLA, eqs = L.eq.filter((e) => e.active), wb = XLSX.utils.book_new();
   const reg = [["Date", "Round", "Guard", "Started", "Finished", ...eqs.map((e) => e.name), "Problems", "Reviewed", "Review note"]];
   L.checks.forEach((c) => reg.push([c.check_date, L.sched.find((s) => s.id === c.schedule_id)?.label || "Extra", c.guards?.name || "", fmtTime(c.started_at), c.finished_at ? fmtTime(c.finished_at) : "",
-    ...eqs.map((e) => { const i = c.plant_check_items.find((x) => x.equipment_id === e.id); return i ? `${i.state}${i.action ? " (" + i.action + ")" : ""}${i.sound_db != null ? " " + i.sound_db + " dB" : ""}` : ""; }),
+    ...eqs.map((e) => { const i = c.plant_check_items.find((x) => x.equipment_id === e.id); return i ? `${i.state}${i.action ? " (" + i.action + ")" : ""}${i.amps != null ? " " + Number(i.amps) + " A" : ""}${i.sound_db != null ? " " + i.sound_db + " dB" : ""}` : ""; }),
     (c.flags || []).map(plFlag).join("; "), c.reviewed_at ? "Yes" : "", c.review_note || ""]));
   const ws1 = XLSX.utils.aoa_to_sheet(reg); ws1["!cols"] = reg[0].map((h, i) => ({ wch: i < 5 ? 14 : i < 5 + eqs.length ? 18 : 40 }));
   XLSX.utils.book_append_sheet(wb, ws1, "Round register");
@@ -248,6 +253,10 @@ async function plantExport() {
   L.checks.forEach((c) => c.plant_check_items.filter((i) => i.sound_db != null).forEach((i) => snd.push([c.check_date, fmtTime(i.saved_at), eqById(i.equipment_id).name, Number(i.sound_db),
     i.sound_peak != null ? Number(i.sound_peak) : "", i.baseline_db != null ? Number(i.baseline_db) : "", i.noise || "", (i.flags || []).map(plFlag).join("; ")])));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(snd), "Pump sound");
+  const amp = [["Date", "Time", "Machine", "Ampere (A)", "Normal (A)", "Problems"]];
+  L.checks.forEach((c) => c.plant_check_items.filter((i) => i.amps != null).forEach((i) => amp.push([c.check_date, fmtTime(i.saved_at), eqById(i.equipment_id).name, Number(i.amps),
+    eqById(i.equipment_id).amp_expected != null ? Number(eqById(i.equipment_id).amp_expected) : "", (i.flags || []).map(plFlag).join("; ")])));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(amp), "Borewell ampere");
   const mot = [["Date & time", "Motor", "Action", "Guard", "Note"]];
   L.checks.forEach((c) => c.plant_check_items.filter((i) => i.action).forEach((i) => mot.push([fmtDateTime(i.saved_at), eqById(i.equipment_id).name, i.action === "TURNED_ON" ? "Switched ON" : "Switched OFF", c.guards?.name || "", i.note || ""])));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(mot), "Borewell ON-OFF");

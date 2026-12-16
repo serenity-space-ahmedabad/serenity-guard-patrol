@@ -111,8 +111,20 @@ if (window.top !== window.self) { try { window.top.location = window.self.locati
 // ---------- "Install app" button (Android/desktop Chrome prompt, iPhone instructions) ----------
 (function () {
   const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-  if (standalone()) return;
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if (standalone()) {
+    // Running inside an installed app. Opened from its own icon (start_url has ?app=…) → already installed.
+    // Otherwise this page is showing inside ANOTHER app's window (e.g. the guard or residents' app) → offer to open it in Chrome to install.
+    const own = (() => { try { const k = "ssp_pwa_" + location.pathname.split("/").pop(); if (/[?&]app=/.test(location.search)) sessionStorage.setItem(k, "1"); return sessionStorage.getItem(k) === "1"; } catch (e) { return false; } })();
+    window.sspInstall = () => {
+      if (own) return (window.SSP?.toast || alert)("This app is already installed on this phone ✓");
+      const url = location.href.split("#")[0];
+      if (/android/i.test(navigator.userAgent)) { location.href = `intent://${url.replace(/^https?:\/\//, "")}#Intent;scheme=https;package=com.android.chrome;end`; return; }
+      try { navigator.clipboard.writeText(url); } catch (e) {}
+      alert("Link copied. Open it in Safari / Chrome, then use Share → Add to Home Screen (iPhone) or ⋮ → Install app.");
+    };
+    return;
+  }
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const L = (document.documentElement.lang || "en").slice(0, 2);
   const lang = (() => { try { return localStorage.getItem("ev_lang") && /events\.html/.test(location.pathname) ? localStorage.getItem("ev_lang") : localStorage.getItem("ssp_lang") || L; } catch (e) { return L; } })();
