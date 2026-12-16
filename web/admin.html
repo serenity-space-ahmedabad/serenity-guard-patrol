@@ -169,9 +169,9 @@ const chip = (s) => `<span class="chip ${s}">${STATUS_TEXT[s] || s}</span>`;
 async function boot() {
   if (!sb) { root.innerHTML = `<div class="empty">Setup pending: Supabase keys are not configured in config.js.</div>`; return; }
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) return location.replace("index.html#committee");
+  if (!session) return adminLogin();
   const ok = await sb.rpc("is_admin");
-  if (!ok.data) return location.replace("index.html");
+  if (!ok.data) { await sb.auth.signOut(); return adminLogin("This login is not a committee login. Guards use the guard app."); }
   me = session.user;
   try { const r = await sb.rpc("my_role"); MYROLE = r.data?.admin || null; } catch (e) {}
   if (!MYROLE) MYROLE = { is_super: true, modules: ALL_MODS };   // database not yet upgraded: behave as before
@@ -189,7 +189,18 @@ function renderLogin(msg) {
     if (error) return renderLogin(error.message); boot();
   };
 }
-async function logout() { await sb.auth.signOut(); location.replace("index.html"); }
+async function logout() { await sb.auth.signOut(); adminLogin(); }
+// committee login right here, so the admin app installs and opens on its own (not through the guard app)
+function adminLogin(msg) {
+  root.innerHTML = `<div class="login card"><div style="text-align:center;margin-bottom:14px"><img src="icons/admin-192.png" alt="" style="width:64px;height:64px;border-radius:14px"><h2 style="margin:8px 0 2px">Serenity Admin</h2><div class="muted">Committee login</div></div>
+    <input id="alE" type="email" autocomplete="username" placeholder="Email"><input id="alP" type="password" autocomplete="current-password" placeholder="Password">
+    <button class="btn" id="alGo" style="width:100%">Log in</button>${msg ? `<p style="color:#b91c1c;text-align:center">${esc(msg)}</p>` : ""}
+    <p class="help" style="text-align:center;margin-top:14px"><a href="index.html#committee">Forgot password / other login options</a></p>
+    <p class="help" style="text-align:center"><a href="#" onclick="sspInstall();return false">📲 Install the admin app on this phone</a></p></div>`;
+  const go = async () => { const e = document.getElementById("alE").value.trim(), p = document.getElementById("alP").value; if (!e || !p) return;
+    const { error } = await sb.auth.signInWithPassword({ email: e, password: p }); if (error) return adminLogin(error.message); boot(); };
+  document.getElementById("alGo").onclick = go; document.getElementById("alP").onkeydown = (ev) => { if (ev.key === "Enter") go(); };
+}
 
 // ---------------- Shell ----------------
 // Three sections, each with its own tabs

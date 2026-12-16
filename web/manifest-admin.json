@@ -4,7 +4,7 @@
   "short_name": "Serenity Admin",
   "description": "Committee view – guard patrol and solar readings, Serenity Space",
   "start_url": "./admin.html",
-  "scope": "./",
+  "scope": "./admin.html",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",

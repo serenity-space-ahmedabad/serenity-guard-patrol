@@ -1,10 +1,10 @@
 {
   "id": "./index.html",
-  "name": "Serenity Society Management",
-  "short_name": "Serenity",
+  "name": "Serenity Space · Guard Patrol",
+  "short_name": "Serenity Guard",
   "description": "Guard patrol rounds and evening solar meter reading – Serenity Space",
   "start_url": "./index.html",
-  "scope": "./",
+  "scope": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0f172a",
