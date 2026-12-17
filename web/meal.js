@@ -6,7 +6,7 @@ const Meal = (() => {
     mBook: "Book", mPasses: "My passes", mNone: "No food events are open for booking right now.", mNoPass: "You have not booked any meal pass yet.",
     mAdult: "Adult", mChild: "Child", mAdults: "Adults", mChildren: "Children", mRates: "Adult ₹{a} · Child ₹{c}", mChildNote: "Child rate: {n}",
     mLeft: "{n} places left", mFull: "Fully booked", mOpenOn: "Booking opens on {d}", mClosed: "Booking closed", mCloses: "Book by {d}",
-    mPkg: "All-sessions package: adult ₹{a}{c}", mPkgC: ", child ₹{c}", mLate: "From {d}: ₹{x} extra per person per session", mChoose: "Choose sessions",
+    mPkg: "All-sessions package: adult ₹{a}{c}", mPkgC: ", child ₹{c}", mLate: "From {d}: ₹{x} extra per person per session", mChoose: "Choose sessions", meSess: "Please tick at least one meal session to continue.", meName: "Please enter the name to print on the pass.", meMob: "Please enter a 10-digit mobile number (for example 98250 12345) to continue.",
     mAll: "All sessions", mWho: "Name on the pass", mTotal: "Total", mBookBtn: "Book passes", mDone: "Booked! Pay now to get your QR passes.",
     mFree: "Free", st_pending: "To pay", st_paid_m: "Paid ✓", st_cancelled_m: "Cancelled", mPayFirst: "Pay to get your QR passes.",
     mShow: "Show this QR at the food counter. One QR per person; the family QR covers everyone.", mFamily: "Family QR – all {n} persons", mPerson: "Person {i} of {n} · {k}",
@@ -22,7 +22,7 @@ const Meal = (() => {
     mBook: "બુક કરો", mPasses: "મારા પાસ", mNone: "હાલ કોઈ ભોજન કાર્યક્રમનું બુકિંગ ચાલુ નથી.", mNoPass: "તમે હજી કોઈ ભોજન પાસ બુક કર્યો નથી.",
     mAdult: "મોટા", mChild: "બાળક", mAdults: "મોટા", mChildren: "બાળકો", mRates: "મોટા ₹{a} · બાળક ₹{c}", mChildNote: "બાળકનો દર: {n}",
     mLeft: "{n} જગ્યા બાકી", mFull: "બધું બુક થઈ ગયું", mOpenOn: "બુકિંગ {d} થી શરૂ", mClosed: "બુકિંગ બંધ", mCloses: "{d} સુધી બુક કરો",
-    mPkg: "બધા સત્રનું પેકેજ: મોટા ₹{a}{c}", mPkgC: ", બાળક ₹{c}", mLate: "{d} થી: દરેક વ્યક્તિ દીઠ દરેક સત્રના ₹{x} વધારે", mChoose: "સત્ર પસંદ કરો",
+    mPkg: "બધા સત્રનું પેકેજ: મોટા ₹{a}{c}", mPkgC: ", બાળક ₹{c}", mLate: "{d} થી: દરેક વ્યક્તિ દીઠ દરેક સત્રના ₹{x} વધારે", mChoose: "સત્ર પસંદ કરો", meSess: "આગળ વધવા ઓછામાં ઓછું એક ભોજન સત્ર પસંદ કરો.", meName: "પાસ પર છાપવાનું નામ લખો.", meMob: "આગળ વધવા 10 અંકનો મોબાઇલ નંબર લખો (જેમ કે 98250 12345).",
     mAll: "બધા સત્ર", mWho: "પાસ પર નામ", mTotal: "કુલ", mBookBtn: "પાસ બુક કરો", mDone: "બુક થઈ ગયું! QR પાસ મેળવવા હમણાં ચુકવણી કરો.",
     mFree: "ફ્રી", st_pending: "ભરવાનું બાકી", st_paid_m: "ભર્યું ✓", st_cancelled_m: "રદ", mPayFirst: "QR પાસ મેળવવા ચુકવણી કરો.",
     mShow: "ભોજન કાઉન્ટર પર આ QR બતાવો. દરેક વ્યક્તિ માટે એક QR; ફેમિલી QR માં બધા આવી જાય.", mFamily: "ફેમિલી QR – બધા {n} વ્યક્તિ", mPerson: "વ્યક્તિ {i} / {n} · {k}",
@@ -102,10 +102,10 @@ const Meal = (() => {
     b.innerHTML = `<div class="card"><button class="btn s sm" data-nobusy onclick="Meal.render()">${t("back")}</button>
       <div style="display:flex;gap:12px;align-items:center;margin:14px 0 6px"><span class="logo" style="width:46px;height:46px;font-size:24px;background:linear-gradient(135deg,#22c55e,#15803d)">${esc(e.icon)}</span><h2 style="margin:0">${esc(nm(e))}</h2></div>
       <label>${t("mChoose")}</label>
-      ${e.sessions.map((s) => `<label class="cap" style="margin-top:6px;font-weight:600"><input type="checkbox" ${F.sess.has(s.id) ? "checked" : ""} ${multi ? "" : "disabled"} onchange="Meal.toggle('${s.id}',this.checked)"> ${sessTxt(s)}</label>`).join("")}
+      <div id="mpSess">${e.sessions.map((s) => `<label class="cap" style="margin-top:6px;font-weight:600"><input type="checkbox" ${F.sess.has(s.id) ? "checked" : ""} ${multi ? "" : "disabled"} onchange="Meal.toggle('${s.id}',this.checked)"> ${sessTxt(s)}</label>`).join("")}</div>
       ${stepper("adults", t("mAdults"))}${stepper("children", `${t("mChildren")}${e.child_note ? ` <small class="muted">(${esc(childNote(e.child_note))})</small>` : ""}`)}
-      <label>${t("mWho")}</label><input value="${esc(F.name)}" oninput="Meal.set('name',this.value)">
-      <label>${t("mobile")}</label><input inputmode="tel" value="${esc(F.mobile)}" oninput="Meal.set('mobile',this.value)">
+      <label>${t("mWho")}</label><input id="mpName" value="${esc(F.name)}" oninput="Meal.set('name',this.value)">
+      <label>${t("mobile")}</label><input id="mpMob" type="tel" inputmode="tel" maxlength="14" placeholder="98250 12345" value="${esc(F.mobile)}" oninput="Meal.set('mobile',this.value)">
       ${rulesTxt(e)}
       ${msg ? `<p class="err">${esc(msg)}</p>` : ""}
       <div class="stick"><button class="btn g" onclick="Meal.book()">✅ ${t("mBookBtn")} · ${price() ? `₹${price()}` : t("mFree")}</button></div></div>`;
@@ -119,10 +119,11 @@ const Meal = (() => {
   function toggle(id, on) { on ? F.sess.add(id) : F.sess.delete(id); drawForm(); }
   function set(k, v) { F[k] = v; }
   async function book() {
-    if (!F.sess.size) return drawForm(t("mChoose"));
-    if (!F.name.trim() || !/[6-9][0-9]{9}$/.test(F.mobile.replace(/\D/g, ""))) return drawForm(`${t("mWho")}, ${t("mobile")}`);
+    if (!F.sess.size) return fieldErr("mpSess", t("meSess"));
+    if (!F.name.trim()) return fieldErr("mpName", t("meName"));
+    if (!MOB_OK(F.mobile)) return fieldErr("mpMob", t("meMob"));
     const { data, error } = await sb.rpc("mp_book", { p_event: F.e.id, p_sessions: [...F.sess], p_adults: F.adults, p_children: F.children, p_name: F.name.trim(), p_mobile: F.mobile });
-    if (error) return drawForm(error.message);
+    if (error) return drawForm(E(error));
     await load(); toast(data.status === "paid" ? "✓" : t("mDone")); go("passes");
   }
   // ---------- my passes ----------
@@ -159,7 +160,7 @@ const Meal = (() => {
     const x = MYM.find((y) => y.id === id) || {};
     if (!confirm(x.status === "paid" ? t("mSurePaid", { a: Number(x.amount) }) : t("mSure"))) return;
     const { error } = await sb.rpc("mp_cancel", { p_booking: id, p_note: null });
-    if (error) return toast(error.message, "err");
+    if (error) return toast(E(error), "err");
     await load(); render();
   }
   // ---------- group QR ----------

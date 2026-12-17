@@ -4,9 +4,19 @@ const { sb, esc } = SSP;
 if (window.top !== window.self) { document.documentElement.innerHTML = ""; try { window.top.location = window.self.location.href; } catch (_) {} throw new Error("framed"); }
 const UPI_OK = (v) => typeof v === "string" && /^[A-Za-z0-9._-]{2,64}@[A-Za-z]{2,32}$/.test(v);
 const app = document.getElementById("app");
+let FLATS = null;
 let L = localStorage.getItem("ev_lang") || "en";
 const TX = {
-  en: { login: "Log in", signup: "Create account", email: "Email", pass: "Password (min 6 letters)", forgot: "Forgot password?", haveAcc: "Already have an account? Log in", newAcc: "New here? Create account",
+  en: {
+    needEmailReset: "Type your email above first, then tap 'Forgot password?'.", eProfName: "Please enter your full name.", eProfMob: "Please enter your 10-digit mobile number (for example 98250 12345).", eProfFlat: "Please select your flat number.",
+    pName: "Please enter the name of person {k}.", pAge: "Please enter the age of {n} (in years, 2 to 110).", pGender: "Please select the gender of {n}.",
+    pMob: "Please add the 10-digit mobile number of {n} to continue.", pParent: "Please add a 10-digit mobile number of a parent of {n} (below 18 years) to continue.", pFlat: "Please select the flat number of {n}.",
+    preTitle: "Please check before you register", preAlready: "{n} is already registered in this category.", preExcl: "{n} is already in {x}, so cannot also take part in this.",
+    preMax: "{n} is already in {c} different cultural events ({x}). One person can take part in at most {m}.",
+    remTitle: "Before you register, please make sure:", remOnce: "Nobody in this form is already registered in this category (one entry per person).",
+    remExcl: "Nobody in this form is already in {x} – a person can be in only one of them.", remMax: "Each person is in at most {m} different cultural events in total (count other family registrations too).",
+    remSame: "A person is matched by name + block + flat. The same name in a different flat is a different person.",
+    login: "Log in", signup: "Create account", email: "Email", pass: "Password (min 6 letters)", forgot: "Forgot password?", haveAcc: "Already have an account? Log in", newAcc: "New here? Create account",
     resetSent: "Password reset link sent to your email", confirmMail: "Account created. Please open the email we sent and confirm, then log in.",
     profile: "Your details", profHelp: "Used as the contact for all your registrations.", name: "Full name", mobile: "Mobile", block: "Block", flat: "Flat no.", save: "Save",
     sports: "🏅 Sports", culture: "🎭 Culture", mine: "📋 My entries", sched: "📅 Schedule", left: "{n} places left", full: "Full – waitlist", free: "Free", fee: "₹{f} per {p}",
@@ -37,7 +47,16 @@ const TX = {
     tHome: "Residents' app", tEvents: "Sports & Events", tEventsSub: "Sports Day · Cultural Night", tMeal: "Meal Pass", tMealSub: "Book food passes", tDatesSub: "Don't miss a date",
     tScore: "Scoreboard", tScoreSub: "Live scores", soon: "Coming soon", dueBar: "{n} payment(s) pending – pay now", home: "Home",
     st_paid: "Paid ✓", st_review: "Payment being checked", st_topay: "To pay", payFor: "{n} item(s)", uploading: "Uploading…", payNote: "Note in UPI app: {n}" },
-  gu: { login: "લૉગ ઇન", signup: "એકાઉન્ટ બનાવો", email: "ઈમેલ", pass: "પાસવર્ડ (ઓછામાં ઓછા 6 અક્ષર)", forgot: "પાસવર્ડ ભૂલી ગયા?", haveAcc: "એકાઉન્ટ છે? લૉગ ઇન કરો", newAcc: "નવા છો? એકાઉન્ટ બનાવો",
+  gu: {
+    needEmailReset: "પહેલાં ઉપર તમારું ઈમેલ લખો, પછી 'પાસવર્ડ ભૂલી ગયા?' દબાવો.", eProfName: "તમારું પૂરું નામ લખો.", eProfMob: "તમારો 10 અંકનો મોબાઇલ નંબર લખો (જેમ કે 98250 12345).", eProfFlat: "તમારો ફ્લેટ નંબર પસંદ કરો.",
+    pName: "વ્યક્તિ {k} નું નામ લખો.", pAge: "{n} ની ઉંમર લખો (વર્ષમાં, 2 થી 110).", pGender: "{n} નું જાતિ (પુરુષ / સ્ત્રી) પસંદ કરો.",
+    pMob: "આગળ વધવા {n} નો 10 અંકનો મોબાઇલ નંબર લખો.", pParent: "આગળ વધવા {n} (18 વર્ષથી નાના) ના માતા-પિતાનો 10 અંકનો મોબાઇલ નંબર લખો.", pFlat: "{n} નો ફ્લેટ નંબર પસંદ કરો.",
+    preTitle: "રજીસ્ટર કરતાં પહેલાં તપાસો", preAlready: "{n} આ કેટેગરીમાં પહેલેથી રજીસ્ટર છે.", preExcl: "{n} પહેલેથી {x} માં છે, તેથી આમાં ભાગ લઈ શકે નહીં.",
+    preMax: "{n} પહેલેથી {c} અલગ સાંસ્કૃતિક કાર્યક્રમોમાં છે ({x}). એક વ્યક્તિ વધુમાં વધુ {m} માં ભાગ લઈ શકે.",
+    remTitle: "રજીસ્ટર કરતાં પહેલાં ખાતરી કરો:", remOnce: "આ ફોર્મમાંની કોઈ વ્યક્તિ આ કેટેગરીમાં પહેલેથી રજીસ્ટર નથી (એક વ્યક્તિ – એક એન્ટ્રી).",
+    remExcl: "આ ફોર્મમાંની કોઈ વ્યક્તિ પહેલેથી {x} માં નથી – એક વ્યક્તિ તેમાંથી ફક્ત એકમાં ભાગ લઈ શકે.", remMax: "દરેક વ્યક્તિ કુલ વધુમાં વધુ {m} અલગ સાંસ્કૃતિક કાર્યક્રમોમાં હોય (પરિવારના બીજા રજીસ્ટ્રેશન પણ ગણો).",
+    remSame: "વ્યક્તિ નામ + બ્લોક + ફ્લેટથી ઓળખાય છે. બીજા ફ્લેટમાં એ જ નામ હોય તો તે અલગ વ્યક્તિ ગણાય.",
+    login: "લૉગ ઇન", signup: "એકાઉન્ટ બનાવો", email: "ઈમેલ", pass: "પાસવર્ડ (ઓછામાં ઓછા 6 અક્ષર)", forgot: "પાસવર્ડ ભૂલી ગયા?", haveAcc: "એકાઉન્ટ છે? લૉગ ઇન કરો", newAcc: "નવા છો? એકાઉન્ટ બનાવો",
     resetSent: "પાસવર્ડ બદલવાની લિંક ઈમેલ પર મોકલી છે", confirmMail: "એકાઉન્ટ બન્યું. ઈમેલ ખોલીને કન્ફર્મ કરો, પછી લૉગ ઇન કરો.",
     profile: "તમારી વિગત", profHelp: "તમારા બધા રજીસ્ટ્રેશન માટે સંપર્ક તરીકે વપરાશે.", name: "પૂરું નામ", mobile: "મોબાઇલ", block: "બ્લોક", flat: "ફ્લેટ નં.", save: "સેવ કરો",
     sports: "🏅 રમતો", culture: "🎭 સાંસ્કૃતિક", mine: "📋 મારા નામ", sched: "📅 સમયપત્રક", left: "{n} જગ્યા બાકી", full: "ભરાઈ ગયું – વેઇટિંગ", free: "ફ્રી", fee: "₹{f} પ્રતિ {p}",
@@ -72,7 +91,21 @@ const TX = {
 const t = (k, v) => { let s = (TX[L] && TX[L][k]) || TX.en[k] || k; if (v) for (const x in v) s = s.split(`{${x}}`).join(v[x]); return s; };
 function toggleLang() { L = L === "en" ? "gu" : "en"; localStorage.setItem("ev_lang", L); try { localStorage.setItem("ssp_lang", L); } catch (_) {} setBrand(); CAT && CAT.profile ? (APP === "events" && VIEW && FORM ? (drawNav(), drawForm()) : render()) : boot(); }
 document.getElementById("langBtn").textContent = L === "en" ? "ગુજ" : "EN";
-function toast(m, kind) { const x = document.getElementById("toast"); x.textContent = m; x.className = (kind || "") + " show"; clearTimeout(x._t); x._t = setTimeout(() => (x.className = kind || ""), 3200); }
+// friendly error text; in Gujarati also turn English game / category names into Gujarati ones
+const E = (e) => { let m = SSPERR.msg(e, L);
+  if (L === "gu" && CAT) for (const s of CAT.seasons) for (const i of s.items) { const en = `${i.game} – ${i.name}`, gu = `${gGame(i)} – ${gName(i)}`; if (en !== gu) m = m.split(en).join(gu); }
+  return m; };
+const MOB_OK = (v) => /^(\+?91[\s-]?)?[6-9]\d{9}$/.test(String(v || "").replace(/[\s-]/g, "").replace(/^\+?91(?=\d{10}$)/, ""));
+// show a clear message under one field, mark it red and bring it into view
+function fieldErr(id, text) {
+  document.querySelectorAll(".ferr").forEach((x) => x.remove()); document.querySelectorAll(".bad").forEach((x) => x.classList.remove("bad"));
+  const el = document.getElementById(id);
+  if (el) { el.classList.add("bad"); const m = document.createElement("div"); m.className = "ferr"; m.textContent = "⚠️ " + text; (el.closest(".seg") || el).insertAdjacentElement("afterend", m);
+    el.scrollIntoView({ behavior: "smooth", block: "center" }); if (el.focus && el.tagName !== "DIV") setTimeout(() => el.focus({ preventScroll: true }), 350); }
+  toast(text, "err"); return false;
+}
+const pkey = (p) => `${String(p.name || "").trim().replace(/\s+/g, " ").toLowerCase()}|${String(p.block || "").trim().toUpperCase()}|${String(p.flat || "").trim()}`;
+function toast(m, kind) { const x = document.getElementById("toast"); x.textContent = m; x.className = (kind || "") + " show"; clearTimeout(x._t); x._t = setTimeout(() => (x.className = kind || ""), Math.min(9000, Math.max(3200, String(m).length * 70))); }
 // tactile feedback: ripple on every button / card tap, and a tiny vibration where supported
 document.addEventListener("pointerdown", (e) => {
   const el = e.target.closest(".btn, .item, nav.bn button, .seg button, .gchip, .mini, .ib"); if (!el) return;
@@ -112,44 +145,46 @@ function renderAuth(msg) {
 }
 async function doAuth() {
   const email = document.getElementById("em").value.trim().toLowerCase(), password = document.getElementById("pw").value;
-  if (!/^\S+@\S+\.\S+$/.test(email) || password.length < 6) return renderAuth(t("pass"));
+  if (!/^\S+@\S+\.\S+$/.test(email)) return renderAuth(SSPERR.X[L].badEmail);
+  if (password.length < 6) return renderAuth(SSPERR.X[L].weakPass);
   if (authMode === "login") {
     const { error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) return renderAuth(error.message);
+    if (error) return renderAuth(E(error));
   } else {
     const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.href.split("#")[0] } });
-    if (error) return renderAuth(error.message);
+    if (error) return renderAuth(E(error));
     if (!data.session) { authMode = "login"; return renderAuth(t("confirmMail")); }
   }
   boot();
 }
 async function forgot() {
-  const email = document.getElementById("em").value.trim(); if (!email) return renderAuth(t("email"));
+  const email = document.getElementById("em").value.trim(); if (!/^\S+@\S+\.\S+$/.test(email)) return renderAuth(t("needEmailReset"));
   const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.href.split("#")[0] });
-  renderAuth(error ? error.message : t("resetSent"));
+  renderAuth(error ? E(error) : t("resetSent"));
 }
 function renderNewPass() {
   hideNav(); app.innerHTML = `<div class="card"><h2>${t("pass")}</h2><input id="np" type="password" autocomplete="new-password"><button class="btn" onclick="setNewPass()">${t("save")}</button></div>`;
 }
-async function setNewPass() { const { error } = await sb.auth.updateUser({ password: document.getElementById("np").value }); if (error) return toast(error.message, "err"); toast("✓"); boot(); }
+async function setNewPass() { const np = document.getElementById("np").value; if (np.length < 6) return toast(SSPERR.X[L].weakPass, "err"); const { error } = await sb.auth.updateUser({ password: np }); if (error) return toast(E(error), "err"); toast("✓"); boot(); }
 async function logout() { await sb.auth.signOut(); CAT = null; clearInterval(TICK); renderAuth(); }
 
 // ---------------- Data ----------------
 async function loadAll() {
   const [c, m, d, pc] = await Promise.all([sb.rpc("ev_catalog"), sb.rpc("ev_my"), sb.from("ev_dates").select("*").order("on_date").order("sort"),
     sb.from("pay_config").select("pay_upi, pay_name, pay_note").maybeSingle(), typeof Meal !== "undefined" ? Meal.load() : null]);
-  if (c.error) toast(c.error.message, "err");
+  if (c.error) toast(E(c.error), "err");
   CAT = c.data || { seasons: [] }; MY = m.data || []; DATES = d.data || []; PAYC = pc?.data || null;
+  if (!FLATS) { const f = await sb.from("society_flats").select("block, flat").limit(5000); FLATS = f.data || []; }
 }
 const allItems = () => CAT.seasons.flatMap((s) => s.items.map((i) => ({ ...i, season: s })));
 const itemById = (id) => allItems().find((i) => i.id === id);
 
 // ---------------- Profile ----------------
-let FLATS = null;   // the society's real flat list (society_flats); empty = free text
-const flatSel = (blk, cur) => { const fl = (FLATS || []).filter((f) => f.block === blk).map((f) => f.flat).sort((a, b) => a - b);
-  return fl.length ? `<select id="pf"><option value="">–</option>${fl.map((f) => `<option ${f === cur ? "selected" : ""}>${f}</option>`).join("")}</select>` : `<input id="pf" value="${esc(cur || "")}" inputmode="numeric">`; };
+// FLATS: the society's real flat list (society_flats); empty = free text (declared near the top)
+const flatsOf = (blk) => (FLATS || []).filter((f) => f.block === blk).map((f) => f.flat).sort((a, b) => a - b);
+const flatSel = (blk, cur, id = "pf", on = "") => { const fl = flatsOf(blk);
+  return fl.length ? `<select id="${id}" ${on}><option value="">– ${t("flat")} –</option>${fl.map((f) => `<option ${f === cur ? "selected" : ""}>${f}</option>`).join("")}</select>` : `<input id="${id}" ${on} value="${esc(cur || "")}" inputmode="numeric">`; };
 async function renderProfile() {
-  if (!FLATS) { const { data } = await sb.from("society_flats").select("block, flat").limit(5000); FLATS = data || []; }
   const p = CAT.profile || {}; if (!CAT.profile) hideNav();
   app.innerHTML = `<div class="rise"><div class="card"><h2>👤 ${t("profile")}</h2><p class="muted">${t("profHelp")}</p>
     <label>${t("name")}</label><input id="pn" value="${esc(p.name || "")}" autocomplete="name">
@@ -160,10 +195,12 @@ async function renderProfile() {
 }
 async function saveProfile() {
   const v = (k) => document.getElementById(k).value.trim();
-  if (!v("pn") || !/^[0-9+ ]{10,14}$/.test(v("pm")) || !v("pf")) return toast(`${t("name")}, ${t("mobile")}, ${t("flat")}`, "err");
+  if (!v("pn")) return fieldErr("pn", t("eProfName"));
+  if (!MOB_OK(v("pm"))) return fieldErr("pm", t("eProfMob"));
+  if (!v("pf")) return fieldErr("pf", t("eProfFlat"));
   const { data: { user } } = await sb.auth.getUser();
   const { error } = await sb.from("ev_profiles").upsert({ user_id: user.id, name: v("pn"), mobile: v("pm"), block: v("pb"), flat: v("pf"), updated_at: new Date().toISOString() });
-  if (error) return toast(error.message, "err");
+  if (error) return toast(E(error), "err");
   await loadAll(); render();
 }
 
@@ -357,7 +394,12 @@ function openItem(id) {
   FORM = { item: i, entry: "", people: group ? Array.from({ length: Math.max(1, i.group_min) }, (_, k) => blankPerson(k === 0)) : [blankPerson(true)] };
   drawForm();
 }
+let DRAWING = false;
 function drawForm(msg) {
+  if (DRAWING) return;   // a field losing focus while the form is being redrawn must not redraw it again
+  DRAWING = true; try { drawForm0(msg); } finally { DRAWING = false; }
+}
+function drawForm0(msg) {
   const i = FORM.item, s = i.season, group = i.team_mode === "group_self", n = FORM.people.length;
   const left = Math.max(0, i.max_entries - i.taken);
   const b = document.getElementById("body"); b.classList.remove("rise"); void b.offsetWidth; if (!msg) b.classList.add("rise");
@@ -371,31 +413,77 @@ function drawForm(msg) {
     ${group && i.group_max > 1 ? `<label>${t("groupName")}</label><input value="${esc(FORM.entry)}" oninput="FORM.entry=this.value">` : ""}
     ${FORM.people.map((p, k) => personHtml(p, k, i)).join("")}
     ${(group ? n < i.group_max : n < 6) ? `<button class="btn s" data-nobusy onclick="FORM.people.push(blankPerson(false));drawForm()">${group ? t("addMember") : t("addPerson")}</button>` : ""}
-    ${msg ? `<p class="err">${esc(msg)}</p>` : ""}
+    ${remindHtml(i)}<div id="preBox"></div>
+    ${msg ? `<p class="err">⚠️ ${esc(msg)}</p>` : ""}
     <div class="stick"><button class="btn" onclick="submitReg()">✅ ${t("register")}${Number(i.fee) ? ` · ₹${i.fee_per === "entry" ? Number(i.fee) : Number(i.fee) * n}` : ""}</button></div>`}</div>`;
+  if (s.open) preCheck();
+}
+function exclNames(i) { const s = i.season;
+  return [...new Set((i.exclusive_ids || []).map((x) => s.items.find((o) => o.id === x)).concat(s.items.filter((o) => (o.exclusive_ids || []).includes(i.id))).filter(Boolean).map((o) => `${gGame(o)} – ${gName(o)}`))]; }
+function remindHtml(i) {
+  const s = i.season, ex = exclNames(i), li = [];
+  if (!i.multi_entry) li.push(t("remOnce"));
+  if (ex.length) li.push(t("remExcl", { x: ex.join(", ") }));
+  if (i.kind === "culture" && s.max_culture_items) li.push(t("remMax", { m: s.max_culture_items }));
+  if (!li.length) return "";
+  li.push(t("remSame"));
+  return `<div class="warnbox"><b>⚠️ ${t("remTitle")}</b><ul>${li.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
+}
+// ask the server what the typed people are already registered in, and warn before submitting
+let PRE_T = null;
+function preCheck() {
+  clearTimeout(PRE_T);
+  PRE_T = setTimeout(async () => {
+    if (!FORM) return; const i = FORM.item, s = i.season, box = document.getElementById("preBox"); if (!box) return;
+    const ppl = FORM.people.filter((p) => p.name.trim() && String(p.flat || "").trim());
+    if (!ppl.length) return (box.innerHTML = "");
+    const { data } = await sb.rpc("ev_precheck", { p_item: i.id, p_people: ppl.map((p) => ({ name: p.name, block: p.block, flat: p.flat })) });
+    if (!data || FORM?.item !== i) return;
+    const has = Object.fromEntries(data.map((x) => [x.k, x.items])), nm = (id) => { const o = s.items.find((x) => x.id === id); return o ? `${gGame(o)} – ${gName(o)}` : ""; }, w = [];
+    for (const p of ppl) {
+      const items = has[pkey(p)] || [], who = `${p.name.trim()} (${p.block}-${p.flat})`;
+      if (!i.multi_entry && items.includes(i.id)) w.push(t("preAlready", { n: who }));
+      const ex = items.filter((x) => (i.exclusive_ids || []).includes(x) || (s.items.find((o) => o.id === x)?.exclusive_ids || []).includes(i.id));
+      if (ex.length) w.push(t("preExcl", { n: who, x: ex.map(nm).join(", ") }));
+      const cult = items.filter((x) => s.items.find((o) => o.id === x)?.kind === "culture");
+      if (i.kind === "culture" && s.max_culture_items && !cult.includes(i.id) && cult.length >= s.max_culture_items)
+        w.push(t("preMax", { n: who, c: cult.length, x: cult.map(nm).join(", "), m: s.max_culture_items }));
+    }
+    box.innerHTML = w.length ? `<div class="warnbox red"><b>⛔ ${t("preTitle")}</b><ul>${w.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "";
+  }, 400);
 }
 function personHtml(p, k, i) {
   const minor = p.age !== "" && Number(p.age) < 18, group = i.team_mode === "group_self";
   const canRemove = group ? FORM.people.length > i.group_min : FORM.people.length > 1;
   return `<div class="person"><div class="ph"><span><span class="av">${k + 1}</span>${k === 0 ? t("me") : esc(p.name || "")}</span>${canRemove ? `<button class="btn s sm" data-nobusy onclick="FORM.people.splice(${k},1);drawForm()">${t("remove")}</button>` : ""}</div>
-    <label>${t("name")}</label><input value="${esc(p.name)}" oninput="FORM.people[${k}].name=this.value">
-    <div class="g2"><div><label>${t("age")}</label><input type="number" inputmode="numeric" min="2" max="110" value="${p.age}" onchange="FORM.people[${k}].age=this.value;drawForm()"></div>
-      <div><label>${t("block")}</label><select onchange="FORM.people[${k}].block=this.value">${BLOCKS.map((b) => `<option ${p.block === b ? "selected" : ""}>${b}</option>`).join("")}</select></div></div>
-    <label>${t("gender")}</label><div class="seg">${[["M", t("male")], ["F", t("female")], ["O", t("other")]].map(([g, l]) => `<button class="${p.gender === g ? "on" : ""}" data-nobusy onclick="FORM.people[${k}].gender='${g}';drawForm()">${l}</button>`).join("")}</div>
-    <div class="g2"><div><label>${minor ? t("parentMob") : t("mobile")}</label><input inputmode="tel" value="${esc(minor ? p.parent_mobile : p.mobile)}" oninput="FORM.people[${k}].${minor ? "parent_mobile" : "mobile"}=this.value"></div>
-      <div><label>${t("flat")}</label><input value="${esc(p.flat || "")}" oninput="FORM.people[${k}].flat=this.value"></div></div>
+    <label>${t("name")}</label><input id="p${k}_name" value="${esc(p.name)}" autocomplete="off" oninput="FORM.people[${k}].name=this.value" onchange="preCheck()">
+    <label>${t("age")}</label><input id="p${k}_age" type="number" inputmode="numeric" min="2" max="110" value="${p.age}" style="max-width:140px" onchange="FORM.people[${k}].age=this.value;drawForm()">
+    <label>${t("gender")}</label><div class="seg" id="p${k}_gender">${[["M", t("male")], ["F", t("female")], ["O", t("other")]].map(([g, l]) => `<button class="${p.gender === g ? "on" : ""}" data-nobusy onclick="FORM.people[${k}].gender='${g}';drawForm()">${l}</button>`).join("")}</div>
+    <div class="g2"><div><label>${t("block")}</label><select id="p${k}_block" onchange="FORM.people[${k}].block=this.value;FORM.people[${k}].flat='';drawForm()">${BLOCKS.map((b) => `<option ${p.block === b ? "selected" : ""}>${b}</option>`).join("")}</select></div>
+      <div><label>${t("flat")}</label>${flatSel(p.block, p.flat, `p${k}_flat`, `onchange="FORM.people[${k}].flat=this.value;preCheck()"`)}</div></div>
+    <label>${minor ? t("parentMob") : t("mobile")}</label><input id="p${k}_mob" type="tel" inputmode="tel" maxlength="14" placeholder="98250 12345" value="${esc(minor ? p.parent_mobile : p.mobile)}" oninput="FORM.people[${k}].${minor ? "parent_mobile" : "mobile"}=this.value">
     ${i.team_mode === "team_draw" ? `<label class="cap"><input type="checkbox" ${p.captain ? "checked" : ""} onchange="FORM.people[${k}].captain=this.checked"> ⭐ ${t("captain")}</label>` : ""}</div>`;
 }
 async function submitReg() {
   const i = FORM.item;
-  for (const p of FORM.people) {
-    if (!p.name.trim() || p.age === "" || !p.gender) return drawForm(`${t("name")}, ${t("age")}, ${t("gender")}`);
-    if (Number(p.age) < 18 && !String(p.parent_mobile || "").trim()) return drawForm(t("parentMob"));
-    if (Number(p.age) >= 18 && !String(p.mobile || "").trim()) return drawForm(t("mobile"));
+  for (const [k, p] of FORM.people.entries()) {
+    const n = p.name.trim() || `${k + 1}`, age = Number(p.age);
+    if (!p.name.trim()) return fieldErr(`p${k}_name`, t("pName", { k: k + 1 }));
+    if (p.age === "" || !(age >= 2 && age <= 110)) return fieldErr(`p${k}_age`, t("pAge", { n }));
+    if (!p.gender) return fieldErr(`p${k}_gender`, t("pGender", { n }));
+    if (!String(p.flat || "").trim()) return fieldErr(`p${k}_flat`, t("pFlat", { n }));
+    if (age < 18 && !MOB_OK(p.parent_mobile)) return fieldErr(`p${k}_mob`, t("pParent", { n }));
+    if (age >= 18 && !MOB_OK(p.mobile)) return fieldErr(`p${k}_mob`, t("pMob", { n }));
   }
   const people = FORM.people.map((p) => ({ ...p, age: Number(p.age), mobile: Number(p.age) >= 18 ? p.mobile : "", parent_mobile: Number(p.age) < 18 ? p.parent_mobile : "" }));
   const { data, error } = await sb.rpc("ev_register", { p_item: i.id, p_entry_name: FORM.entry || null, p_people: people });
-  if (error) return drawForm(error.message);
+  if (error) {
+    // point at the field the server is talking about, when it names one
+    const [code, who] = String(error.hint || "").split("|"), k = FORM.people.findIndex((p) => p.name.trim() === who || String(FORM.people.indexOf(p) + 1) === who);
+    const fld = { needName: "name", needAge: "age", needGender: "gender", needFlat: "flat", badFlat: "flat", needBlock: "block", needMob: "mob", needParentMob: "mob" }[code];
+    if (fld && k >= 0) return fieldErr(`p${k}_${fld}`, E(error));
+    return drawForm(E(error));
+  }
   await loadAll();
   toast(data.status === "waitlist" ? t("wait") : t("done"));
   go("mine");
@@ -408,7 +496,7 @@ function renderMine() {
   b.innerHTML = payHtml() + MY.map((r) => { const i = itemById(r.item_id) || { game: "?", name: "", perf_fields: [] };
     const st = { confirmed: "ok", waitlist: "due", cancelled: "missed" }[r.status];
     return `<div class="card" style="${r.status === "cancelled" ? "opacity:.55" : ""}"><div style="display:flex;justify-content:space-between;gap:8px"><h3>${i.icon || ""} ${esc(gGame(i))} – ${esc(gName(i))}</h3><span class="chip ${st}">${t("status_" + r.status)}</span></div>
-      ${r.entry_name ? `<b>${esc(r.entry_name)}</b><br>` : ""}<span class="muted">${(r.people || []).map((p) => `${esc(p.name)} (${p.age}${p.gender}, ${esc(p.block)})${p.captain ? " ⭐" : ""}`).join(", ")}</span>
+      ${r.entry_name ? `<b>${esc(r.entry_name)}</b><br>` : ""}<span class="muted">${(r.people || []).map((p) => `${esc(p.name)} (${p.age}${p.gender}, ${esc(p.block)}${p.flat ? "-" + esc(p.flat) : ""})${p.captain ? " ⭐" : ""}`).join(", ")}</span>
       ${Number(r.fee_due) && r.status === "confirmed" ? `<p style="margin:8px 0 0;display:flex;gap:8px;align-items:center">${t("feeDue", { f: Number(r.fee_due) })} ${r.paid ? `<span class="chip ok">${t("st_paid")}</span>` : r.pay?.status === "submitted" ? `<span class="chip due">⏳ ${t("st_review")}</span>` : `<span class="chip missed">${t("st_topay")}</span>`}</p>` : ""}
       ${r.team ? `<p style="margin:6px 0 0">👥 ${t("team", { t: esc(r.team) })}</p>` : ""}
       ${(r.slots || []).length ? `<div style="margin-top:8px"><b>${t("yourTimes")}</b>${r.slots.map((s) => `<div class="sched">🕒 ${SSP.fmtDate(s.starts_at)} ${SSP.fmtTime(s.starts_at).slice(0, 5)} · ${esc(s.label || "")}</div>`).join("")}</div>` : ""}
@@ -477,11 +565,11 @@ async function submitPay(kind) {
     const { data: { user } } = await sb.auth.getUser(), blob = await shrink(PAY.file);
     path = `${user.id}/${Date.now()}.jpg`;
     const up = await sb.storage.from("ev-pay").upload(path, blob, { contentType: "image/jpeg", upsert: false });
-    if (up.error) return toast(up.error.message, "err");
+    if (up.error) return toast(E(up.error), "err");
   }
   const { error } = kind === "mp" ? await sb.rpc("mp_pay_submit", { p_bookings: Meal.due().map((r) => r.id), p_ref: ref, p_proof: path })
     : await sb.rpc("ev_pay_submit", { p_regs: dueRegs().map((r) => r.id), p_ref: ref, p_proof: path });
-  if (error) return toast(error.message, "err");
+  if (error) return toast(E(error), "err");
   if (PAY.url) URL.revokeObjectURL(PAY.url); PAY = { ref: "", file: null, url: null };
   await loadAll(); toast(t("payOk")); kind === "mp" ? Meal.go("passes") : go("mine");
 }
@@ -490,13 +578,13 @@ async function savePerf(id) {
   (i.perf_fields || []).forEach((k, x) => (perf[k] = document.getElementById(`pf_${id}_${x}`).value.trim()));
   const en = document.getElementById("en_" + id);
   const { error } = await sb.rpc("ev_save_perf", { p_reg: id, p_perf: perf, p_entry_name: en ? en.value : null });
-  if (error) return toast(error.message, "err");
+  if (error) return toast(E(error), "err");
   await loadAll(); toast("✓"); render();
 }
 async function cancelReg(id) {
   if (!confirm(t("sure"))) return;
   const { error } = await sb.rpc("ev_cancel", { p_reg: id });
-  if (error) return toast(error.message, "err");
+  if (error) return toast(E(error), "err");
   await loadAll(); render();
 }
 
@@ -504,7 +592,7 @@ async function cancelReg(id) {
 async function renderSched() {
   const b = document.getElementById("body"); b.innerHTML = `<div class="sk"></div><div class="sk"></div>`;
   const { data, error } = await sb.rpc("ev_schedule");
-  if (error) return (b.innerHTML = `<div class="card err">${esc(error.message)}</div>`);
+  if (error) return (b.innerHTML = `<div class="card err">${esc(E(error))}</div>`);
   if (!data.length) return (b.innerHTML = `<div class="card empty"><div class="big">⏱️</div>${t("noSched")}</div>`);
   const mineNames = new Set(MY.flatMap((r) => (r.people || []).map((p) => p.name.toLowerCase())));
   const day = (d) => new Date(d).toLocaleDateString(L === "gu" ? "gu-IN" : "en-IN", { timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "short" });

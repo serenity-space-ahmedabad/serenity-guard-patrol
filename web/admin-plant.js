@@ -214,7 +214,7 @@ VIEWS.plantSetup = async (m) => {
 const rowVals = (btn) => { const tr = btn.closest("tr"), o = {}; tr.querySelectorAll("[data-k]").forEach((el) => { o[el.dataset.k] = el.type === "checkbox" ? el.checked : el.value; }); return [tr.dataset.id, o]; };
 async function plantSaveEq(btn) {
   const [id, o] = rowVals(btn);
-  if (!o.code.trim() || !o.name.trim()) return toast("Code and name are needed", "err");
+  if (!o.code.trim() || !o.name.trim()) return toast("Please enter the code and the name to continue.", "err");
   const row = { code: o.code.trim().toUpperCase(), name: o.name.trim(), name_hi: o.name_hi.trim() || null, name_gu: o.name_gu.trim() || null, kind: o.kind,
     checkpoint_id: o.checkpoint_id || null, photo_required: o.photo_required, sound_check: o.sound_check, amp_check: o.amp_check, amp_expected: o.amp_expected === "" ? null : Number(o.amp_expected), amp_tol_pct: o.amp_tol_pct === "" ? 25 : Number(o.amp_tol_pct), baseline_db: o.baseline_db === "" ? null : Number(o.baseline_db), sort: Number(o.sort) || 0, active: o.active };
   await q(sb.from("plant_equipment").update(row).eq("id", id)); toast("Saved"); plRefresh();
@@ -225,7 +225,7 @@ async function plantAddEq() {
 }
 async function plantSaveSlot(btn) {
   const [id, o] = rowVals(btn);
-  if (!o.label.trim() || !o.start_time) return toast("Name and time are needed", "err");
+  if (!o.label.trim() || !o.start_time) return toast("Please enter the name and the time to continue.", "err");
   await q(sb.from("plant_schedule").update({ label: o.label.trim(), start_time: o.start_time, active: o.active }).eq("id", id)); toast("Saved"); plRefresh();
 }
 async function plantAddSlot() { await q(sb.from("plant_schedule").insert({ label: "New round", start_time: "12:00" })); toast("Added – set the time and Save"); plRefresh(); }

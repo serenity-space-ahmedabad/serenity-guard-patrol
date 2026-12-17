@@ -118,7 +118,7 @@ VIEWS.evItems = async (m) => {
         <td><button class="btn xs" onclick="evEditItem('${i.id}')">✏️ Edit</button></td></tr>`).join("")}</tbody></table></div>` : ""}`;
 };
 async function evQuick(id, patch) { await q(sb.from("ev_items").update(patch).eq("id", id)); toast(patch.active === false ? "Switched off – hidden from residents" : patch.active ? "Switched on" : "Saved"); go("evItems"); }
-async function evQuickFee(id) { const v = Number(document.getElementById("qf_" + id).value); if (!(v >= 0)) return toast("Fee must be 0 or more", "err"); await evQuick(id, { fee: v }); }
+async function evQuickFee(id) { const v = Number(document.getElementById("qf_" + id).value); if (!(v >= 0)) return toast("The fee cannot be negative – enter 0 for free.", "err"); await evQuick(id, { fee: v }); }
 // ---- important dates (shown to residents in the "Dates" tab; ⭐ = big day with countdown)
 function evDatesCard() {
   const ds = EVC.dates || [];
@@ -147,7 +147,7 @@ function evGroupsCard() {
 }
 async function evSaveGroup(id) {
   const v = (k) => document.getElementById(k + "_" + id).value.trim(), n = (k) => (v(k) === "" ? null : Number(v(k)));
-  if (!v("gn")) return toast("Group name is needed", "err");
+  if (!v("gn")) return toast("Please enter the group name to continue.", "err");
   if (n("ga") != null && n("gb") != null && n("ga") > n("gb")) return toast("'Age from' must be less than 'Age to'", "err");
   await q(sb.from("ev_groups").update({ name: v("gn"), name_gu: v("gg") || null, gender: v("gx"), age_min: n("ga"), age_max: n("gb"), sort: n("go") || 0 }).eq("id", id));
   toast("Saved"); go("evItems");
@@ -168,7 +168,7 @@ async function evCopyGroups() {
 }
 async function evSaveDate(id) {
   const v = (k) => document.getElementById(k + "_" + id).value.trim();
-  if (!v("dd") || !v("dt")) return toast("Date and title are needed", "err");
+  if (!v("dd") || !v("dt")) return toast("Please enter the date and the title to continue.", "err");
   await q(sb.from("ev_dates").update({ on_date: v("dd"), end_date: v("de") || null, icon: v("di") || "📌", title: v("dt"), title_gu: v("dg") || null, time_text: v("dm") || null,
     note: v("dn") || null, note_gu: v("dq") || null, highlight: document.getElementById("dh_" + id).checked }).eq("id", id));
   toast("Saved"); go("evItems");
@@ -257,7 +257,7 @@ function evItemRow() {
   return row;
 }
 async function evSaveItem(id) {
-  const row = evItemRow(); if (!row.game || !row.name) return toast("Game and category are needed", "err");
+  const row = evItemRow(); if (!row.game || !row.name) return toast("Please enter the game and the category name to continue.", "err");
   const saved = id ? await q(sb.from("ev_items").update(row).eq("id", id).select().single()) : await q(sb.from("ev_items").insert(row).select().single());
   // keep "cannot also enter" the same in both directions
   for (const o of evItemsOf().filter((o) => o.id !== saved.id)) {
@@ -269,8 +269,8 @@ async function evSaveItem(id) {
 // one category per ticked group: the first group keeps this category, the others become copies
 async function evSplitItem(id) {
   const row = evItemRow(), gs = evGroupsOf().filter((g) => row.group_ids.includes(g.id));
-  if (!row.game) return toast("Game is needed", "err");
-  if (gs.length < 2) return toast("Tick at least two groups first", "err");
+  if (!row.game) return toast("Please enter the game name to continue.", "err");
+  if (gs.length < 2) return toast("Please tick at least two groups first.", "err");
   if (!confirm(`Create ${gs.length} separate categories of ${row.game}: ${gs.map((g) => g.name).join(", ")}?`)) return;
   const make = (g) => ({ ...row, name: g.name, name_gu: g.name_gu || null, group_ids: [g.id], gender: "any", age_min: null, age_max: null });
   if (id) await q(sb.from("ev_items").update(make(gs[0])).eq("id", id)); else await q(sb.from("ev_items").insert(make(gs[0])));
@@ -374,7 +374,7 @@ async function savePayCfg(back) {
   const v = (k) => document.getElementById(k).value.trim();
   const row = { pay_note: v("pyT") || null };
   if (MYROLE?.is_super) {
-    if (v("pyU") && !/^[A-Za-z0-9._-]{2,64}@[A-Za-z]{2,32}$/.test(v("pyU"))) return toast("UPI ID looks wrong (name@bank)", "err");
+    if (v("pyU") && !/^[A-Za-z0-9._-]{2,64}@[A-Za-z]{2,32}$/.test(v("pyU"))) return toast("The UPI ID looks wrong. It should look like name@bank, for example serenity@okhdfc.", "err");
     if (/[<>"'`\\]/.test(v("pyN"))) return toast("Payee name has characters that are not allowed", "err");
     const cur = (await sb.from("pay_config").select("*").maybeSingle()).data || {};
     if ((v("pyU") || null) !== (cur.pay_upi || null) && !confirm(`Change the UPI ID residents pay to?\n\n${cur.pay_upi || "–"}  →  ${v("pyU") || "–"}\n\nMake sure this is the society's own bank account.`)) return;

@@ -137,6 +137,33 @@
   .sc-timer { text-align:center; font-size:30px; font-weight:800; font-variant-numeric:tabular-nums; margin:6px 0; }
   .sc-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:10px; } .sc-row { margin:0 !important; }
   .sc-mini { display:grid; grid-template-columns:1fr auto; gap:2px 10px; margin-top:8px; font-size:15px; } .sc-mini b { text-align:right; font-variant-numeric:tabular-nums; } .sc-mini .win { font-weight:800; color:#166534; }
+/* ---- phones: compact header, sticky tabs, readable cards, full-screen forms ---- */
+  .tabbar { position:sticky; top:0; z-index:25; box-shadow:0 2px 8px rgba(15,23,42,.08); }
+  .secs, nav { scrollbar-width:none; scroll-behavior:smooth; } .secs::-webkit-scrollbar, nav::-webkit-scrollbar { display:none; }
+  .smt { display:none; } @media (max-width:700px) { .lg { display:none; } .smt { display:inline; } }
+  .swipe { display:none; font-size:12px; color:var(--muted); text-align:right; margin:-4px 0 6px; }
+  #toTop { position:fixed; right:14px; bottom:18px; width:46px; height:46px; border-radius:50%; border:0; background:#0f172a; color:#fff; font-size:20px; box-shadow:0 6px 18px rgba(0,0,0,.25); z-index:40; display:none; }
+  #toTop.show { display:block; }
+  @media (max-width:700px) {
+    header { flex-wrap:nowrap; gap:8px; padding:8px 12px; } header b { font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } header .clk { display:none; } header .chip { display:none; }
+    header a { font-size:12px !important; white-space:nowrap; } header button { padding:5px 8px; font-size:12px; }
+    .secs { padding:8px 10px; gap:6px; } .secs button { padding:8px 12px; font-size:13.5px; border-radius:9px; }
+    nav { padding:2px 6px 0; } nav button { padding:10px 10px; font-size:13.5px; }
+    input, select, textarea { font-size:16px !important; }      /* stops the phone zooming in when typing */
+    .row { gap:8px; } .row > * { flex:1 1 auto; } .row > .btn, .row > button { flex:0 1 auto; }
+    .card { padding:12px; border-radius:10px; } .card h3 { font-size:15px; }
+    .kpis { grid-template-columns:1fr 1fr; gap:8px; } .kpi { padding:10px; } .kpi .v { font-size:22px; }
+    .fgrid { grid-template-columns:1fr 1fr; gap:10px; } .fgrid > div:has(textarea), .fgrid > .full { grid-column:1 / -1; }
+    textarea { width:100%; box-sizing:border-box; }
+    .modal { padding:0; align-items:stretch; z-index:50; } .modal .box { max-height:none; height:100%; border-radius:0; padding:14px; }
+    .modal .factions { position:sticky; bottom:-14px; background:#fff; margin:14px -14px -14px; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); flex-wrap:wrap; z-index:2; }
+    .factions .btn { flex:1 1 40%; padding:12px 8px; font-size:15px; } .factions .btn:last-child { flex-basis:100%; order:-1; }
+    .btable td .tdv { flex:1; text-align:right; min-width:0; overflow-wrap:anywhere; }
+    .swipe.on { display:block; }
+    .btable td { min-height:24px; } .btable td > * { text-align:right; } .btable td::before { flex:0 0 auto; max-width:48%; }
+    .btable td:empty { display:none; }
+    .bar { min-width:60px; }
+  }
 .sw{position:relative;display:inline-block;width:44px;height:26px;cursor:pointer}.sw input{opacity:0;width:0;height:0}.sw span{position:absolute;inset:0;background:#cbd5e1;border-radius:26px;transition:.2s}.sw span:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}.sw input:checked+span{background:#16a34a}.sw input:checked+span:before{transform:translateX(18px)}
 </style>
 </head>
@@ -146,6 +173,7 @@
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/jsQR.js"></script>
 <script src="config.js"></script>
+<script src="errors.js"></script>
 <script src="common.js"></script>
 <script src="i18n.js"></script>
 <script>
@@ -156,7 +184,7 @@ let tab = (() => { try { return localStorage.getItem("ssp_admin_tab") || "today"
 const todayISO = () => SSP.isoDateIST(new Date());
 const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00+05:30"); d.setDate(d.getDate() + n); return SSP.isoDateIST(d); };
 const dayStart = (iso) => iso + "T00:00:00+05:30";
-const friendly = (e) => (e?.code === "23505" && /routes_unique_active/.test(e.message || "")) ? "A route with the same name, start date and start time already exists." : (e?.message || String(e));
+const friendly = (e) => (e?.code === "23505" && /routes_unique_active/.test(e.message || "")) ? "A route with the same name, start date and start time already exists." : SSPERR.msg(e, "en");
 const q = async (p) => { const { data, error } = await p; if (error) { toast(friendly(error), "err"); throw error; } return data; };
 const flagHtml = (fl) => (fl || []).map((f) => `<span class="flag ${["OLD_QR","UNKNOWN_QR"].includes(f) ? "f" : ""}" title="${esc(FLAG_TEXT[f] || f)}">${esc(FLAG_TEXT[f] || f)}</span>`).join("");
 const STATUS_TEXT = { completed:"Completed", partial:"Partly done", missed:"Missed", in_progress:"In progress", due:"Due now", upcoming:"Upcoming",
@@ -225,9 +253,11 @@ const SECTIONS_FOR = () => SECTIONS_ALL.filter((x) => canMod(x.mod)).map((x) => 
 let SECTIONS = [];
 const sectionOf = (t) => SECTIONS.find((s) => s.tabs.some(([k]) => k === t)) || SECTIONS[0];
 function shell() {
-  root.innerHTML = `<header><b>Serenity Society Management</b>${MYROLE?.is_super ? ' <span class="chip" style="margin-left:8px">Super admin</span>' : ""}<span class="sp"></span><a href="events.html" target="_blank" style="color:#bae6fd;text-decoration:none">🏠 Residents' app ↗</a>
+  root.innerHTML = `<header><b><span class="lg">Serenity Society Management</span><span class="smt">Serenity Admin</span></b>${MYROLE?.is_super ? ' <span class="chip" style="margin-left:8px">Super admin</span>' : ""}<span class="sp"></span><a href="events.html" target="_blank" style="color:#bae6fd;text-decoration:none">🏠 <span class="lg">Residents' app </span><span class="smt">Residents </span>↗</a>
       <span class="clk" id="clk"></span><span class="muted" style="color:#94a3b8">${esc(me.email)}</span><button onclick="logout()">Log out</button></header>
-    <div class="secs" id="secs"></div><nav id="nav"></nav><main id="main"></main><div id="toast"></div>`;
+    <div class="tabbar"><div class="secs" id="secs"></div><nav id="nav"></nav></div><main id="main"></main><div id="toast"></div>
+    <button id="toTop" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆</button>`;
+  addEventListener("scroll", () => document.getElementById("toTop")?.classList.toggle("show", scrollY > 900), { passive: true });
   setInterval(() => { const c = document.getElementById("clk"); if (c) c.textContent = "Server time " + fmtDateTime(SSP.serverNow()); }, 1000);
   go(tab);
 }
@@ -245,14 +275,39 @@ async function go(t) {
   document.getElementById("nav").innerHTML = sec.tabs.map(([k, l]) =>
     `<button class="${k === t ? "on" : ""}" onclick="go('${k}')">${l}${k === "review" && pending.count ? `<span class="badge">${pending.count}</span>` : ""}</button>`).join("");
   const m = document.getElementById("main"); m.innerHTML = `<div class="empty">Loading…</div>`;
-  try { await VIEWS[t](m); } catch (e) { m.innerHTML = `<div class="empty">Could not load: ${esc(e.message || e)}</div>`; }
+  try { await VIEWS[t](m); } catch (e) { m.innerHTML = `<div class="empty">Could not load this page: ${esc(friendly(e))}</div>`; }
+  tidy(m);
+  document.querySelector("#secs button.on")?.scrollIntoView({ inline: "center", block: "nearest" });
+  document.querySelector("#nav button.on")?.scrollIntoView({ inline: "center", block: "nearest" });
 }
 function modal(html) {
   const el = document.createElement("div"); el.className = "modal";
   el.innerHTML = `<div class="box">${html}</div>`;
   el.onclick = (e) => { if (e.target === el) el.remove(); };
-  document.body.appendChild(el); return el;
+  document.body.appendChild(el); tidy(el); return el;
 }
+// phone layout helpers, run after every page / form is drawn:
+//  * card tables (.btable) get each value's column name as its label
+//  * wide tables get a "swipe" hint
+function tidy(root) {
+  root.querySelectorAll("table.btable").forEach((tb) => {
+    const heads = [...tb.querySelectorAll("thead th")].map((th) => th.textContent.trim());
+    if (!heads.length) return;
+    tb.querySelectorAll("tbody tr").forEach((tr) => { let c = 0;
+      [...tr.children].forEach((td) => { if (!td.hasAttribute("data-l") && heads[c]) td.setAttribute("data-l", heads[c]); c += Number(td.getAttribute("colspan") || 1); }); });
+  });
+  if (innerWidth <= 700) root.querySelectorAll("table.btable td").forEach((td) => {   // keep a cell's several lines together on the right of its label
+    if (td.childNodes.length > 1 && !td.querySelector(":scope > .tdv") && !td.classList.contains("gact")) { const w = document.createElement("span"); w.className = "tdv"; while (td.firstChild) w.appendChild(td.firstChild); td.appendChild(w); }
+  });
+  if (innerWidth > 700) return;
+  root.querySelectorAll("table:not(.btable):not(.gtable)").forEach((tb) => {
+    const box = tb.parentElement; if (!box || box.dataset.sw) return;
+    if (tb.scrollWidth > box.clientWidth + 8) { box.dataset.sw = 1; const h = document.createElement("div"); h.className = "swipe on"; h.textContent = "← swipe sideways to see all columns →"; box.insertBefore(h, tb); }
+  });
+}
+// re-run when a page changes part of itself later (filters, live refresh)
+new MutationObserver((ms) => { if (ms.some((m) => [...m.addedNodes].some((n) => n.nodeType === 1 && (n.tagName === "TABLE" || n.querySelector?.("table"))))) { clearTimeout(window.__td); window.__td = setTimeout(() => tidy(document.body), 60); } })
+  .observe(document.documentElement, { childList: true, subtree: true });
 const closeModal = () => document.querySelectorAll(".modal").forEach((m) => m.remove());
 
 async function lookups() {
@@ -398,7 +453,7 @@ function cpPreview() {
                        : "Guards will see the name in Hindi and Gujarati automatically. You can correct it later with <b>Edit</b>.";
 }
 async function addCp() {
-  if (!cn.value.trim()) return toast("Enter a name", "err");
+  if (!cn.value.trim()) return toast("Please enter a name to continue.", "err");
   await q(sb.from("checkpoints").insert({ name: cn.value.trim(), area: ca.value.trim() || null, radius_m: +cr.value || 30 }));
   toast("Checkpoint added"); go("checkpoints");
 }
@@ -470,7 +525,7 @@ async function rekey(id) {
 }
 function printQr(ids) {
   const list = cache.cps.filter((c) => ids.includes(c.id));
-  if (!list.length) return toast("No checkpoints", "err");
+  if (!list.length) return toast("No checkpoints yet – please add a checkpoint first.", "err");
   const cards = list.map((c) => {
     const qr = qrcode(0, "M"); qr.addData("SSP1:" + c.qr_token); qr.make();
     return `<div class="c"><div class="h">SERENITY SPACE</div><div class="s">PATROL CHECKPOINT · પેટ્રોલ ચેકપોઇન્ટ</div>
@@ -649,9 +704,9 @@ function renderRouteDetail(m, sel, cps, guards, rcs, scheds) {
 }
 
 async function addRoute() {
-  if (!rnew.value.trim()) return toast("Enter a route name", "err");
-  if (!rstart.value || !rstartt.value) return toast("Choose a start date and time", "err");
-  if (rend.value && rend.value < rstart.value) return toast("End date is before start date", "err");
+  if (!rnew.value.trim()) return toast("Please enter a route name to continue.", "err");
+  if (!rstart.value || !rstartt.value) return toast("Please choose a start date and time to continue.", "err");
+  if (rend.value && rend.value < rstart.value) return toast("The end date is before the start date – please correct it.", "err");
   const dup = cache.routes.find((r) => r.active && r.name.trim().toLowerCase() === rnew.value.trim().toLowerCase() && r.start_date === rstart.value && hm(r.start_time) === rstartt.value);
   if (dup) return toast("A route with the same name, start date and start time already exists.", "err");
   const [r] = await q(sb.from("routes").insert({ name: rnew.value.trim(), start_date: rstart.value, start_time: rstartt.value, end_date: rend.value || null, media_mode: rmedia.value }).select());
@@ -660,10 +715,10 @@ async function addRoute() {
 }
 async function saveRoute(id) {
   const $ = (x) => document.getElementById(x), name = $("rn").value.trim(), sd = $("rs").value, ed = $("re").value, stt = $("rst").value || "00:00";
-  if (!name || !sd) return toast("Name and start date are required", "err");
+  if (!name || !sd) return toast("Please enter the name and the start date to continue.", "err");
   const dup = cache.routes.find((r) => r.id !== id && r.active && r.name.trim().toLowerCase() === name.toLowerCase() && r.start_date === sd && hm(r.start_time) === stt);
   if (dup) return toast("A route with the same name, start date and start time already exists.", "err");
-  if (ed && ed < sd) return toast("End date is before start date", "err");
+  if (ed && ed < sd) return toast("The end date is before the start date – please correct it.", "err");
   await q(sb.from("routes").update({ name, start_date: sd, start_time: stt, end_date: ed || null, media_mode: $("rm").value,
     name_hi: val("rt_hi"), name_gu: val("rt_gu") }).eq("id", id));
   toast("Details saved"); openRoute(id, "details");
@@ -716,7 +771,7 @@ function schedRows() {
 }
 async function addScheds() {
   const rows = schedRows();
-  if (!rows.length || !rows[0].days.length) return toast("Pick at least one day", "err");
+  if (!rows.length || !rows[0].days.length) return toast("Please pick at least one day to continue.", "err");
   if (rows.length > 48) return toast("Too many times — increase 'Every'", "err");
   await q(sb.from("schedules").insert(rows)); toast(`${rows.length} round time(s) added`); openRoute(window._route, "times");
 }

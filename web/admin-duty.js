@@ -71,7 +71,7 @@ async function saveDuty(btn) {
   const row = { due_time: v("due_time").value, icon: v("icon").value.trim() || "✅", title: v("title").value.trim(),
     title_hi: v("title_hi").value.trim() || null, title_gu: v("title_gu").value.trim() || null,
     notify: v("notify").checked, active: v("active").checked };
-  if (!row.due_time || !row.title) return toast("Time and English text are needed", "err");
+  if (!row.due_time || !row.title) return toast("Please enter the time and the English text to continue.", "err");
   if (tr.dataset.id) await q(sb.from("duty_tasks").update(row).eq("id", tr.dataset.id));
   else await q(sb.from("duty_tasks").insert({ ...row, sort: DUA.tasks.length + 1 }));
   toast(tr.dataset.id ? "Saved" : "Duty added"); go(tab);

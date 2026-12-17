@@ -12,7 +12,7 @@ async function mpLoad() {
   return MPC;
 }
 const mpFlatOpts = (blk, sel) => { const fl = (MPC.flats || []).filter((f) => f.block === blk).map((f) => f.flat).sort((a, b) => a - b); return fl.length ? fl.map((f) => `<option ${f === sel ? "selected" : ""}>${f}</option>`).join("") : ""; };
-const mpReason = (msg) => { const r = prompt(msg); if (r === null) return null; if (!r.trim()) { toast("A reason is needed", "err"); return null; } return r.trim(); };
+const mpReason = (msg) => { const r = prompt(msg); if (r === null) return null; if (!r.trim()) { toast("Please write the reason to continue.", "err"); return null; } return r.trim(); };
 const MP_MODE = { cash: "Cash", upi: "UPI", other: "Other", waived: "Waived" };
 const mpEv = (id) => MPC.events.find((e) => e.id === id) || {};
 const mpSessOf = (eid) => MPC.sessions.filter((s) => s.event_id === eid);
@@ -67,7 +67,7 @@ function mpPaidDlg(id) {
 }
 async function mpPaid() {
   const v = (k) => document.getElementById(k).value.trim(), ids = window._mpPayIds, a = { p_mode: v("mpPm"), p_ref: v("mpPr") || null, p_note: v("mpPn") || null, p_collected: v("mpPc") || null };
-  if ((a.p_mode === "other" || a.p_mode === "waived") && !a.p_note) return toast("Write a note for Other / Waived", "err");
+  if ((a.p_mode === "other" || a.p_mode === "waived") && !a.p_note) return toast("Please write a note (cheque no., bank, or reason for waiving) to continue.", "err");
   const r = ids.length === 1 ? await q(sb.rpc("mp_mark_paid", { p_booking: ids[0], ...a })) : await q(sb.rpc("mp_mark_paid_bulk", { p_bookings: ids, ...a }));
   closeModal(); toast(ids.length === 1 ? "Marked paid" : `${r.count} bookings marked paid`); go("mpBook");
 }
@@ -199,7 +199,7 @@ function mpStopCam() { if (MPSCAN?.stream) MPSCAN.stream.getTracks().forEach((t)
 const MP_RES = { given: ["✅ Give food", "#16a34a", "#dcfce7"], already_given: ["⛔ Already given", "#b91c1c", "#fee2e2"], unpaid: ["💳 Not paid", "#b45309", "#fef3c7"], cancelled: ["⛔ Cancelled", "#b91c1c", "#fee2e2"],
   wrong_session: ["⚠️ Not for this session", "#b45309", "#fef3c7"], not_found: ["❓ Not a valid pass", "#b91c1c", "#fee2e2"], booking: ["👨‍👩‍👧 Family pass", "#1d4ed8", "#dbeafe"] };
 async function mpScan(code) {
-  if (!MPS.session) return toast("Choose the session first", "err");
+  if (!MPS.session) return toast("Please choose the meal session first.", "err");
   if (/^SSMG:/.test(code || "")) { const g = await q(sb.rpc("mp_scan_group", { p_code: code.trim(), p_session: MPS.session })); mpShowGroup(g); if (navigator.vibrate) navigator.vibrate(g.dishes ? 60 : [80, 60, 80]); return mpCountRefresh(); }
   if (!code || (!/^SSMP:/.test(code) && !/^[A-Z0-9]{2,8}-[A-I][0-9]{1,4}-[A-Z0-9]{5}$/i.test(code.trim()))) { mpShow({ result: "not_found" }); return; }
   const r = await q(sb.rpc("mp_scan", { p_code: code.trim(), p_session: MPS.session })); r.scanned = /^SSMP:/.test(code); MPS.lastCode = code.trim(); mpShow(r);
@@ -326,10 +326,10 @@ async function mpSaveEv(id) {
     pkg_adult: n("pkg_adult"), pkg_child: n("pkg_child"), late_from: v("late_from") || null, late_extra: n("late_extra"), published: v("published") === "1",
     cancel_paid: v("cancel_paid"), cancel_until: v("cancel_until") || null, unpaid_cancel_days: v("unpaid_cancel_days") === "" ? null : n("unpaid_cancel_days") };
   if (row.cancel_paid === "until" && !row.cancel_until) return toast("Choose the date until which paid bookings can be cancelled", "err");
-  if (!row.name || !/^[A-Z0-9]{2,8}$/.test(row.code) || !row.open_date || !row.close_date) return toast("Name, short code (2–8 letters/digits) and booking dates are needed", "err");
+  if (!row.name || !/^[A-Z0-9]{2,8}$/.test(row.code) || !row.open_date || !row.close_date) return toast("Please enter the name, a short code (2–8 letters / digits) and the booking dates to continue.", "err");
   const sess = [...document.querySelectorAll("#mpSs .mpS")].map((tr, i) => ({ id: tr.dataset.id || null, date: tr.querySelector(".sD").value, meal: tr.querySelector(".sM").value, label: tr.querySelector(".sL").value.trim() || null, label_gu: tr.querySelector(".sG").value.trim() || null, time_text: tr.querySelector(".sT").value.trim() || null, sort: i }));
-  if (!sess.length || sess.some((s) => !s.date)) return toast("Add at least one session with a date", "err");
-  if (row.published && !sess.length) return toast("Add sessions before publishing", "err");
+  if (!sess.length || sess.some((s) => !s.date)) return toast("Please add at least one session with a date to continue.", "err");
+  if (row.published && !sess.length) return toast("Please add the meal sessions before publishing.", "err");
   const ev = id ? (await q(sb.from("mp_events").update(row).eq("id", id).select().single())) : await q(sb.from("mp_events").insert(row).select().single());
   const keep = sess.filter((s) => s.id).map((s) => s.id), old = mpSessOf(ev.id).filter((s) => !keep.includes(s.id));
   for (const s of old) { const { error } = await sb.from("mp_sessions").delete().eq("id", s.id); if (error) toast(`"${s.label || s.meal}" has bookings and was kept`, "err"); }

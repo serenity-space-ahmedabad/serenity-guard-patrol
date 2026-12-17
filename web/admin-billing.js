@@ -397,7 +397,7 @@ function blClose() {
 }
 async function blUpload(inp) {
   const f = inp.files[0]; if (!f) return;
-  if (f.size > 10 * 1024 * 1024) return toast("File is larger than 10 MB", "err");
+  if (f.size > 10 * 1024 * 1024) return toast("This file is larger than 10 MB – please choose a smaller file.", "err");
   const ext = (f.name.split(".").pop() || "jpg").toLowerCase().replace("jpeg", "jpg");
   const path = `${ymOf(BE.bill.bill_month)}/${BE.bill.id}_${Date.now()}.${ext}`;
   const { error } = await sb.storage.from("bills").upload(path, f, { contentType: f.type || (ext === "pdf" ? "application/pdf" : "image/jpeg") });
@@ -460,7 +460,7 @@ VIEWS.billRates = async (m) => {
 };
 async function blAddRate(hid) {
   const v = (k) => document.getElementById(k + "_" + hid).value.trim();
-  if (!v("nn") || v("nr") === "") return toast("Write the item and its rate", "err");
+  if (!v("nn") || v("nr") === "") return toast("Please enter the item and its rate to continue.", "err");
   await q(sb.from("bill_particulars").insert({ head_id: hid, name: v("nn"), unit: v("nu"), rate: Number(v("nr")), sort: 100 }));
   toast("Added"); go("billRates");
 }
@@ -507,7 +507,7 @@ async function blSaveHead(id) {
 }
 async function blAddHead() {
   const v = (k) => document.getElementById(k);
-  if (!v("nhName").value.trim() || !v("nhCode").value.trim()) return toast("Name and code are needed", "err");
+  if (!v("nhName").value.trim() || !v("nhCode").value.trim()) return toast("Please enter the name and the code to continue.", "err");
   const colors = ["#be185d", "#4d7c0f", "#b45309", "#1d4ed8", "#0f766e", "#9333ea"];
   await q(sb.from("bill_heads").insert({ name: v("nhName").value.trim(), code: v("nhCode").value.trim().toUpperCase(), icon: v("nhIcon").value.trim() || "🧾",
     per_block: v("nhBlock").checked, monthly: !v("nhBlock").checked, color: colors[BLC.heads.length % colors.length], sort: BLC.heads.length + 1 }));
@@ -521,7 +521,7 @@ async function blSaveVendor(id) {
 }
 async function blAddVendor() {
   const v = (k) => document.getElementById(k);
-  if (!v("nvName").value.trim()) return toast("Write the vendor name", "err");
+  if (!v("nvName").value.trim()) return toast("Please enter the vendor name to continue.", "err");
   await q(sb.from("bill_vendors").insert({ name: v("nvName").value.trim(), head_id: v("nvHead").value || null, phone: v("nvPhone").value.trim() || null }));
   toast("Vendor added"); go("billSetup");
 }

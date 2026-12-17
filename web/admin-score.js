@@ -53,8 +53,8 @@ function scTest(k) {
 async function scSaveCfg() {
   const cfg = scReadCfg(), full = SCORE.cfgOf({ score_cfg: cfg });
   for (const [k, src] of Object.entries(cfg.f)) { try { SCORE.compile(src); } catch (e) { return toast(`Formula "${k}": ${e.message}`, "err"); } }
-  if (Object.values(cfg.p).some((x) => !Number.isFinite(x) || x < 0)) return toast("Numbers must be 0 or more", "err");
-  if (full.tpl === "judges" && !SCORE.criteria(full).length) return toast("Add at least one criterion", "err");
+  if (Object.values(cfg.p).some((x) => !Number.isFinite(x) || x < 0)) return toast("Numbers cannot be negative – please enter 0 or more.", "err");
+  if (full.tpl === "judges" && !SCORE.criteria(full).length) return toast("Please add at least one judging criterion to continue.", "err");
   await q(sb.from("ev_items").update({ score_cfg: cfg }).eq("id", window._scCfg.id));
   closeModal(); toast("Scoring rules saved"); go(tab === "scSetup" ? "scSetup" : tab);
 }

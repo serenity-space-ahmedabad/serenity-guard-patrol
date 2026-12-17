@@ -202,7 +202,7 @@ function solarEditBlock(code) {
     if (row.kw_installed == null && row.panel_wp && row.panel_count) row.kw_installed = +(row.panel_wp * row.panel_count / 1000).toFixed(3);
     if (row.extra_capacity_kw == null && row.extra_capacity_text) { const m = row.extra_capacity_text.match(/[\d.]+/); if (m) row.extra_capacity_kw = Number(m[0]); }
     if (code) await q(sb.from("solar_blocks").update(row).eq("block", code));
-    else { const bl = (v("block") || "").toUpperCase(); if (!/^[A-Z]$/.test(bl)) return toast("Block must be one letter", "err"); await q(sb.from("solar_blocks").insert({ block: bl, ...row })); }
+    else { const bl = (v("block") || "").toUpperCase(); if (!/^[A-Z]$/.test(bl)) return toast("The block must be one letter (A to I).", "err"); await q(sb.from("solar_blocks").insert({ block: bl, ...row })); }
     closeModal(); toast("Saved"); solarRefresh();
   };
 }
@@ -235,7 +235,7 @@ async function solarCell(block, date) {
       <button class="btn" id="scSave">Save</button>${r ? `<button class="btn d" id="scDel">Delete reading</button>` : ""}<button class="btn s" onclick="closeModal()">Close</button></div></div>`);
   document.getElementById("scSave").onclick = async () => {
     const v = document.getElementById("scv").value;
-    if (v === "") return toast("Type the reading", "err");
+    if (v === "") return toast("Please type the meter reading to continue.", "err");
     await q(sb.rpc("admin_set_solar_reading", { p_block: block, p_date: date, p_kwh: Number(v), p_note: document.getElementById("scn").value }));
     closeModal(); toast("Saved"); solarRefresh();
   };

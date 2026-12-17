@@ -69,7 +69,7 @@ VIEWS.hkReview = async (m) => {
 };
 async function hkReview(id, v) {
   const note = (document.getElementById("rn_" + id)?.value || "").trim();
-  if (v !== "MET" && !note) return toast("Please write the reason", "err");
+  if (v !== "MET" && !note) return toast("Please write the reason to continue.", "err");
   await q(sb.from("hk_task_logs").update({ review: v, review_note: note || null, reviewed_by: me.id, reviewed_at: new Date().toISOString() }).eq("id", id));
   const el = document.getElementById("rv_" + id); if (el && HKA.filter === "unreviewed") el.remove(); else go("hkReview");
   toast("Saved");
@@ -200,7 +200,7 @@ VIEWS.hkTasks = async (m) => {
 };
 async function hkSaveTask(btn) {
   const [id, o] = rowVals(btn);
-  if (!o.code.trim() || !o.name.trim()) return toast("Code and task name are needed", "err");
+  if (!o.code.trim() || !o.name.trim()) return toast("Please enter the code and the task name to continue.", "err");
   await q(sb.from("hk_tasks").update({ code: o.code.trim().toUpperCase(), icon: o.icon.trim() || "🧹", name: o.name.trim(), name_gu: o.name_gu.trim() || null, name_hi: o.name_hi.trim() || null,
     frequency: o.frequency, per_block: o.per_block, photo_required: o.photo_required, sort: Number(o.sort) || 0, active: o.active }).eq("id", id));
   toast("Saved"); go("hkTasks");
@@ -227,12 +227,12 @@ VIEWS.hkWorkers = async (m) => {
 };
 async function hkSaveWorker(btn) {
   const [id, o] = rowVals(btn);
-  if (!o.name.trim()) return toast("Name is needed", "err");
+  if (!o.name.trim()) return toast("Please enter the name to continue.", "err");
   await q(sb.from("hk_workers").update({ name: o.name.trim(), name_gu: o.name_gu.trim() || null, name_hi: o.name_hi.trim() || null, kind: o.kind, sort: Number(o.sort) || 0, active: o.active }).eq("id", id));
   toast("Saved"); go("hkWorkers");
 }
 async function hkAddWorker() {
-  const name = document.getElementById("hkNw").value.trim(); if (!name) return toast("Type the name", "err");
+  const name = document.getElementById("hkNw").value.trim(); if (!name) return toast("Please type the name to continue.", "err");
   await q(sb.from("hk_workers").insert({ name, name_gu: document.getElementById("hkNwg").value.trim() || null, sort: 100 }));
   toast("Added"); go("hkWorkers");
 }
