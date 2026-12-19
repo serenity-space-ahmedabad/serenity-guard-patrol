@@ -293,6 +293,7 @@ async function evRegsData(itemIds) {
 const chunkE = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
 // game-wise tiles: one tile per category with entries, persons and places; tap a tile to see only that category
 function evRegTiles(items, regs) {
+  items = items.filter((i) => i.active);           // switched-off games are not shown
   const live = regs.filter((r) => r.status !== "cancelled"), games = [...new Set(items.map((i) => i.game))];
   if (!items.length) return "";
   return `<div class="card"><div class="ghead"><h3>📊 Registrations by game</h3>${EVS.item ? `<button class="btn s xs" onclick="EVS.item='';go('evRegs')">Show all games</button>` : ""}</div>

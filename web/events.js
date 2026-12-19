@@ -35,7 +35,10 @@ const TX = {
     members: "{a}–{b} members", solo: "Solo", closed: "Registration is closed", back: "⬅ Back", done: "Registered!", doneOk: "Registration successful!", doneT: "Registration successful", doneWaitT: "Added to the waiting list",
     doneWho: "{n} – {g}.", doneSee: "You can see it any time in the 'My entries' tab.", donePay: "Please pay the fee of ₹{f} from 'My entries'.", doneMore: "Register another person", wait: "Added to the waitlist – you get a place if someone cancels.",
     myNone: "You have not registered yet.", status_confirmed: "Confirmed", status_waitlist: "Waitlist", status_cancelled: "Cancelled", feeDue: "Fee ₹{f}", paid: "paid ✓", unpaid: "to pay",
-    details: "Performance details", saveDetails: "Save details", cancel: "Cancel registration", sure: "Cancel this registration?", team: "Your team: {t}",
+    details: "Performance details", saveDetails: "Save details", cancel: "Cancel registration", cancelS: "Cancel", edit: "Edit", saveChanges: "Save changes", edited: "Changes saved.",
+    editing: "You are editing your registration. Change the details and tap 'Save changes'. All rules are checked again.",
+    lockedNote: "Teams / match times are already made – please contact the committee to change this entry.", tapTile: "Tap a game to see full details.",
+    nCancelled: "{n} cancelled", details2: "Details", sure: "Cancel this registration?", team: "Your team: {t}",
     yourTimes: "Your time", noSched: "Schedule will appear here after registrations close.", who: "For", ages: "{a}–{b} years", agesFrom: "{a}+ years", agesTo: "up to {b} years", everyone: "everyone", boys: "boys / men", girls: "girls / women",
     brand: "Serenity Society Management", install: "Install the app on this phone", installSub: "Opens like an app from your home screen", installOutA: "Tap to open in Chrome, then install from there", installOutI: "Link copied – open it in Safari → Share → Add to Home Screen", linkCopied: "Link copied", me: "Me", child: "child", logout: "Log out", rulesShort: "Rules", hi: "Hello {n}",
     nSport: "Sports", nCult: "Culture", nDates: "Dates", nMine: "My entries", nSched: "Schedule", dTitle: "Important dates", dSub: "Everything you need to remember, in one place.",
@@ -78,7 +81,10 @@ const TX = {
     members: "{a}–{b} સભ્યો", solo: "એકલા", closed: "રજીસ્ટ્રેશન બંધ છે", back: "⬅ પાછળ", done: "રજીસ્ટર થઈ ગયું!", doneOk: "રજીસ્ટ્રેશન સફળ થયું!", doneT: "રજીસ્ટ્રેશન સફળ થયું", doneWaitT: "વેઇટિંગ લિસ્ટમાં ઉમેરાયું",
     doneWho: "{n} – {g}.", doneSee: "તમે તેને ક્યારેય પણ 'મારા નામ' ટેબમાં જોઈ શકો છો.", donePay: "₹{f} ની ફી 'મારા નામ' માંથી ભરો.", doneMore: "બીજી વ્યક્તિ રજીસ્ટર કરો", wait: "વેઇટિંગમાં ઉમેર્યું – કોઈ રદ કરશે તો જગ્યા મળશે.",
     myNone: "તમે હજી રજીસ્ટર કર્યું નથી.", status_confirmed: "કન્ફર્મ", status_waitlist: "વેઇટિંગ", status_cancelled: "રદ", feeDue: "ફી ₹{f}", paid: "ભરી ✓", unpaid: "ભરવાની બાકી",
-    details: "પ્રસ્તુતિની વિગત", saveDetails: "વિગત સેવ કરો", cancel: "રજીસ્ટ્રેશન રદ કરો", sure: "આ રજીસ્ટ્રેશન રદ કરવું છે?", team: "તમારી ટીમ: {t}",
+    details: "પ્રસ્તુતિની વિગત", saveDetails: "વિગત સેવ કરો", cancel: "રજીસ્ટ્રેશન રદ કરો", cancelS: "રદ કરો", edit: "ફેરફાર", saveChanges: "ફેરફાર સેવ કરો", edited: "ફેરફાર સેવ થઈ ગયા.",
+    editing: "તમે તમારું રજીસ્ટ્રેશન બદલી રહ્યા છો. વિગત બદલી 'ફેરફાર સેવ કરો' દબાવો. બધા નિયમો ફરી તપાસાશે.",
+    lockedNote: "ટીમ / મેચનો સમય નક્કી થઈ ગયો છે – આ એન્ટ્રી બદલવા કમિટીનો સંપર્ક કરો.", tapTile: "પૂરી વિગત જોવા રમત પર ટેપ કરો.",
+    nCancelled: "{n} રદ થયેલ", details2: "વિગત", sure: "આ રજીસ્ટ્રેશન રદ કરવું છે?", team: "તમારી ટીમ: {t}",
     yourTimes: "તમારો સમય", noSched: "રજીસ્ટ્રેશન બંધ થયા પછી સમયપત્રક અહીં દેખાશે.", who: "કોના માટે", ages: "{a}–{b} વર્ષ", agesFrom: "{a}+ વર્ષ", agesTo: "{b} વર્ષ સુધી", everyone: "બધા", boys: "છોકરા / પુરુષ", girls: "છોકરી / સ્ત્રી",
     brand: "સેરેનિટી સોસાયટી મેનેજમેન્ટ", install: "આ ફોનમાં એપ ઇન્સ્ટોલ કરો", installSub: "હોમ સ્ક્રીનથી એપની જેમ ખૂલશે", installOutA: "Chrome માં ખોલવા ટૅપ કરો, પછી ત્યાંથી ઇન્સ્ટોલ કરો", installOutI: "લિંક કૉપી થઈ – Safari માં ખોલો → Share → Add to Home Screen", linkCopied: "લિંક કૉપી થઈ", me: "હું", child: "બાળક", logout: "લૉગ આઉટ", rulesShort: "નિયમો", hi: "નમસ્તે {n}",
     nSport: "રમતો", nCult: "સાંસ્કૃતિક", nDates: "તારીખો", nMine: "મારા નામ", nSched: "સમયપત્રક", dTitle: "મહત્વની તારીખો", dSub: "યાદ રાખવાની બધી તારીખો એક જ જગ્યાએ.",
@@ -219,7 +225,7 @@ function drawNav() {
   const mine = MY.filter((r) => r.status !== "cancelled").length;
   document.getElementById("navIn").innerHTML = NAV.map(([k, e, l]) => `<button class="${TAB === k ? "on" : ""}" data-nobusy onclick="${k === "home" ? "openApp('home')" : `go('${k}')`}"><span class="e">${e}</span>${t(l)}${k === "mine" && mine ? `<span class="dot">${mine}</span>` : ""}</button>`).join("");
 }
-function go(k) { TAB = k; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+function go(k) { TAB = k; MINE_G = null; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
 function setBrand() {
   const el = document.getElementById("brand"); if (el) el.textContent = t("brand");
   document.getElementById("langBtn").textContent = L === "en" ? "ગુજ" : "EN"; document.documentElement.lang = L === "gu" ? "gu" : "en";
@@ -412,16 +418,17 @@ function drawForm0(msg) {
   const i = FORM.item, s = i.season, group = i.team_mode === "group_self", n = FORM.people.length;
   const left = Math.max(0, i.max_entries - i.taken);
   const b = document.getElementById("body"); b.classList.remove("rise"); void b.offsetWidth; if (!msg) b.classList.add("rise");
-  const D = FORM.done;
+  const D = FORM.editId ? null : FORM.done;
   b.innerHTML = `${D ? `<div class="okbox"><div class="okt">${D.wait ? "⏳" : "✅"} ${D.wait ? t("doneWaitT") : t("doneT")}</div>
       <div>${t("doneWho", { n: esc(D.who), g: esc(`${gGame(i)} – ${gName(i)}`) })}</div>
       <div style="margin-top:4px">${D.wait ? t("wait") : t("doneSee")}${D.fee ? " " + t("donePay", { f: D.fee }) : ""}</div>
       <div class="okb"><button class="btn sm" data-nobusy onclick="go('mine')">📋 ${t("nMine")}</button><button class="btn s sm" data-nobusy onclick="FORM.done=null;drawForm()">➕ ${t("doneMore")}</button></div></div>` : ""}
-    <div class="card"><button class="btn s sm" data-nobusy onclick="render()">${t("back")}</button>
+    ${FORM.editId ? `<p class="info" style="margin:0 0 12px">✏️ ${t("editing")}</p>` : ""}
+    <div class="card"><button class="btn s sm" data-nobusy onclick="${FORM.editId ? "FORM=null;TAB='mine';render()" : "render()"}">${t("back")}</button>
     <div style="display:flex;gap:12px;align-items:center;margin:14px 0 4px"><span class="logo" style="width:46px;height:46px;font-size:24px">${i.icon}</span><div><div class="muted" style="font-size:13px;font-weight:700">${esc(gGame(i))}</div><h2 style="margin:0">${esc(gName(i))}</h2></div></div>
     <p class="muted" style="margin:0">${whoText(i)} · ${feeText(i)} · <span class="${left ? "left" : "full"}">${left ? t("left", { n: left }) : t("full")}</span></p>
     ${i.team_mode === "team_draw" ? `<p class="info" style="margin-top:10px">👥 ${t("teamsByDraw")}</p>` : i.team_mode === "pair_draw" ? `<p class="info" style="margin-top:10px">👥 ${t("pairsByDraw")}</p>` : ""}
-    <details class="rr" open style="margin-top:12px"><summary class="sum">📝 ${t("rrTitle")}</summary><ol class="rules rrl">${regRules(i).map((x) => `<li>${esc(x)}</li>`).join("")}</ol></details>
+    <details class="rr" style="margin-top:12px"><summary class="sum">📝 ${t("rrTitle")}</summary><ol class="rules rrl">${regRules(i).map((x) => `<li>${esc(x)}</li>`).join("")}</ol></details>
     ${gRules(i) ? `<details style="margin-top:12px"><summary class="sum">📖 ${t("rules")}</summary><div class="rules">${esc(gRules(i))}</div></details>` : ""}
     ${!s.open ? `<p class="err">🔒 ${t("closed")}</p>` : `
     ${group && i.group_max > 1 ? `<label>${t("groupName")}</label><input value="${esc(FORM.entry)}" oninput="FORM.entry=this.value">` : ""}
@@ -429,7 +436,7 @@ function drawForm0(msg) {
     ${(group ? n < i.group_max : n < 6) ? `<button class="btn s" data-nobusy onclick="FORM.people.push(blankPerson(false));drawForm()">${group ? t("addMember") : t("addPerson")}</button>` : ""}
     ${remindHtml(i)}<div id="preBox"></div>
     ${msg ? `<p class="err">⚠️ ${esc(msg)}</p>` : ""}
-    <div class="stick"><button class="btn" onclick="submitReg()">✅ ${t("register")}${Number(i.fee) ? ` · ₹${i.fee_per === "entry" ? Number(i.fee) : Number(i.fee) * n}` : ""}</button></div>`}</div>`;
+    <div class="stick"><button class="btn" onclick="submitReg()">${FORM.editId ? `💾 ${t("saveChanges")}` : `✅ ${t("register")}`}${Number(i.fee) && !FORM.editId ? ` · ₹${i.fee_per === "entry" ? Number(i.fee) : Number(i.fee) * n}` : ""}</button></div>`}</div>`;
   if (s.open) preCheck();
 }
 function exclNames(i) { const s = i.season;
@@ -460,7 +467,7 @@ function preCheck() {
     const has = Object.fromEntries(data.map((x) => [x.k, x.items])), nm = (id) => { const o = s.items.find((x) => x.id === id); return o ? `${gGame(o)} – ${gName(o)}` : ""; }, w = [];
     for (const p of ppl) {
       const items = has[pkey(p)] || [], who = `${p.name.trim()} (${p.block}-${p.flat})`;
-      if (!i.multi_entry && items.includes(i.id)) w.push(t("preAlready", { n: who }));
+      if (!i.multi_entry && !FORM.editId && items.includes(i.id)) w.push(t("preAlready", { n: who }));
       const ex = items.filter((x) => (i.exclusive_ids || []).includes(x) || (s.items.find((o) => o.id === x)?.exclusive_ids || []).includes(i.id));
       if (ex.length) w.push(t("preExcl", { n: who, x: ex.map(nm).join(", ") }));
       const sg = sameGameOn(i) ? items.filter((x) => x !== i.id && !ex.includes(x) && sameGame(i, s.items.find((o) => o.id === x))) : [];
@@ -513,7 +520,8 @@ async function submitReg() {
     if (age >= 18 && !MOB_OK(p.mobile)) return fieldErr(`p${k}_mob`, t("pMob", { n }));
   }
   const people = FORM.people.map((p) => ({ ...p, age: Number(p.age), mobile: Number(p.age) >= 18 ? p.mobile : "", parent_mobile: Number(p.age) < 18 ? p.parent_mobile : "" }));
-  const { data, error } = await sb.rpc("ev_register", { p_item: i.id, p_entry_name: FORM.entry || null, p_people: people });
+  const { data, error } = FORM.editId ? await sb.rpc("ev_edit", { p_reg: FORM.editId, p_entry_name: FORM.entry || null, p_people: people })
+                                      : await sb.rpc("ev_register", { p_item: i.id, p_entry_name: FORM.entry || null, p_people: people });
   if (error) {
     // point at the field the server is talking about, when it names one
     const [code, who] = String(error.hint || "").split("|"), k = FORM.people.findIndex((p) => p.name.trim() === who || String(FORM.people.indexOf(p) + 1) === who);
@@ -521,6 +529,7 @@ async function submitReg() {
     if (fld && k >= 0) return fieldErr(`p${k}_${fld}`, E(error));
     return drawForm(E(error));
   }
+  if (FORM.editId) { const id = FORM.editId; await loadAll(); FORM = null; TAB = "mine"; MINE_G = mineKey(MY.find((x) => x.id === id) || { item_id: i.id }); render(); window.scrollTo({ top: 0 }); return toast("✓ " + t("edited")); }
   const who = FORM.people.map((p) => p.name.trim()).join(", ");
   await loadAll();
   openItem(i.id);                      // stay on this game, with a fresh empty form for the next person
@@ -530,10 +539,11 @@ async function submitReg() {
 }
 
 // ---------------- My entries ----------------
-function renderMine() {
-  const b = document.getElementById("body");
-  if (!MY.length) return (b.innerHTML = `<div class="card empty"><div class="big">📋</div>${t("myNone")}<button class="btn" style="margin-top:16px" onclick="go('sport')">🏅 ${t("nSport")}</button></div>`);
-  b.innerHTML = payHtml() + MY.map((r) => { const i = itemById(r.item_id) || { game: "?", name: "", perf_fields: [] };
+// one tile per game; tap a tile for full details. Edit / cancel are on the tile too.
+let MINE_G = null;
+const mineKey = (r) => { const i = itemById(r.item_id); return i ? `${r.season_id}|${String(i.game).toLowerCase()}` : "?|" + r.item_id; };
+const canEdit = (r) => r.status !== "cancelled" && !r.locked && itemById(r.item_id)?.season?.open;
+function mineCard(r) { const i = itemById(r.item_id) || { game: "?", name: "", perf_fields: [] };
     const st = { confirmed: "ok", waitlist: "due", cancelled: "missed" }[r.status];
     return `<div class="card" style="${r.status === "cancelled" ? "opacity:.55" : ""}"><div style="display:flex;justify-content:space-between;gap:8px"><h3>${i.icon || ""} ${esc(gGame(i))} – ${esc(gName(i))}</h3><span class="chip ${st}">${t("status_" + r.status)}</span></div>
       ${r.entry_name ? `<b>${esc(r.entry_name)}</b><br>` : ""}<span class="muted">${(r.people || []).map((p) => `${esc(p.name)} (${p.age}${p.gender}, ${esc(p.block)}${p.flat ? "-" + esc(p.flat) : ""})${p.captain ? " ⭐" : ""}`).join(", ")}</span>
@@ -544,7 +554,36 @@ function renderMine() {
         ${i.team_mode === "group_self" && (i.group_max > 1) ? `<label>${t("groupName")}</label><input id="en_${r.id}" value="${esc(r.entry_name || "")}">` : ""}
         ${(i.perf_fields || []).map((k, x) => `<label>${esc(k)}</label><input id="pf_${r.id}_${x}" value="${esc((r.perf || {})[k] || "")}">`).join("")}
         <button class="btn" onclick="savePerf('${r.id}')">${t("saveDetails")}</button></details>` : ""}
-      ${r.status !== "cancelled" ? `<button class="btn s" style="margin-top:12px;color:var(--red)" onclick="cancelReg('${r.id}')">${t("cancel")}</button>` : ""}</div>`; }).join("");
+      ${r.status !== "cancelled" ? `<div class="okb" style="margin-top:12px">${canEdit(r) ? `<button class="btn sm" data-nobusy onclick="openEdit('${r.id}')">✏️ ${t("edit")}</button>` : ""}<button class="btn s sm" style="color:var(--red)" onclick="cancelReg('${r.id}')">✖ ${t("cancel")}</button></div>${r.locked ? `<p class="muted" style="margin:8px 0 0">🔒 ${t("lockedNote")}</p>` : ""}` : ""}</div>`; }
+function renderMine() {
+  const b = document.getElementById("body");
+  if (!MY.length) return (b.innerHTML = `<div class="card empty"><div class="big">📋</div>${t("myNone")}<button class="btn" style="margin-top:16px" onclick="go('sport')">🏅 ${t("nSport")}</button></div>`);
+  const groups = {}; for (const r of MY) (groups[mineKey(r)] ||= []).push(r);
+  if (MINE_G && groups[MINE_G]) {
+    const rs = groups[MINE_G].slice().sort((x, z) => (x.status === "cancelled") - (z.status === "cancelled")), i = itemById(rs[0].item_id) || {};
+    return (b.innerHTML = `<button class="btn s sm" data-nobusy style="margin-bottom:12px" onclick="MINE_G=null;renderMine();scrollTo({top:0})">⬅ ${t("nMine")}</button>
+      <h2 style="margin:0 0 10px">${i.icon || ""} ${esc(gGame(i))}</h2>` + rs.map(mineCard).join(""));
+  }
+  MINE_G = null;
+  const keys = Object.keys(groups).sort((x, z) => groups[z].some((r) => r.status !== "cancelled") - groups[x].some((r) => r.status !== "cancelled"));
+  b.innerHTML = payHtml() + `<p class="muted" style="margin:0 0 10px">${t("tapTile")}</p><div class="mgrid">${keys.map((k) => {
+    const rs = groups[k], live = rs.filter((r) => r.status !== "cancelled"), i = itemById(rs[0].item_id) || { game: "?" }, nc = rs.length - live.length;
+    return `<div class="mtile ${live.length ? "" : "off"}" onclick="MINE_G='${k}';renderMine();scrollTo({top:0})">
+      <div class="mt-h"><span class="mt-i">${i.icon || "🏅"}</span><b>${esc(gGame(i))}</b></div>
+      ${live.map((r) => { const it = itemById(r.item_id) || {}, st = { confirmed: "ok", waitlist: "due" }[r.status];
+        return `<div class="mt-r"><div class="mt-c">${esc(gName(it))} <span class="chip ${st}">${t("status_" + r.status)}</span></div>
+          <div class="mt-p">${r.entry_name ? `<b>${esc(r.entry_name)}</b> · ` : ""}${(r.people || []).map((p) => esc(p.name)).join(", ")}</div>
+          <div class="mt-b" onclick="event.stopPropagation()">${canEdit(r) ? `<button class="btn sm" data-nobusy onclick="openEdit('${r.id}')">✏️ ${t("edit")}</button>` : r.locked ? `<span class="muted">🔒</span>` : ""}<button class="btn s sm" style="color:var(--red)" onclick="cancelReg('${r.id}')">✖ ${t("cancelS")}</button></div></div>`; }).join("")}
+      ${nc ? `<div class="muted" style="font-size:12px;margin-top:6px">${t("nCancelled", { n: nc })}</div>` : ""}
+      <div class="mt-more">${t("details2")} ›</div></div>`; }).join("")}</div>`;
+}
+// edit an existing registration with the same form (all rules are checked again on the server)
+function openEdit(id) {
+  const r = MY.find((x) => x.id === id), i = itemById(r.item_id); if (!i) return;
+  VIEW = i.id; window.scrollTo({ top: 0 });
+  FORM = { item: i, editId: id, entry: r.entry_name || "", people: (r.people || []).map((p) => ({ name: p.name || "", age: String(p.age ?? ""), gender: p.gender || "", block: p.block, flat: p.flat || "",
+    mobile: p.mobile || "", parent_mobile: p.parent_mobile || "", captain: !!p.captain })) };
+  drawForm();
 }
 // ---------------- UPI payment ----------------
 let PAY = { ref: "", file: null, url: null };
