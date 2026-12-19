@@ -30,7 +30,8 @@ const TX = {
     rrExcl: "People in {x} cannot enter this category (and the other way round).", rrMax: "One person can take part in at most {n} different cultural events.",
     rrMinor: "For anyone under 18, a parent's mobile number is needed.", rrPlaces: "Places: {m}. After that, new entries go on a waiting list.", rrClose: "Registration closes on {d}.",
     rrTeams: "Match timings and team details will be announced by the committee by {d}.", rrSlots: "Performance order and timings will be announced by the committee by {d}.", rrTimes: "Timings will be announced by the committee by {d}.", teamsByDraw: "Teams are made by the committee by draw.", pairsByDraw: "Pairs are made by the committee by draw.",
-    members: "{a}–{b} members", solo: "Solo", closed: "Registration is closed", back: "⬅ Back", done: "Registered!", wait: "Added to the waitlist – you get a place if someone cancels.",
+    members: "{a}–{b} members", solo: "Solo", closed: "Registration is closed", back: "⬅ Back", done: "Registered!", doneOk: "Registration successful!", doneT: "Registration successful", doneWaitT: "Added to the waiting list",
+    doneWho: "{n} – {g}.", doneSee: "You can see it any time in the 'My entries' tab.", donePay: "Please pay the fee of ₹{f} from 'My entries'.", doneMore: "Register another person", wait: "Added to the waitlist – you get a place if someone cancels.",
     myNone: "You have not registered yet.", status_confirmed: "Confirmed", status_waitlist: "Waitlist", status_cancelled: "Cancelled", feeDue: "Fee ₹{f}", paid: "paid ✓", unpaid: "to pay",
     details: "Performance details", saveDetails: "Save details", cancel: "Cancel registration", sure: "Cancel this registration?", team: "Your team: {t}",
     yourTimes: "Your time", noSched: "Schedule will appear here after registrations close.", who: "For", ages: "{a}–{b} years", agesFrom: "{a}+ years", agesTo: "up to {b} years", everyone: "everyone", boys: "boys / men", girls: "girls / women",
@@ -70,7 +71,8 @@ const TX = {
     rrMinor: "18 વર્ષથી નાના માટે માતા-પિતાનો મોબાઇલ નંબર જરૂરી છે.", rrPlaces: "જગ્યા: {m}. ત્યાર પછીની એન્ટ્રી વેઇટિંગ લિસ્ટમાં જશે.", rrClose: "રજીસ્ટ્રેશન {d} ના રોજ બંધ થશે.",
     rrTeams: "મેચનો સમય અને ટીમની વિગતો કમિટી {d} સુધીમાં જાહેર કરશે.", rrSlots: "રજૂઆતનો ક્રમ અને સમય કમિટી {d} સુધીમાં જાહેર કરશે.", rrTimes: "સમય કમિટી {d} સુધીમાં જાહેર કરશે.",
     register: "રજીસ્ટર કરો", rules: "નિયમો અને ફોર્મેટ", teamsByDraw: "ટીમો કમિટી ડ્રો દ્વારા બનાવશે.", pairsByDraw: "જોડીઓ કમિટી ડ્રો દ્વારા બનાવશે.",
-    members: "{a}–{b} સભ્યો", solo: "એકલા", closed: "રજીસ્ટ્રેશન બંધ છે", back: "⬅ પાછળ", done: "રજીસ્ટર થઈ ગયું!", wait: "વેઇટિંગમાં ઉમેર્યું – કોઈ રદ કરશે તો જગ્યા મળશે.",
+    members: "{a}–{b} સભ્યો", solo: "એકલા", closed: "રજીસ્ટ્રેશન બંધ છે", back: "⬅ પાછળ", done: "રજીસ્ટર થઈ ગયું!", doneOk: "રજીસ્ટ્રેશન સફળ થયું!", doneT: "રજીસ્ટ્રેશન સફળ થયું", doneWaitT: "વેઇટિંગ લિસ્ટમાં ઉમેરાયું",
+    doneWho: "{n} – {g}.", doneSee: "તમે તેને ક્યારેય પણ 'મારા નામ' ટેબમાં જોઈ શકો છો.", donePay: "₹{f} ની ફી 'મારા નામ' માંથી ભરો.", doneMore: "બીજી વ્યક્તિ રજીસ્ટર કરો", wait: "વેઇટિંગમાં ઉમેર્યું – કોઈ રદ કરશે તો જગ્યા મળશે.",
     myNone: "તમે હજી રજીસ્ટર કર્યું નથી.", status_confirmed: "કન્ફર્મ", status_waitlist: "વેઇટિંગ", status_cancelled: "રદ", feeDue: "ફી ₹{f}", paid: "ભરી ✓", unpaid: "ભરવાની બાકી",
     details: "પ્રસ્તુતિની વિગત", saveDetails: "વિગત સેવ કરો", cancel: "રજીસ્ટ્રેશન રદ કરો", sure: "આ રજીસ્ટ્રેશન રદ કરવું છે?", team: "તમારી ટીમ: {t}",
     yourTimes: "તમારો સમય", noSched: "રજીસ્ટ્રેશન બંધ થયા પછી સમયપત્રક અહીં દેખાશે.", who: "કોના માટે", ages: "{a}–{b} વર્ષ", agesFrom: "{a}+ વર્ષ", agesTo: "{b} વર્ષ સુધી", everyone: "બધા", boys: "છોકરા / પુરુષ", girls: "છોકરી / સ્ત્રી",
@@ -403,7 +405,12 @@ function drawForm0(msg) {
   const i = FORM.item, s = i.season, group = i.team_mode === "group_self", n = FORM.people.length;
   const left = Math.max(0, i.max_entries - i.taken);
   const b = document.getElementById("body"); b.classList.remove("rise"); void b.offsetWidth; if (!msg) b.classList.add("rise");
-  b.innerHTML = `<div class="card"><button class="btn s sm" data-nobusy onclick="render()">${t("back")}</button>
+  const D = FORM.done;
+  b.innerHTML = `${D ? `<div class="okbox"><div class="okt">${D.wait ? "⏳" : "✅"} ${D.wait ? t("doneWaitT") : t("doneT")}</div>
+      <div>${t("doneWho", { n: esc(D.who), g: esc(`${gGame(i)} – ${gName(i)}`) })}</div>
+      <div style="margin-top:4px">${D.wait ? t("wait") : t("doneSee")}${D.fee ? " " + t("donePay", { f: D.fee }) : ""}</div>
+      <div class="okb"><button class="btn sm" data-nobusy onclick="go('mine')">📋 ${t("nMine")}</button><button class="btn s sm" data-nobusy onclick="FORM.done=null;drawForm()">➕ ${t("doneMore")}</button></div></div>` : ""}
+    <div class="card"><button class="btn s sm" data-nobusy onclick="render()">${t("back")}</button>
     <div style="display:flex;gap:12px;align-items:center;margin:14px 0 4px"><span class="logo" style="width:46px;height:46px;font-size:24px">${i.icon}</span><div><div class="muted" style="font-size:13px;font-weight:700">${esc(gGame(i))}</div><h2 style="margin:0">${esc(gName(i))}</h2></div></div>
     <p class="muted" style="margin:0">${whoText(i)} · ${feeText(i)} · <span class="${left ? "left" : "full"}">${left ? t("left", { n: left }) : t("full")}</span></p>
     ${i.team_mode === "team_draw" ? `<p class="info" style="margin-top:10px">👥 ${t("teamsByDraw")}</p>` : i.team_mode === "pair_draw" ? `<p class="info" style="margin-top:10px">👥 ${t("pairsByDraw")}</p>` : ""}
@@ -457,12 +464,29 @@ function personHtml(p, k, i) {
   const canRemove = group ? FORM.people.length > i.group_min : FORM.people.length > 1;
   return `<div class="person"><div class="ph"><span><span class="av">${k + 1}</span>${k === 0 ? t("me") : esc(p.name || "")}</span>${canRemove ? `<button class="btn s sm" data-nobusy onclick="FORM.people.splice(${k},1);drawForm()">${t("remove")}</button>` : ""}</div>
     <label>${t("name")}</label><input id="p${k}_name" value="${esc(p.name)}" autocomplete="off" oninput="FORM.people[${k}].name=this.value" onchange="preCheck()">
-    <label>${t("age")}</label><input id="p${k}_age" type="number" inputmode="numeric" min="2" max="110" value="${p.age}" style="max-width:140px" onchange="FORM.people[${k}].age=this.value;drawForm()">
-    <label>${t("gender")}</label><div class="seg" id="p${k}_gender">${[["M", t("male")], ["F", t("female")], ["O", t("other")]].map(([g, l]) => `<button class="${p.gender === g ? "on" : ""}" data-nobusy onclick="FORM.people[${k}].gender='${g}';drawForm()">${l}</button>`).join("")}</div>
-    <div class="g2"><div><label>${t("block")}</label><select id="p${k}_block" onchange="FORM.people[${k}].block=this.value;FORM.people[${k}].flat='';drawForm()">${BLOCKS.map((b) => `<option ${p.block === b ? "selected" : ""}>${b}</option>`).join("")}</select></div>
-      <div><label>${t("flat")}</label>${flatSel(p.block, p.flat, `p${k}_flat`, `onchange="FORM.people[${k}].flat=this.value;preCheck()"`)}</div></div>
-    <label>${minor ? t("parentMob") : t("mobile")}</label><input id="p${k}_mob" type="tel" inputmode="tel" maxlength="14" placeholder="98250 12345" value="${esc(minor ? p.parent_mobile : p.mobile)}" oninput="FORM.people[${k}].${minor ? "parent_mobile" : "mobile"}=this.value">
+    <label>${t("age")}</label><input id="p${k}_age" type="number" inputmode="numeric" min="2" max="110" value="${p.age}" style="max-width:140px" oninput="setAge(${k},this.value)">
+    <label>${t("gender")}</label><div class="seg" id="p${k}_gender">${[["M", t("male")], ["F", t("female")], ["O", t("other")]].map(([g, l]) => `<button type="button" class="${p.gender === g ? "on" : ""}" data-nobusy onclick="setGender(${k},'${g}',this)">${l}</button>`).join("")}</div>
+    <div class="g2"><div><label>${t("block")}</label><select id="p${k}_block" onchange="setBlock(${k},this.value)">${BLOCKS.map((b) => `<option ${p.block === b ? "selected" : ""}>${b}</option>`).join("")}</select></div>
+      <div><label>${t("flat")}</label><span id="p${k}_flatw">${flatSel(p.block, p.flat, `p${k}_flat`, `onchange="FORM.people[${k}].flat=this.value;preCheck()"`)}</span></div></div>
+    <label id="p${k}_mobl">${minor ? t("parentMob") : t("mobile")}</label><input id="p${k}_mob" type="tel" inputmode="tel" maxlength="14" placeholder="98250 12345" value="${esc(minor ? p.parent_mobile : p.mobile)}" oninput="setMob(${k},this.value)">
     ${i.team_mode === "team_draw" ? `<label class="cap"><input type="checkbox" ${p.captain ? "checked" : ""} onchange="FORM.people[${k}].captain=this.checked"> ⭐ ${t("captain")}</label>` : ""}</div>`;
+}
+// change one field without redrawing the whole form (a redraw while a field has focus swallowed the next tap)
+const isMinor = (p) => p.age !== "" && Number(p.age) < 18;
+function setAge(k, v) {
+  const p = FORM.people[k], was = isMinor(p); p.age = v;
+  if (isMinor(p) !== was) { const l = document.getElementById(`p${k}_mobl`), m = document.getElementById(`p${k}_mob`);
+    if (l) l.textContent = isMinor(p) ? t("parentMob") : t("mobile"); if (m) m.value = (isMinor(p) ? p.parent_mobile : p.mobile) || ""; }
+}
+function setMob(k, v) { const p = FORM.people[k]; if (isMinor(p)) p.parent_mobile = v; else p.mobile = v; }
+function setGender(k, g, btn) {
+  FORM.people[k].gender = g;
+  btn.parentElement.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === btn));
+  btn.parentElement.classList.remove("bad"); btn.parentElement.nextElementSibling?.classList.contains("ferr") && btn.parentElement.nextElementSibling.remove();
+}
+function setBlock(k, b) {
+  const p = FORM.people[k]; p.block = b; p.flat = "";
+  const w = document.getElementById(`p${k}_flatw`); if (w) w.innerHTML = flatSel(b, "", `p${k}_flat`, `onchange="FORM.people[${k}].flat=this.value;preCheck()"`);
 }
 async function submitReg() {
   const i = FORM.item;
@@ -484,9 +508,12 @@ async function submitReg() {
     if (fld && k >= 0) return fieldErr(`p${k}_${fld}`, E(error));
     return drawForm(E(error));
   }
+  const who = FORM.people.map((p) => p.name.trim()).join(", ");
   await loadAll();
-  toast(data.status === "waitlist" ? t("wait") : t("done"));
-  go("mine");
+  openItem(i.id);                      // stay on this game, with a fresh empty form for the next person
+  FORM.done = { who, wait: data.status === "waitlist", fee: Number(data.fee) || 0 };
+  drawForm(); window.scrollTo({ top: 0, behavior: "smooth" });
+  toast(data.status === "waitlist" ? t("wait") : t("doneOk"));
 }
 
 // ---------------- My entries ----------------

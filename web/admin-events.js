@@ -290,10 +290,25 @@ async function evRegsData(itemIds) {
   return (await Promise.all(chunkE(itemIds, 80).map((c) => q(sb.from("ev_regs").select("*, ev_people(*)").in("item_id", c).order("created_at"))))).flat();
 }
 const chunkE = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
+// game-wise tiles: one tile per category with entries, persons and places; tap a tile to see only that category
+function evRegTiles(items, regs) {
+  const live = regs.filter((r) => r.status !== "cancelled"), games = [...new Set(items.map((i) => i.game))];
+  if (!items.length) return "";
+  return `<div class="card"><div class="ghead"><h3>📊 Registrations by game</h3>${EVS.item ? `<button class="btn s xs" onclick="EVS.item='';go('evRegs')">Show all games</button>` : ""}</div>
+    ${games.map((g) => { const its = items.filter((i) => i.game === g), rs = live.filter((r) => its.some((i) => i.id === r.item_id));
+      const ppl = rs.reduce((a, r) => a + r.ev_people.length, 0);
+      return `<div class="gtile"><div class="gt-h"><span>${its[0].icon || ""} <b>${esc(g)}</b></span><span class="muted">${rs.length} entries · ${ppl} persons</span></div><div class="gt-row">
+        ${its.map((i) => { const r = live.filter((x) => x.item_id === i.id), conf = r.filter((x) => x.status === "confirmed"), wait = r.length - conf.length,
+            p = r.reduce((a, x) => a + x.ev_people.length, 0), taken = i.team_mode === "group_self" ? conf.length : conf.reduce((a, x) => a + x.ev_people.length, 0), pct = Math.min(100, Math.round((taken / Math.max(1, i.max_entries)) * 100));
+          return `<button class="ctile ${EVS.item === i.id ? "on" : ""} ${i.active ? "" : "off"}" onclick="EVS.item='${i.id}';go('evRegs')">
+            <div class="ct-n">${esc(i.name)}${i.active ? "" : " · off"}</div><div class="ct-v">${r.length}</div><div class="ct-l">${i.team_mode === "group_self" ? "entries" : "players"}${i.team_mode === "group_self" ? ` · ${p} persons` : ""}</div>
+            <div class="bar" style="margin:6px 0 4px;min-width:0"><i style="width:${pct}%"></i></div><div class="ct-l">${taken} / ${i.max_entries} places${wait ? ` · <b style="color:var(--amber)">${wait} waiting</b>` : ""}</div></button>`; }).join("")}</div></div>`; }).join("")}</div>`;
+}
 VIEWS.evRegs = async (m) => {
   await evLoad(true);
-  const items = evItemsOf(), ids = EVS.item ? [EVS.item] : items.map((i) => i.id);
-  const [regs, profs] = await Promise.all([evRegsData(ids), q(sb.from("ev_profiles").select("*"))]);
+  const items = evItemsOf(), ids = items.map((i) => i.id);
+  const [all, profs] = await Promise.all([evRegsData(ids), q(sb.from("ev_profiles").select("*"))]);
+  const regs = EVS.item ? all.filter((r) => r.item_id === EVS.item) : all;
   const prof = Object.fromEntries(profs.map((p) => [p.user_id, p]));
   const qq = EVS.q.toLowerCase();
   const rows = regs.filter((r) => (!EVS.status || r.status === EVS.status) && (!EVS.block || r.ev_people.some((p) => p.block === EVS.block))
@@ -307,6 +322,7 @@ VIEWS.evRegs = async (m) => {
       <div><label>Block</label><select onchange="EVS.block=this.value;go('evRegs')"><option value="">All</option>${"ABCDEFGHI".split("").map((b) => `<option ${EVS.block === b ? "selected" : ""}>${b}</option>`).join("")}</select></div>
       <div><label>Search</label><input value="${esc(EVS.q)}" placeholder="name / mobile" onchange="EVS.q=this.value;go('evRegs')"></div>
       <span style="flex:1"></span><button class="btn s" onclick="evExportRegs()">⬇️ Excel</button></div></div>
+    ${evRegTiles(items, all)}
     <div class="kpis"><div class="kpi"><div class="v">${rows.length}</div><div class="l">Registrations</div></div><div class="kpi"><div class="v">${persons}</div><div class="l">Persons</div></div>
       <div class="kpi"><div class="v">₹${due}</div><div class="l">Fee due (confirmed)</div></div><div class="kpi ${paid < due ? "ka" : "kg"}"><div class="v">₹${paid}</div><div class="l">Fee received</div></div></div>
     <div class="card">${rows.length ? `<table class="btable"><thead><tr><th>Game</th><th>Entry / persons</th><th>Booked by</th><th>Status</th><th class="r">Fee</th><th>Details</th><th></th></tr></thead><tbody>
