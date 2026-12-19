@@ -107,7 +107,7 @@
   }
   .ghead { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; } .ghead h3 { margin:0; }
   .gadd { border:1px dashed var(--line); border-radius:12px; padding:14px; margin:10px 0 16px; background:var(--sbg); }
-  .fgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; }
+  .fgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(160px,100%), 1fr)); gap:12px; }
   .fgrid input, .fgrid select { width:100%; box-sizing:border-box; }
   .factions { display:flex; justify-content:flex-end; gap:10px; margin-top:14px; }
   .gact { white-space:nowrap; text-align:right; }
@@ -159,7 +159,7 @@
     .row { gap:8px; } .row > * { flex:1 1 auto; } .row > .btn, .row > button { flex:0 1 auto; }
     .card { padding:12px; border-radius:10px; } .card h3 { font-size:15px; }
     .kpis { grid-template-columns:1fr 1fr; gap:8px; } .kpi { padding:10px; } .kpi .v { font-size:22px; }
-    .fgrid { grid-template-columns:1fr 1fr; gap:10px; } .fgrid > div:has(textarea), .fgrid > .full { grid-column:1 / -1; }
+    .fgrid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; } .fgrid > div:has(textarea), .fgrid > .full { grid-column:1 / -1; }
     textarea { width:100%; box-sizing:border-box; }
     .modal { padding:0; align-items:stretch; z-index:50; } .modal .box { max-height:none; height:100%; border-radius:0; padding:14px; }
     .modal .factions { position:sticky; bottom:-14px; background:#fff; margin:14px -14px -14px; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); flex-wrap:wrap; z-index:2; }

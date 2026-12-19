@@ -92,6 +92,7 @@ VIEWS.evItems = async (m) => {
       <div><label>Registration</label><select id="esOpen"><option value="1" ${s.reg_open ? "selected" : ""}>Open</option><option value="0" ${s.reg_open ? "" : "selected"}>Closed</option></select></div>
       <div><label>Closes automatically at</label><input id="esClose" type="datetime-local" value="${s.reg_close_at ? new Date(new Date(s.reg_close_at).getTime() + 5.5 * 3600e3).toISOString().slice(0, 16) : ""}"></div>
       <div><label>Timings & team details announced by</label><input id="esDet" type="date" value="${s.details_by || ""}"></div>
+      <div><label>One category per game</label><select id="esOneG" title="Yes: a person can enter only one category of a game, e.g. Singing Solo OR Group"><option value="1" ${s.one_per_game !== false ? "selected" : ""}>Yes</option><option value="0" ${s.one_per_game === false ? "selected" : ""}>No</option></select></div>
       <div><label>Max different cultural events per person</label><input id="esMaxC" type="number" min="1" max="20" value="${s.max_culture_items ?? ""}" placeholder="no limit"></div>
       <div><label>Shown to residents</label><select id="esAct"><option value="1" ${s.active ? "selected" : ""}>Yes</option><option value="0" ${s.active ? "" : "selected"}>No (hidden)</option></select></div></div>
       <label style="margin-top:10px">Message to residents (timings, fee payment, contact)</label><textarea id="esInfo" rows="2" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px">${esc(s.info || "")}</textarea>
@@ -185,7 +186,7 @@ async function evNewSeason() {
 async function evSaveSeason() {
   const v = (k) => document.getElementById(k).value, c = v("esClose");
   await q(sb.from("ev_seasons").update({ name: v("esName").trim(), reg_open: v("esOpen") === "1", active: v("esAct") === "1", info: v("esInfo").trim() || null, name_gu: v("esNameGu").trim() || null, info_gu: v("esInfoGu").trim() || null,
-    reg_close_at: c ? new Date(c + ":00+05:30").toISOString() : null, max_culture_items: v("esMaxC") === "" ? null : Number(v("esMaxC")),
+    reg_close_at: c ? new Date(c + ":00+05:30").toISOString() : null, one_per_game: v("esOneG") !== "0", max_culture_items: v("esMaxC") === "" ? null : Number(v("esMaxC")),
     details_by: v("esDet") || null, reg_rules: v("esRR").trim() || null, reg_rules_gu: v("esRRGu").trim() || null }).eq("id", EVS.season));
   toast("Saved"); go("evItems");
 }

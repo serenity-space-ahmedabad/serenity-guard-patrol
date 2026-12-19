@@ -15,7 +15,7 @@ const TX = {
     preMax: "{n} is already in {c} different cultural events ({x}). One person can take part in at most {m}.",
     remTitle: "Before you register, please make sure:", remOnce: "Nobody in this form is already registered in this category (one entry per person).",
     remExcl: "Nobody in this form is already in {x} – a person can be in only one of them.", remMax: "Each person is in at most {m} different cultural events in total (count other family registrations too).",
-    remSame: "A person is matched by name + block + flat. The same name in a different flat is a different person.",
+    remSame: "A person is matched by first name + block + flat (titles like Dr / Mr / Mrs and middle names are ignored). The same name in a different flat is a different person.",
     login: "Log in", signup: "Create account", email: "Email", pass: "Password (min 6 letters)", forgot: "Forgot password?", haveAcc: "Already have an account? Log in", newAcc: "New here? Create account",
     resetSent: "Password reset link sent to your email", confirmMail: "Account created. Please open the email we sent and confirm, then log in.",
     profile: "Your details", profHelp: "Used as the contact for all your registrations.", name: "Full name", mobile: "Mobile", block: "Block", flat: "Flat no.", save: "Save",
@@ -27,6 +27,8 @@ const TX = {
     rrFree: "No fee – entry is free.", rrCash: "Fee ₹{f} per player – not paid in the app. Once your team is decided, your team captain will collect ₹{f} from every player and submit it to the committee.", cashFee: "₹{f} per player · paid to your captain", rrDraw: "Register each player separately. Teams of {n} are made by the committee by draw. You may offer to be captain.", rrPair: "Register each player separately. Pairs are made by the committee by draw.",
     rrGroup: "One registration per group of {a}–{b} members. Add every member with name, age and mobile.", rrSolo: "Solo entry – one person performs alone.", rrSoloSport: "Each player registers separately.",
     rrOnce: "One person can register only once in this category.", rrMulti: "One person may be in more than one entry of this category.",
+    rrGame: "One person can take part in only one category of {g}.", remGame: "Nobody in this form is already in another category of {g} (one category per game).",
+    preGame: "{n} is already in {x}. One person can take part only once in each game / event.",
     rrExcl: "People in {x} cannot enter this category (and the other way round).", rrMax: "One person can take part in at most {n} different cultural events.",
     rrMinor: "For anyone under 18, a parent's mobile number is needed.", rrPlaces: "Places: {m}. After that, new entries go on a waiting list.", rrClose: "Registration closes on {d}.",
     rrTeams: "Match timings and team details will be announced by the committee by {d}.", rrSlots: "Performance order and timings will be announced by the committee by {d}.", rrTimes: "Timings will be announced by the committee by {d}.", teamsByDraw: "Teams are made by the committee by draw.", pairsByDraw: "Pairs are made by the committee by draw.",
@@ -56,7 +58,7 @@ const TX = {
     preMax: "{n} પહેલેથી {c} અલગ સાંસ્કૃતિક કાર્યક્રમોમાં છે ({x}). એક વ્યક્તિ વધુમાં વધુ {m} માં ભાગ લઈ શકે.",
     remTitle: "રજીસ્ટર કરતાં પહેલાં ખાતરી કરો:", remOnce: "આ ફોર્મમાંની કોઈ વ્યક્તિ આ કેટેગરીમાં પહેલેથી રજીસ્ટર નથી (એક વ્યક્તિ – એક એન્ટ્રી).",
     remExcl: "આ ફોર્મમાંની કોઈ વ્યક્તિ પહેલેથી {x} માં નથી – એક વ્યક્તિ તેમાંથી ફક્ત એકમાં ભાગ લઈ શકે.", remMax: "દરેક વ્યક્તિ કુલ વધુમાં વધુ {m} અલગ સાંસ્કૃતિક કાર્યક્રમોમાં હોય (પરિવારના બીજા રજીસ્ટ્રેશન પણ ગણો).",
-    remSame: "વ્યક્તિ નામ + બ્લોક + ફ્લેટથી ઓળખાય છે. બીજા ફ્લેટમાં એ જ નામ હોય તો તે અલગ વ્યક્તિ ગણાય.",
+    remSame: "વ્યક્તિ પહેલું નામ + બ્લોક + ફ્લેટથી ઓળખાય છે (Dr / શ્રી / શ્રીમતી જેવા શબ્દો અને વચલું નામ ગણાતા નથી). બીજા ફ્લેટમાં એ જ નામ હોય તો તે અલગ વ્યક્તિ છે.",
     login: "લૉગ ઇન", signup: "એકાઉન્ટ બનાવો", email: "ઈમેલ", pass: "પાસવર્ડ (ઓછામાં ઓછા 6 અક્ષર)", forgot: "પાસવર્ડ ભૂલી ગયા?", haveAcc: "એકાઉન્ટ છે? લૉગ ઇન કરો", newAcc: "નવા છો? એકાઉન્ટ બનાવો",
     resetSent: "પાસવર્ડ બદલવાની લિંક ઈમેલ પર મોકલી છે", confirmMail: "એકાઉન્ટ બન્યું. ઈમેલ ખોલીને કન્ફર્મ કરો, પછી લૉગ ઇન કરો.",
     profile: "તમારી વિગત", profHelp: "તમારા બધા રજીસ્ટ્રેશન માટે સંપર્ક તરીકે વપરાશે.", name: "પૂરું નામ", mobile: "મોબાઇલ", block: "બ્લોક", flat: "ફ્લેટ નં.", save: "સેવ કરો",
@@ -67,6 +69,8 @@ const TX = {
     rrFree: "કોઈ ફી નથી – પ્રવેશ મફત છે.", rrCash: "ફી ₹{f} પ્રતિ ખેલાડી – એપમાં ભરવાની નથી. ટીમ નક્કી થયા પછી તમારી ટીમના કેપ્ટન દરેક ખેલાડી પાસેથી ₹{f} ઉઘરાવીને કમિટીને જમા કરાવશે.", cashFee: "₹{f} પ્રતિ ખેલાડી · કેપ્ટનને ચૂકવવાના", rrDraw: "દરેક ખેલાડી અલગ રજીસ્ટર કરે. {n} ખેલાડીની ટીમો કમિટી ડ્રો દ્વારા બનાવશે. તમે કેપ્ટન બનવાની ઇચ્છા જણાવી શકો.", rrPair: "દરેક ખેલાડી અલગ રજીસ્ટર કરે. જોડીઓ કમિટી ડ્રો દ્વારા બનાવશે.",
     rrGroup: "{a}–{b} સભ્યોના ગ્રુપ માટે એક જ રજીસ્ટ્રેશન. દરેક સભ્યનું નામ, ઉંમર અને મોબાઇલ ઉમેરો.", rrSolo: "સોલો – એક વ્યક્તિ એકલા રજૂઆત કરશે.", rrSoloSport: "દરેક ખેલાડી અલગ રજીસ્ટર કરે.",
     rrOnce: "એક વ્યક્તિ આ કેટેગરીમાં માત્ર એક જ વાર રજીસ્ટર કરી શકે.", rrMulti: "એક વ્યક્તિ આ કેટેગરીમાં એકથી વધુ એન્ટ્રીમાં ભાગ લઈ શકે.",
+    rrGame: "એક વ્યક્તિ {g} ની માત્ર એક જ કેટેગરીમાં ભાગ લઈ શકે.", remGame: "આ ફોર્મમાંની કોઈ વ્યક્તિ {g} ની બીજી કેટેગરીમાં પહેલેથી નથી (એક રમતમાં એક જ કેટેગરી).",
+    preGame: "{n} પહેલેથી {x} માં છે. એક વ્યક્તિ દરેક રમત / કાર્યક્રમમાં એક જ વાર ભાગ લઈ શકે.",
     rrExcl: "{x} માં ભાગ લેનાર આ કેટેગરીમાં ભાગ લઈ શકે નહીં (અને આનાથી ઊલટું પણ).", rrMax: "એક વ્યક્તિ વધુમાં વધુ {n} અલગ સાંસ્કૃતિક કાર્યક્રમોમાં ભાગ લઈ શકે.",
     rrMinor: "18 વર્ષથી નાના માટે માતા-પિતાનો મોબાઇલ નંબર જરૂરી છે.", rrPlaces: "જગ્યા: {m}. ત્યાર પછીની એન્ટ્રી વેઇટિંગ લિસ્ટમાં જશે.", rrClose: "રજીસ્ટ્રેશન {d} ના રોજ બંધ થશે.",
     rrTeams: "મેચનો સમય અને ટીમની વિગતો કમિટી {d} સુધીમાં જાહેર કરશે.", rrSlots: "રજૂઆતનો ક્રમ અને સમય કમિટી {d} સુધીમાં જાહેર કરશે.", rrTimes: "સમય કમિટી {d} સુધીમાં જાહેર કરશે.",
@@ -106,7 +110,9 @@ function fieldErr(id, text) {
     el.scrollIntoView({ behavior: "smooth", block: "center" }); if (el.focus && el.tagName !== "DIV") setTimeout(() => el.focus({ preventScroll: true }), 350); }
   toast(text, "err"); return false;
 }
-const pkey = (p) => `${String(p.name || "").trim().replace(/\s+/g, " ").toLowerCase()}|${String(p.block || "").trim().toUpperCase()}|${String(p.flat || "").trim()}`;
+// same rule as ev_pkey on the server: first name only, titles and punctuation ignored
+const NAME_TITLES = /^((dr|mr|mrs|ms|miss|shri|shree|smt|kumari|kum|master|er|adv|prof|ca) )+/;
+const pkey = (p) => `${String(p.name || "").replace(/'/g, "").toLowerCase().replace(/[!-@\[-`{-~\s]+/g, " ").trim().replace(NAME_TITLES, "").split(" ")[0]}|${String(p.block || "").trim().toUpperCase()}|${String(p.flat || "").trim()}`;
 function toast(m, kind) { const x = document.getElementById("toast"); x.textContent = m; x.className = (kind || "") + " show"; clearTimeout(x._t); x._t = setTimeout(() => (x.className = kind || ""), Math.min(9000, Math.max(3200, String(m).length * 70))); }
 // tactile feedback: ripple on every button / card tap, and a tiny vibration where supported
 document.addEventListener("pointerdown", (e) => {
@@ -373,6 +379,7 @@ function regRules(i) {
   else if (grp) out.push(i.group_max > 1 ? t("rrGroup", { a: i.group_min, b: i.group_max }) : t("rrSolo")); else out.push(t("rrSoloSport"));
   out.push(Number(i.fee) ? t("rrFee", { f: Number(i.fee), p: t(i.fee_per) }) : Number(i.cash_fee) ? t("rrCash", { f: Number(i.cash_fee) }) : t("rrFree"));
   out.push(i.multi_entry ? t("rrMulti") : t("rrOnce"));
+  if (sameGameOn(i)) out.push(t("rrGame", { g: gGame(i) }));
   const ex = (i.exclusive_ids || []).map((x) => s.items.find((o) => o.id === x)).concat(s.items.filter((o) => (o.exclusive_ids || []).includes(i.id))).filter(Boolean);
   const exN = [...new Set(ex.map((o) => `${gGame(o)} – ${gName(o)}`))];
   if (exN.length) out.push(t("rrExcl", { x: exN.join(", ") }));
@@ -427,9 +434,13 @@ function drawForm0(msg) {
 }
 function exclNames(i) { const s = i.season;
   return [...new Set((i.exclusive_ids || []).map((x) => s.items.find((o) => o.id === x)).concat(s.items.filter((o) => (o.exclusive_ids || []).includes(i.id))).filter(Boolean).map((o) => `${gGame(o)} – ${gName(o)}`))]; }
+// one category per game (season switch); only counts when the game has more than one category
+const sameGame = (a, b) => b && String(a.game).toLowerCase() === String(b.game).toLowerCase();
+const sameGameOn = (i) => i.season.one_per_game !== false && !i.multi_entry && i.season.items.some((o) => o.id !== i.id && sameGame(i, o));
 function remindHtml(i) {
   const s = i.season, ex = exclNames(i), li = [];
   if (!i.multi_entry) li.push(t("remOnce"));
+  if (sameGameOn(i)) li.push(t("remGame", { g: gGame(i) }));
   if (ex.length) li.push(t("remExcl", { x: ex.join(", ") }));
   if (i.kind === "culture" && s.max_culture_items) li.push(t("remMax", { m: s.max_culture_items }));
   if (!li.length) return "";
@@ -452,6 +463,8 @@ function preCheck() {
       if (!i.multi_entry && items.includes(i.id)) w.push(t("preAlready", { n: who }));
       const ex = items.filter((x) => (i.exclusive_ids || []).includes(x) || (s.items.find((o) => o.id === x)?.exclusive_ids || []).includes(i.id));
       if (ex.length) w.push(t("preExcl", { n: who, x: ex.map(nm).join(", ") }));
+      const sg = sameGameOn(i) ? items.filter((x) => x !== i.id && !ex.includes(x) && sameGame(i, s.items.find((o) => o.id === x))) : [];
+      if (sg.length) w.push(t("preGame", { n: who, x: sg.map(nm).join(", ") }));
       const cult = items.filter((x) => s.items.find((o) => o.id === x)?.kind === "culture");
       if (i.kind === "culture" && s.max_culture_items && !cult.includes(i.id) && cult.length >= s.max_culture_items)
         w.push(t("preMax", { n: who, c: cult.length, x: cult.map(nm).join(", "), m: s.max_culture_items }));
