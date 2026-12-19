@@ -150,6 +150,8 @@
   .swipe { display:none; font-size:12px; color:var(--muted); text-align:right; margin:-4px 0 6px; }
   #toTop { position:fixed; right:14px; bottom:18px; width:46px; height:46px; border-radius:50%; border:0; background:#0f172a; color:#fff; font-size:20px; box-shadow:0 6px 18px rgba(0,0,0,.25); z-index:40; display:none; }
   #toTop.show { display:block; }
+  .robar { background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a; border-radius:10px; padding:9px 12px; margin-bottom:12px; font-size:14px; }
+  body.ro .btn.d { display:none !important; }
   @media (max-width:700px) {
     header { flex-wrap:nowrap; gap:8px; padding:8px 12px; } header b { font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } header .clk { display:none; } header .chip { display:none; }
     header a { font-size:12px !important; white-space:nowrap; } header button { padding:5px 8px; font-size:12px; }
@@ -241,7 +243,32 @@ function adminLogin(msg) {
 const ALL_MODS = ["patrol", "solar", "plant", "housekeeping", "billing", "events", "scoring", "mealpass"];
 const MOD_LABEL = { patrol: "🛡️ Guard Patrol", solar: "☀️ Solar", plant: "🔧 Water Plant", housekeeping: "🧹 Housekeeping", billing: "🧾 Billing", events: "🏆 Events", scoring: "🥇 Scoring", mealpass: "🍽️ Meal Pass" };
 let MYROLE = null;
-const canMod = (m) => !m || (m === "super" ? MYROLE?.is_super : (MYROLE?.is_super || String(m).split("|").some((x) => (MYROLE?.modules || []).includes(x))));
+// see = edit or view-only access; edit = may change things
+const canMod = (m) => !m || (m === "super" ? MYROLE?.is_super : (MYROLE?.is_super || String(m).split("|").some((x) => (MYROLE?.modules || []).includes(x) || (MYROLE?.view_modules || []).includes(x))));
+const canEditMod = (m) => !m || (m === "super" ? MYROLE?.is_super : (MYROLE?.is_super || String(m).split("|").some((x) => (MYROLE?.modules || []).includes(x))));
+// ---- view-only mode: nothing can be changed from a page the admin may only see ----
+let RO = false;
+const RO_MSG = "You have view-only access here – you cannot change anything. Ask the chairman for edit access.";
+const READ_RPC = new Set(["is_admin", "my_role", "server_now", "solar_today", "hk_today", "plant_today", "duty_today", "ev_scoreboard", "ev_ref_names", "ev_ref_name", "ensure_rounds", "ev_catalog"]);
+const RO_ACT = /\b(save|add|new|delete|remove|confirm|approve|reject|mark|create|upload|generate|draw|refund|cancel|restore|give|record|reset|re-?key|edit|undo|publish|set|book|clear|import|apply|lock|unlock|send|paid|rename|move|start|stop|close|open registration|copy|fee)\b|💾|🗑|➕|✏️|^\s*✓\s*$/i;
+function roBlocked() { toast(RO_MSG, "err"); const e = { message: RO_MSG }; return e; }
+function installReadOnlyGuard() {
+  if (sb.__ro) return; sb.__ro = true;
+  const blocked = () => { const p = new Proxy(function () {}, { get: (_, k) => (k === "then" ? (res) => res({ data: null, error: roBlocked() }) : () => p) }); return p; };
+  const from0 = sb.from.bind(sb), rpc0 = sb.rpc.bind(sb);
+  sb.from = (t) => { const b = from0(t); if (!RO) return b; ["insert", "update", "upsert", "delete"].forEach((k) => (b[k] = blocked)); return b; };
+  sb.rpc = (name, args, o) => (RO && !READ_RPC.has(name) ? blocked() : rpc0(name, args, o));
+  if (sb.storage) { const st0 = sb.storage.from.bind(sb.storage); sb.storage.from = (b) => { const x = st0(b); if (RO) ["upload", "remove", "update", "move"].forEach((k) => (x[k] = blocked)); return x; }; }
+}
+function roHide(root) {
+  if (!RO || !root?.querySelectorAll) return;
+  root.querySelectorAll("button, .btn, input[type=checkbox], input[type=file]").forEach((b) => {
+    if (b.closest(".tabbar, header, .robar") || b.dataset.ro === "ok") return;
+    if (b.matches("input[type=checkbox], input[type=file]")) { b.disabled = true; return; }
+    if (b.classList.contains("d") || RO_ACT.test(b.textContent || "") || /save|add|del|remove|confirm|approve|reject|mark|cancel|refund|give|restore|book|upload|draw|undo|quick|copy|scdo|review/i.test(b.getAttribute("onclick") || "")) b.style.display = "none";
+  });
+}
+new MutationObserver((ms) => { if (RO) ms.forEach((m) => m.addedNodes.forEach((n) => n.nodeType === 1 && roHide(n.parentElement || n))); }).observe(document.documentElement, { childList: true, subtree: true });
 const SECTIONS_ALL = [
   { k: "patrol", mod: "patrol", label: "🛡️ Guard Patrol", tabs: [["today","Today"],["duties","📋 Daily duties"],["review","Review"],["checkpoints","Checkpoints & QR"],["routes","Routes & times"],["reports","Reports"]] },
   { k: "solar", mod: "solar", label: "☀️ Solar Panels", tabs: [["solar","Today & summary"],["solarCharts","📈 Analysis"],["solarReading","Meter Reading"],["solarGen","Daily Generation"],["solarPanels","Panel details"]] },
@@ -273,7 +300,8 @@ async function go(t) {
   if (!SECTIONS.length) { document.getElementById("main").innerHTML = `<div class="empty">No module is given to you yet. Ask the super admin.</div>`; return; }
   if (!VIEWS[t] || !SECTIONS.some((x) => x.tabs.some(([k]) => k === t))) t = SECTIONS[0].tabs[0][0];
   tab = t; try { localStorage.setItem("ssp_admin_tab", t); } catch (e) {}
-  const sec = sectionOf(t);
+  const sec = sectionOf(t), tmod = sec.tabs.find(([k]) => k === t)?.[2] || sec.mod;
+  RO = !!tmod && !canEditMod(tmod); installReadOnlyGuard(); document.body.classList.toggle("ro", RO);
   const pending = canMod("patrol") ? await sb.from("scans").select("id", { count:"exact", head:true }).is("reviewed_at", null)
     .or("status.eq.review,flags.ov.{OLD_QR,UNKNOWN_QR}").gte("scanned_at", new Date(Date.now() - 14 * 864e5).toISOString()) : { count: 0 };
   document.getElementById("secs").innerHTML = SECTIONS.map((x) =>
@@ -283,6 +311,7 @@ async function go(t) {
   const m = document.getElementById("main"); m.innerHTML = `<div class="empty">Loading…</div>`;
   try { await VIEWS[t](m); } catch (e) { m.innerHTML = `<div class="empty">Could not load this page: ${esc(friendly(e))}</div>`; }
   tidy(m);
+  if (RO) { m.insertAdjacentHTML("afterbegin", `<div class="robar">👁 <b>View only</b> – you can see this page but cannot change anything.</div>`); roHide(m); }
   document.querySelector("#secs button.on")?.scrollIntoView({ inline: "center", block: "nearest" });
   document.querySelector("#nav button.on")?.scrollIntoView({ inline: "center", block: "nearest" });
 }
@@ -895,9 +924,10 @@ VIEWS.solarSettings = async (m) => {
 };
 VIEWS.admins = async (m) => {
   const admins = await q(sb.from("admins").select("*").order("created_at"));
-  const box = (a, mod) => `<input type="checkbox" data-mod="${mod}" ${a.is_super || (a.modules || []).includes(mod) ? "checked" : ""} ${a.is_super ? "disabled" : ""}>`;
+  const lvl = (a, mod) => (a.is_super || (a.modules || []).includes(mod) ? "edit" : (a.view_modules || []).includes(mod) ? "view" : "");
+  const box = (a, mod) => `<select data-mod="${mod}" ${a.is_super ? "disabled" : ""} style="min-width:76px">${[["", "–"], ["view", "👁 View"], ["edit", "✏️ Edit"]].map(([v, l]) => `<option value="${v}" ${lvl(a, mod) === v ? "selected" : ""}>${l}</option>`).join("")}</select>`;
   m.innerHTML = `<div class="card"><h3>Committee admins and what they can see</h3>
-      <p class="help">Tick the modules each committee member looks after – they will see only those dashboards. The <b>super admin</b> sees and manages everything (logins, admins, society settings).</p>
+      <p class="help">For each module choose <b>✏️ Edit</b> (see and change), <b>👁 View</b> (see only – reports, registrations, payments, nothing can be changed) or <b>–</b> (hidden). The <b>super admin</b> sees and manages everything (logins, admins, society settings).</p>
       <table><thead><tr><th>Name</th><th>Email</th>${ALL_MODS.map((x) => `<th style="text-align:center">${MOD_LABEL[x]}</th>`).join("")}<th style="text-align:center">Super admin</th><th></th></tr></thead><tbody>
       ${admins.map((a) => `<tr data-id="${a.user_id}"><td><input data-k="name" value="${esc(a.name || "")}" style="width:150px"></td><td>${esc(a.email || "")}</td>
         ${ALL_MODS.map((x) => `<td style="text-align:center">${box(a, x)}</td>`).join("")}
@@ -906,15 +936,16 @@ VIEWS.admins = async (m) => {
       </tbody></table></div>
     <div class="grid2"><div class="card"><h3>Add committee admin</h3><div class="row"><div><label>Name</label><input id="an"></div><div><label>Email</label><input id="ae" type="email"></div>
       <div><label>Password (8+)</label><input id="ap" type="text"></div></div>
-      <div class="row" style="margin-top:8px">${ALL_MODS.map((x) => `<label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" class="newmod" value="${x}"> ${MOD_LABEL[x]}</label>`).join("")}</div>
+      <div class="row" style="margin-top:8px">${ALL_MODS.map((x) => `<label style="display:flex;gap:6px;align-items:center;font-weight:600">${MOD_LABEL[x]} <select class="newmod" data-mod="${x}"><option value="">–</option><option value="view">👁 View</option><option value="edit">✏️ Edit</option></select></label>`).join("")}</div>
       <button class="btn" style="margin-top:10px" onclick="addAdmin()">Add admin</button></div>
     <div class="card"><h3>Free up storage</h3><p class="help">Deletes photos/videos older than <b>media_retention_days</b> (Patrol rules). Records stay.</p>
       <button class="btn s" onclick="cleanup()">Delete old media now</button></div></div>`;
 };
 async function saveAdmin(btn) {
   const tr = btn.closest("tr"), id = tr.dataset.id;
-  const modules = [...tr.querySelectorAll("[data-mod]")].filter((x) => x.checked).map((x) => x.dataset.mod);
-  const row = { name: tr.querySelector('[data-k="name"]').value.trim(), modules, is_super: tr.querySelector('[data-k="is_super"]').checked };
+  const sel = [...tr.querySelectorAll("[data-mod]")];
+  const modules = sel.filter((x) => x.value === "edit").map((x) => x.dataset.mod), view_modules = sel.filter((x) => x.value === "view").map((x) => x.dataset.mod);
+  const row = { name: tr.querySelector('[data-k="name"]').value.trim(), modules, view_modules, is_super: tr.querySelector('[data-k="is_super"]').checked };
   await q(sb.from("admins").update(row).eq("user_id", id)); toast("Saved"); go("admins");
 }
 async function removeAdmin(id) { if (!confirm("Remove this committee admin? They will not be able to open the admin page.")) return; await q(sb.from("admins").delete().eq("user_id", id)); toast("Removed"); go("admins"); }
@@ -930,8 +961,12 @@ VIEWS.hkSettings = async (m) => {
 async function saveSetting(k) { await q(sb.from("app_settings").update({ value: document.getElementById("set_" + k).value.trim() }).eq("key", k)); toast("Saved"); }
 async function cleanup() { const r = await fn({ action:"cleanup_media" }); toast(`Deleted ${r.removed} file(s) older than ${r.older_than_days} days`); }
 async function addAdmin() {
-  const modules = [...document.querySelectorAll(".newmod")].filter((x) => x.checked).map((x) => x.value);
-  await fn({ action:"create_admin", name: an.value.trim(), email: ae.value.trim(), password: ap.value, modules }); toast("Admin added"); go("admins");
+  const sel = [...document.querySelectorAll(".newmod")], modules = sel.filter((x) => x.value === "edit").map((x) => x.dataset.mod), view_modules = sel.filter((x) => x.value === "view").map((x) => x.dataset.mod);
+  if (!modules.length && !view_modules.length) return toast("Choose View or Edit for at least one module.", "err");
+  const email = ae.value.trim();
+  await fn({ action:"create_admin", name: an.value.trim(), email, password: ap.value, modules });
+  if (view_modules.length) await q(sb.from("admins").update({ view_modules }).ilike("email", email));
+  toast("Admin added"); go("admins");
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
