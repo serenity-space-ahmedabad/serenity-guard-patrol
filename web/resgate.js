@@ -63,7 +63,8 @@ const Gate = (() => {
   }
   const waitingCount = () => (isMember() ? D.waiting.length : 0);
   // pilot: Gate shows only for the flats the committee chose (empty list = everyone)
-  const open = () => { const p = CAT.profile, l = D?.cfg?.pilot_flats || []; return !!p && (!l.length || l.includes(`${String(p.block).toUpperCase()}-${p.flat}`) || isMember()); };
+  // hidden unless the server said this flat may use it (no answer = hidden)
+  const open = () => { const p = CAT.profile; if (!p || !D?.cfg) return false; const l = D.cfg.pilot_flats || []; return isMember() || !l.length || l.includes(`${String(p.block).toUpperCase()}-${p.flat}`); };
   function nav() {
     const n = document.getElementById("nav"); n.style.display = ""; app.classList.remove("noNav");
     document.getElementById("navIn").innerHTML = [["home", "🏠", "home"], ["gate", "🚪", "gHome"], ["help", "🧹", "gHelp"], ["log", "📜", "gLog"], ["flat", "👨‍👩‍👧", "gFlat"]].map(([k, e, l]) =>
@@ -73,6 +74,7 @@ const Gate = (() => {
   async function render() {
     clearInterval(TICK); setBack();
     if (!D) await load();
+    if (!open()) { APP = "home"; localStorage.setItem("res_app", "home"); return openApp("home"); }
     nav();
     const p = CAT.profile;
     app.innerHTML = `<div class="hello"><span>${t("hi", { n: `<b style="color:var(--text)">${esc(p.name.split(" ")[0])}</b>` })} · ${esc(flatTxt())}</span><a href="#" onclick="renderProfile();return false">✏️ ${t("edit")}</a></div><div id="body" class="rise"></div>`;
@@ -281,7 +283,7 @@ const Gate = (() => {
     const u = new URL(location.href), g = u.searchParams.get("gate"), d = u.searchParams.get("do");
     if (!g) return false;
     history.replaceState(null, "", location.pathname);
-    await load(); GT2 = "gate";
+    await load(); if (!open()) return false; GT2 = "gate";
     if (d && g !== "home" && isMember()) { await sb.rpc("gate_decide", { p_visit: g, p_decision: d === "approve" ? "approve" : "deny" }); await load(); toast(t("gDone")); }
     go("gate"); return true;
   }
