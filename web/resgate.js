@@ -62,6 +62,8 @@ const Gate = (() => {
     return D;
   }
   const waitingCount = () => (isMember() ? D.waiting.length : 0);
+  // pilot: Gate shows only for the flats the committee chose (empty list = everyone)
+  const open = () => { const p = CAT.profile, l = D?.cfg?.pilot_flats || []; return !!p && (!l.length || l.includes(`${String(p.block).toUpperCase()}-${p.flat}`) || isMember()); };
   function nav() {
     const n = document.getElementById("nav"); n.style.display = ""; app.classList.remove("noNav");
     document.getElementById("navIn").innerHTML = [["home", "🏠", "home"], ["gate", "🚪", "gHome"], ["help", "🧹", "gHelp"], ["log", "📜", "gLog"], ["flat", "👨‍👩‍👧", "gFlat"]].map(([k, e, l]) =>
@@ -283,5 +285,5 @@ const Gate = (() => {
     if (d && g !== "home" && isMember()) { await sb.rpc("gate_decide", { p_visit: g, p_decision: d === "approve" ? "approve" : "deny" }); await load(); toast(t("gDone")); }
     go("gate"); return true;
   }
-  return { load, go, render, join, decide, cancelPass, form, create, keep, redraw: () => render(), close: () => { F = null; render(); }, findStaff, linkStaff, addStaff, removeStaff, member, alerts, fromLink, waiting: waitingCount, member_: () => D?.member };
+  return { load, go, render, join, decide, cancelPass, form, create, keep, redraw: () => render(), close: () => { F = null; render(); }, findStaff, linkStaff, addStaff, removeStaff, member, alerts, fromLink, waiting: waitingCount, open, member_: () => D?.member };
 })();

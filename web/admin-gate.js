@@ -26,6 +26,12 @@ VIEWS.gateBoard = async (m) => {
       <div class="kpi ${over.length ? "kr" : ""}"><div class="v">${over.length}</div><div class="l">Over ${b.cfg.overstay_hours} h inside</div></div>
       <div class="kpi ${waiting.length ? "ka" : ""}"><div class="v">${waiting.length}</div><div class="l">Waiting at gate</div></div>
       <div class="kpi ${pendN ? "ka" : ""}" style="cursor:pointer" onclick="GA.memSt='pending';go('gateMembers')"><div class="v">${pendN || 0}</div><div class="l">New members to approve</div></div></div>
+    <div class="card"><div class="ghead"><h3>🧪 Test as the guard</h3><span class="muted">Pilot flats: ${esc((b.cfg.pilot_flats || []).join(", ") || "all")} · Guards ${b.cfg.guards_enabled ? "can" : "cannot"} see the gate yet</span></div>
+      <div class="row"><div><label>Type</label><select id="gtK">${Object.entries(GA_KIND).filter(([k]) => k !== "staff").map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></div>
+        <div><label>Flat</label><input id="gtF" value="${esc((b.cfg.pilot_flats || [])[0] || "")}" placeholder="E-903" style="width:90px"></div>
+        <div><label>Name / company</label><input id="gtN" placeholder="Test visitor"></div>
+        <button class="btn" onclick="gaTestVisit()">🔔 Ask the flat</button>
+        <div><label>6-digit code</label><input id="gtC" inputmode="numeric" maxlength="6" style="width:110px"></div><button class="btn s" onclick="gaTestCode()">🔢 Use code</button></div></div>
     <div class="card"><div class="ghead"><h3>⏳ At the gate (${waiting.length})</h3><button class="btn s xs" onclick="go('gateBoard')">↻ Refresh</button></div>
       ${waiting.length ? `<table class="btable"><thead><tr><th>Visitor</th><th>Flat</th><th>Status</th><th>Since</th><th>On app</th></tr></thead><tbody>${waiting.map((v) => `<tr>
         <td>${gaPh(v.photo_path)} ${GA_KIND[v.kind]} <b>${esc(v.name || v.company || "")}</b>${v.company && v.name ? ` · ${esc(v.company)}` : ""}</td><td>${esc(v.block)}-${esc(v.flat)}</td>
@@ -37,6 +43,19 @@ VIEWS.gateBoard = async (m) => {
         <td>${esc(v.decided_name || GA_VIA[v.via] || "")}</td><td><button class="btn s xs" onclick="gaOut('${v.id}')">Mark out</button></td></tr>`).join("")}</tbody></table>` : `<p class="muted">Nobody inside.</p>`}</div>`;
   gaPhotos(m);
 };
+async function gaTestVisit() {
+  const k = document.getElementById("gtK").value, [bl, fl] = document.getElementById("gtF").value.trim().toUpperCase().split("-"), n = document.getElementById("gtN").value.trim() || "Test visitor";
+  const co = ["delivery", "cab"].includes(k);
+  await q(sb.rpc("gate_new_visit", { p_kind: k, p_name: co ? null : n, p_mobile: null, p_company: co ? n : null, p_vehicle: null, p_purpose: "Test", p_block: bl, p_flat: fl || "", p_photo: null }));
+  toast("Request sent to the flat"); go("gateBoard");
+}
+async function gaTestCode() {
+  const c = document.getElementById("gtC").value.trim();
+  const info = await q(sb.rpc("gate_code", { p_code: c, p_use: false, p_name: null, p_vehicle: null, p_photo: null }));
+  const who = info.type === "staff" ? `${info.name} (${info.kind}) – ${info.inside ? "mark OUT" : "mark IN"}` : `${info.kind} pass for ${info.block}-${info.flat}${info.name ? " – " + info.name : ""}`;
+  if (!confirm(`Valid: ${who}. Use it now?`)) return;
+  await q(sb.rpc("gate_code", { p_code: c, p_use: true, p_name: null, p_vehicle: null, p_photo: null })); toast("Done"); go("gateBoard");
+}
 async function gaOut(id) { await q(sb.rpc("gate_guard_set", { p_visit: id, p_status: "out", p_note: "Marked out by committee" })); toast("Marked out"); go("gateBoard"); }
 
 // ---------- entry-exit register ----------
@@ -135,6 +154,8 @@ VIEWS.gateSettings = async (m) => {
       <div><label>Show "Call the flat" after (seconds)</label><input id="gcC" type="number" min="10" max="600" value="${c.call_after_sec}"></div><div><label>Unanswered request closes after (minutes)</label><input id="gcW" type="number" min="5" max="240" value="${c.wait_expire_min}"></div>
       <div><label>"Leave at gate" for deliveries</label>${sel("gcL", c.allow_leave_at_gate, yn)}</div><div><label>Tell the flat when daily help comes in</label>${sel("gcN", c.notify_staff_entry, yn)}</div>
       <div><label>Residents can add their own daily help</label>${sel("gcR", c.resident_can_add_staff, yn)}</div><div><label>New members need approval</label>${sel("gcM", c.members_need_approval, yn)}</div></div>
+    <div class="fgrid" style="margin-top:10px"><div><label>Test flats (empty = all flats)</label><input id="gcPF" style="width:100%" value="${esc((c.pilot_flats || []).join(", "))}" placeholder="E-903, A-101"></div>
+      <div><label>Guards see the Gate screen</label>${sel("gcGE", c.guards_enabled, yn)}</div></div>
     <label>Delivery companies (comma separated)</label><input id="gcDC" style="width:100%" value="${esc((c.delivery_companies || []).join(", "))}">
     <label>Cab companies</label><input id="gcCC" style="width:100%" value="${esc((c.cab_companies || []).join(", "))}">
     <label>Visiting help types</label><input id="gcHC" style="width:100%" value="${esc((c.help_categories || []).join(", "))}">
@@ -145,6 +166,6 @@ async function gaSaveCfg() {
   const v = (id) => document.getElementById(id).value, list = (id) => v(id).split(",").map((x) => x.trim()).filter(Boolean);
   await q(sb.from("gate_config").update({ photo_guest: v("gcPG"), photo_delivery: v("gcPD"), photo_staff: v("gcPS"), overstay_hours: Number(v("gcO")) || 3, call_after_sec: Number(v("gcC")) || 60,
     wait_expire_min: Number(v("gcW")) || 30, allow_leave_at_gate: v("gcL") === "true", notify_staff_entry: v("gcN") === "true", resident_can_add_staff: v("gcR") === "true",
-    members_need_approval: v("gcM") === "true", delivery_companies: list("gcDC"), cab_companies: list("gcCC"), help_categories: list("gcHC"), staff_kinds: list("gcSK"), updated_at: new Date().toISOString() }).eq("id", 1));
+    members_need_approval: v("gcM") === "true", pilot_flats: list("gcPF").map((x) => x.toUpperCase()), guards_enabled: v("gcGE") === "true", delivery_companies: list("gcDC"), cab_companies: list("gcCC"), help_categories: list("gcHC"), staff_kinds: list("gcSK"), updated_at: new Date().toISOString() }).eq("id", 1));
   toast("Gate rules saved"); go("gateSettings");
 }

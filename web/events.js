@@ -299,7 +299,7 @@ function renderHome() {
     <div class="rise">${heroHtml(null)}
     ${evDue || mpDue ? `<button class="duebar" onclick="openApp('${evDue ? "events" : "meal"}','${evDue ? "mine" : "passes"}')">💳 ${t("dueBar", { n: evDue + mpDue })} <b>›</b></button>` : ""}
     <div class="tiles">
-      ${typeof Gate !== "undefined" ? tile({ icon: "🚪", name: t("tGate"), sub: t("tGateSub"), go: "openApp('gate')", c1: "#0f766e", c2: "#134e4a", badge: Gate.waiting() ? `🔔 ${Gate.waiting()}` : "", bad: Gate.waiting() }) : ""}
+      ${typeof Gate !== "undefined" && Gate.open() ? tile({ icon: "🚪", name: t("tGate"), sub: t("tGateSub"), go: "openApp('gate')", c1: "#0f766e", c2: "#134e4a", badge: Gate.waiting() ? `🔔 ${Gate.waiting()}` : "", bad: Gate.waiting() }) : ""}
       ${tile({ icon: "🏆", name: t("tEvents"), sub: t("tEventsSub"), go: "openApp('events','sport')", c1: "#ea580c", c2: "#9a3412", badge: evDue ? `💳 ${evDue}` : evMine ? `✓ ${evMine}` : "", bad: evDue })}
       ${tile({ icon: "🍽️", name: t("tMeal"), sub: t("tMealSub"), go: "openApp('meal')", c1: "#16a34a", c2: "#166534", badge: mpDue ? `💳 ${mpDue}` : mpPass ? `🎫 ${mpPass}` : "", bad: mpDue })}
       ${tile({ icon: "🗓️", name: t("nDates"), sub: t("tDatesSub"), go: "openApp('events','dates')", c1: "#2563eb", c2: "#1e3a8a" })}
