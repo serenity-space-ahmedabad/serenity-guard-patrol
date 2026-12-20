@@ -93,6 +93,7 @@ VIEWS.evItems = async (m) => {
       <div><label>Closes automatically at</label><input id="esClose" type="datetime-local" value="${s.reg_close_at ? new Date(new Date(s.reg_close_at).getTime() + 5.5 * 3600e3).toISOString().slice(0, 16) : ""}"></div>
       <div><label>Timings & team details announced by</label><input id="esDet" type="date" value="${s.details_by || ""}"></div>
       <div><label>One category per game</label><select id="esOneG" title="Yes: a person can enter only one category of a game, e.g. Singing Solo OR Group"><option value="1" ${s.one_per_game !== false ? "selected" : ""}>Yes</option><option value="0" ${s.one_per_game === false ? "selected" : ""}>No</option></select></div>
+      <div><label>Stage change-over between performances (min)</label><input id="esGap" type="number" min="0" max="30" value="${s.stage_gap_min ?? 2}"></div>
       <div><label>Max different cultural events per person</label><input id="esMaxC" type="number" min="1" max="20" value="${s.max_culture_items ?? ""}" placeholder="no limit"></div>
       <div><label>Shown to residents</label><select id="esAct"><option value="1" ${s.active ? "selected" : ""}>Yes</option><option value="0" ${s.active ? "" : "selected"}>No (hidden)</option></select></div></div>
       <label style="margin-top:10px">Message to residents (timings, fee payment, contact)</label><textarea id="esInfo" rows="2" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px">${esc(s.info || "")}</textarea>
@@ -186,7 +187,7 @@ async function evNewSeason() {
 async function evSaveSeason() {
   const v = (k) => document.getElementById(k).value, c = v("esClose");
   await q(sb.from("ev_seasons").update({ name: v("esName").trim(), reg_open: v("esOpen") === "1", active: v("esAct") === "1", info: v("esInfo").trim() || null, name_gu: v("esNameGu").trim() || null, info_gu: v("esInfoGu").trim() || null,
-    reg_close_at: c ? new Date(c + ":00+05:30").toISOString() : null, one_per_game: v("esOneG") !== "0", max_culture_items: v("esMaxC") === "" ? null : Number(v("esMaxC")),
+    reg_close_at: c ? new Date(c + ":00+05:30").toISOString() : null, one_per_game: v("esOneG") !== "0", stage_gap_min: Math.max(0, Math.min(30, Number(v("esGap")) || 0)), max_culture_items: v("esMaxC") === "" ? null : Number(v("esMaxC")),
     details_by: v("esDet") || null, reg_rules: v("esRR").trim() || null, reg_rules_gu: v("esRRGu").trim() || null }).eq("id", EVS.season));
   toast("Saved"); go("evItems");
 }
@@ -306,6 +307,35 @@ function evRegTiles(items, regs) {
             <div class="ct-n">${esc(i.name)}${i.active ? "" : " · off"}</div><div class="ct-v">${r.length}</div><div class="ct-l">${i.team_mode === "group_self" ? "entries" : "players"}${i.team_mode === "group_self" ? ` · ${p} persons` : ""}</div>
             <div class="bar" style="margin:6px 0 4px;min-width:0"><i style="width:${pct}%"></i></div><div class="ct-l">${taken} / ${i.max_entries} places${wait ? ` · <b style="color:var(--amber)">${wait} waiting</b>` : ""}</div></button>`; }).join("")}</div></div>`; }).join("")}</div>`;
 }
+// cultural program time from live registrations: confirmed entries × minutes per performance + change-over between them,
+// compared with the stage session time of the venue(s)
+const evHm = (t) => { const [h, mi] = String(t || "0:0").split(":").map(Number); return h * 60 + (mi || 0); };
+const minTxt = (n) => (n >= 60 ? `${Math.floor(n / 60)} h ${n % 60 ? (n % 60) + " min" : ""}` : `${n} min`).trim();
+function evCultTime(items, regs) {
+  const cult = items.filter((i) => i.active && i.kind === "culture"); if (!cult.length) return "";
+  const s = EVC.seasons.find((x) => x.id === EVS.season) || {}, gap = Number(s.stage_gap_min ?? 2);
+  const live = regs.filter((r) => r.status !== "cancelled");
+  const rows = cult.map((i) => { const c = live.filter((r) => r.item_id === i.id && r.status === "confirmed").length, w = live.filter((r) => r.item_id === i.id && r.status === "waitlist").length;
+    return { i, c, w, slot: Number(i.slot_min) || 0, max: Number(i.max_entries) || 0 }; });
+  const n = rows.reduce((a, x) => a + x.c, 0), perf = rows.reduce((a, x) => a + x.c * x.slot, 0), total = perf + Math.max(0, n - 1) * gap;
+  const nW = rows.reduce((a, x) => a + x.w, 0), withW = total + rows.reduce((a, x) => a + x.w * (x.slot + gap), 0);
+  const nMax = rows.reduce((a, x) => a + x.max, 0), full = rows.reduce((a, x) => a + x.max * x.slot, 0) + Math.max(0, nMax - 1) * gap;
+  const vids = [...new Set(cult.map((i) => i.venue_id).filter(Boolean))];
+  const sess = EVC.venues.filter((v) => vids.includes(v.id)).flatMap((v) => v.sessions || []);
+  const avail = sess.reduce((a, x) => a + Math.max(0, evHm(x.end) - evHm(x.start)), 0), left = avail - total, pct = avail ? Math.min(100, Math.round((total / avail) * 100)) : 0;
+  const when = sess.map((x) => `${x.date ? fmtDate(x.date) + " " : ""}${x.start}–${x.end}`).join(", ");
+  return `<div class="card"><div class="ghead"><h3>🎭 Cultural program time (live)</h3><span class="muted">${minTxt(gap)} change-over between performances</span></div>
+    <div class="kpis"><div class="kpi"><div class="v">${minTxt(total)}</div><div class="l">Needed now · ${n} performance${n === 1 ? "" : "s"}</div></div>
+      <div class="kpi"><div class="v">${avail ? minTxt(avail) : "–"}</div><div class="l">Stage time${when ? " · " + esc(when) : ""}</div></div>
+      <div class="kpi ${!avail ? "" : left < 0 ? "kr" : left < 15 ? "ka" : "kg"}"><div class="v">${avail ? (left < 0 ? "−" + minTxt(-left) : minTxt(left)) : "–"}</div><div class="l">${left < 0 ? "Over the stage time" : "Still free"}</div></div>
+      <div class="kpi"><div class="v">${minTxt(full)}</div><div class="l">If every place is filled (${nMax})</div></div></div>
+    ${avail ? `<div class="bar" style="margin:4px 0 10px"><i style="width:${pct}%;${left < 0 ? "background:var(--red)" : ""}"></i></div>` : ""}
+    ${nW ? `<p class="muted" style="margin:0 0 8px">With the ${nW} waiting entr${nW === 1 ? "y" : "ies"} it would be ${minTxt(withW)}.</p>` : ""}
+    <details><summary style="cursor:pointer;font-weight:700;padding:4px 0">Breakdown by category</summary><div style="overflow-x:auto"><table class="cmin"><thead><tr><th>Category</th><th class="r">Entries</th><th class="r">Min</th><th class="r">Total</th></tr></thead><tbody>
+      ${rows.map((x) => `<tr><td>${x.i.icon || ""} ${esc(x.i.game)} – ${esc(x.i.name)}</td><td class="r">${x.c}${x.w ? ` <span class="muted">+${x.w} waiting</span>` : ""}</td><td class="r">${x.slot}</td><td class="r"><b>${x.c * x.slot}</b></td></tr>`).join("")}
+      <tr><td>Change-over (${Math.max(0, n - 1)} × ${gap} min)</td><td></td><td></td><td class="r"><b>${Math.max(0, n - 1) * gap}</b></td></tr>
+      <tr><td><b>Total</b></td><td class="r"><b>${n}</b></td><td></td><td class="r"><b>${total}</b></td></tr></tbody></table></div></details></div>`;
+}
 VIEWS.evRegs = async (m) => {
   await evLoad(true);
   const items = evItemsOf(), ids = items.map((i) => i.id);
@@ -324,6 +354,7 @@ VIEWS.evRegs = async (m) => {
       <div><label>Block</label><select onchange="EVS.block=this.value;go('evRegs')"><option value="">All</option>${"ABCDEFGHI".split("").map((b) => `<option ${EVS.block === b ? "selected" : ""}>${b}</option>`).join("")}</select></div>
       <div><label>Search</label><input value="${esc(EVS.q)}" placeholder="name / mobile" onchange="EVS.q=this.value;go('evRegs')"></div>
       <span style="flex:1"></span><button class="btn s" onclick="evExportRegs()">⬇️ Excel</button></div></div>
+    ${evCultTime(items, all)}
     ${evRegTiles(items, all)}
     <div class="kpis"><div class="kpi"><div class="v">${rows.length}</div><div class="l">Registrations</div></div><div class="kpi"><div class="v">${persons}</div><div class="l">Persons</div></div>
       <div class="kpi"><div class="v">₹${due}</div><div class="l">Fee due (confirmed)</div></div><div class="kpi ${paid < due ? "ka" : "kg"}"><div class="v">₹${paid}</div><div class="l">Fee received</div></div></div>
