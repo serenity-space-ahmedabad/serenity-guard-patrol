@@ -331,10 +331,30 @@ function evCultTime(items, regs) {
       <div class="kpi"><div class="v">${minTxt(full)}</div><div class="l">If every place is filled (${nMax})</div></div></div>
     ${avail ? `<div class="bar" style="margin:4px 0 10px"><i style="width:${pct}%;${left < 0 ? "background:var(--red)" : ""}"></i></div>` : ""}
     ${nW ? `<p class="muted" style="margin:0 0 8px">With the ${nW} waiting entr${nW === 1 ? "y" : "ies"} it would be ${minTxt(withW)}.</p>` : ""}
+    ${evSlotTips(rows, avail ? left : null, gap)}
     <details><summary style="cursor:pointer;font-weight:700;padding:4px 0">Breakdown by category</summary><div style="overflow-x:auto"><table class="cmin"><thead><tr><th>Category</th><th class="r">Entries</th><th class="r">Min</th><th class="r">Total</th></tr></thead><tbody>
-      ${rows.map((x) => `<tr><td>${x.i.icon || ""} ${esc(x.i.game)} – ${esc(x.i.name)}</td><td class="r">${x.c}${x.w ? ` <span class="muted">+${x.w} waiting</span>` : ""}</td><td class="r">${x.slot}</td><td class="r"><b>${x.c * x.slot}</b></td></tr>`).join("")}
+      ${rows.map((x) => `<tr><td>${x.i.icon || ""} ${esc(x.i.game)} – ${esc(x.i.name)}</td><td class="r">${x.c}/${x.max}${x.w ? ` <span class="muted">+${x.w} waiting</span>` : ""}</td><td class="r">${x.slot}</td><td class="r"><b>${x.c * x.slot}</b></td></tr>`).join("")}
       <tr><td>Change-over (${Math.max(0, n - 1)} × ${gap} min)</td><td></td><td></td><td class="r"><b>${Math.max(0, n - 1) * gap}</b></td></tr>
       <tr><td><b>Total</b></td><td class="r"><b>${n}</b></td><td></td><td class="r"><b>${total}</b></td></tr></tbody></table></div></details></div>`;
+}
+// busy categories (waiting list) can get more places from the time left by quiet ones
+function evSlotTips(rows, left, gap) {
+  const busy = rows.filter((x) => x.w > 0), quiet = rows.filter((x) => x.max > 0 && x.c < x.max / 2);
+  if (!busy.length && !quiet.length) return "";
+  let spare = left ?? 0;
+  const tips = busy.map((x) => { const per = x.slot + gap, fit = left == null ? x.w : Math.max(0, Math.min(x.w, Math.floor(spare / Math.max(1, per)))); spare -= fit * per;
+    return `<div class="tiprow"><span>${x.i.icon || ""} <b>${esc(x.i.game)} – ${esc(x.i.name)}</b> is full (${x.c}/${x.max}) with <b>${x.w} waiting</b>.
+      ${fit ? `Time is free for ${fit} more (${fit * per} min).` : `<span style="color:var(--red)">No free stage time left.</span>`}</span>
+      <span class="tipb">${fit ? `<button class="btn xs" onclick="evOpenSlots('${x.i.id}', ${fit})">➕ Open ${fit} place${fit === 1 ? "" : "s"}</button>` : ""}<button class="btn s xs" onclick="evOpenSlots('${x.i.id}', 1)">➕ 1</button></span></div>`; }).join("");
+  return `<div class="tipbox"><b>💡 Move places to the busy events</b>
+    ${quiet.length ? `<p class="muted" style="margin:4px 0 8px">Few entries so far: ${quiet.map((x) => `${esc(x.i.game)} – ${esc(x.i.name)} (${x.c}/${x.max})`).join(", ")}. Their unused time can go to the events below.</p>` : ""}
+    ${tips || `<p class="muted" style="margin:4px 0 0">No waiting list yet. When an event fills up, residents still register on the waiting list and are confirmed automatically, oldest first, as soon as you open more places here.</p>`}</div>`;
+}
+async function evOpenSlots(id, n) {
+  const i = EVC.items.find((x) => x.id === id); if (!i || !(n > 0)) return;
+  if (!confirm(`Open ${n} more place${n === 1 ? "" : "s"} in ${i.game} – ${i.name}? (${i.max_entries} → ${i.max_entries + n}) Waiting entries are confirmed automatically, oldest first.`)) return;
+  await q(sb.from("ev_items").update({ max_entries: i.max_entries + n }).eq("id", id));
+  toast(`${i.game} – ${i.name}: now ${i.max_entries + n} places. Waiting entries confirmed.`); go("evRegs");
 }
 VIEWS.evRegs = async (m) => {
   await evLoad(true);

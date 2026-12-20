@@ -27,6 +27,9 @@ const TX = {
     rrFree: "No fee – entry is free.", rrCash: "Fee ₹{f} per player – not paid in the app. Once your team is decided, your team captain will collect ₹{f} from every player and submit it to the committee.", cashFee: "₹{f} per player · paid to your captain", rrDraw: "Register each player separately. Teams of {n} are made by the committee by draw. You may offer to be captain.", rrPair: "Register each player separately. Pairs are made by the committee by draw.",
     rrGroup: "One registration per group of {a}–{b} members. Add every member with name, age and mobile.", rrSolo: "Solo entry – one person performs alone.", rrSoloSport: "Each player registers separately.",
     rrOnce: "One person can register only once in this category.", rrMulti: "One person may be in more than one entry of this category.",
+    waitHint: "Don't hesitate – register for what you love! If an event fills up you join the waiting list. When other events have fewer entries, the committee opens more places in the busy ones and waiting entries are confirmed automatically, in order of registration.",
+    waitFull: "This category is full right now, but please still register – you will be on the waiting list. If other events have fewer entries, the committee will open more places here and you will be confirmed automatically, in order of registration.",
+    rrWait: "If this category is full you can still register on the waiting list – you are confirmed automatically, in order, if more places are opened.",
     rrGame: "One person can take part in only one category of {g}.", remGame: "Nobody in this form is already in another category of {g} (one category per game).",
     preGame: "{n} is already in {x}. One person can take part only once in each game / event.",
     rrExcl: "People in {x} cannot enter this category (and the other way round).", rrMax: "One person can take part in at most {n} different cultural events.",
@@ -72,6 +75,9 @@ const TX = {
     rrFree: "કોઈ ફી નથી – પ્રવેશ મફત છે.", rrCash: "ફી ₹{f} પ્રતિ ખેલાડી – એપમાં ભરવાની નથી. ટીમ નક્કી થયા પછી તમારી ટીમના કેપ્ટન દરેક ખેલાડી પાસેથી ₹{f} ઉઘરાવીને કમિટીને જમા કરાવશે.", cashFee: "₹{f} પ્રતિ ખેલાડી · કેપ્ટનને ચૂકવવાના", rrDraw: "દરેક ખેલાડી અલગ રજીસ્ટર કરે. {n} ખેલાડીની ટીમો કમિટી ડ્રો દ્વારા બનાવશે. તમે કેપ્ટન બનવાની ઇચ્છા જણાવી શકો.", rrPair: "દરેક ખેલાડી અલગ રજીસ્ટર કરે. જોડીઓ કમિટી ડ્રો દ્વારા બનાવશે.",
     rrGroup: "{a}–{b} સભ્યોના ગ્રુપ માટે એક જ રજીસ્ટ્રેશન. દરેક સભ્યનું નામ, ઉંમર અને મોબાઇલ ઉમેરો.", rrSolo: "સોલો – એક વ્યક્તિ એકલા રજૂઆત કરશે.", rrSoloSport: "દરેક ખેલાડી અલગ રજીસ્ટર કરે.",
     rrOnce: "એક વ્યક્તિ આ કેટેગરીમાં માત્ર એક જ વાર રજીસ્ટર કરી શકે.", rrMulti: "એક વ્યક્તિ આ કેટેગરીમાં એકથી વધુ એન્ટ્રીમાં ભાગ લઈ શકે.",
+    waitHint: "અચકાશો નહીં – તમને ગમતા કાર્યક્રમમાં જરૂર રજીસ્ટર કરો! કાર્યક્રમ ભરાઈ જાય તો તમારું નામ વેઇટિંગ લિસ્ટમાં આવશે. બીજા કાર્યક્રમમાં ઓછા નામ હશે તો કમિટી વધુ નામવાળા કાર્યક્રમમાં જગ્યા વધારશે અને વેઇટિંગ લિસ્ટના નામ રજીસ્ટ્રેશનના ક્રમમાં આપોઆપ કન્ફર્મ થશે.",
+    waitFull: "આ કેટેગરી અત્યારે ભરાઈ ગઈ છે, છતાં રજીસ્ટર કરો – તમારું નામ વેઇટિંગ લિસ્ટમાં આવશે. બીજા કાર્યક્રમમાં ઓછા નામ હશે તો કમિટી અહીં જગ્યા વધારશે અને તમારું નામ ક્રમ મુજબ આપોઆપ કન્ફર્મ થશે.",
+    rrWait: "આ કેટેગરી ભરાઈ ગઈ હોય તો પણ વેઇટિંગ લિસ્ટમાં રજીસ્ટર કરી શકો – વધુ જગ્યા ખુલે તો ક્રમ મુજબ આપોઆપ કન્ફર્મ થશો.",
     rrGame: "એક વ્યક્તિ {g} ની માત્ર એક જ કેટેગરીમાં ભાગ લઈ શકે.", remGame: "આ ફોર્મમાંની કોઈ વ્યક્તિ {g} ની બીજી કેટેગરીમાં પહેલેથી નથી (એક રમતમાં એક જ કેટેગરી).",
     preGame: "{n} પહેલેથી {x} માં છે. એક વ્યક્તિ દરેક રમત / કાર્યક્રમમાં એક જ વાર ભાગ લઈ શકે.",
     rrExcl: "{x} માં ભાગ લેનાર આ કેટેગરીમાં ભાગ લઈ શકે નહીં (અને આનાથી ઊલટું પણ).", rrMax: "એક વ્યક્તિ વધુમાં વધુ {n} અલગ સાંસ્કૃતિક કાર્યક્રમોમાં ભાગ લઈ શકે.",
@@ -254,7 +260,7 @@ function render() {
   (seasons.map((s) => {
     const games = [...new Set(s.items.filter((i) => i.kind === TAB).map((i) => i.game))];
     const info = (L === "gu" && s.info_gu) || s.info;
-    return `<div>${info ? `<div class="info">ℹ️ ${esc(info)}</div>` : ""}${!s.open ? `<div class="info" style="background:var(--rbg);color:var(--red)">🔒 ${t("closed")}</div>` : ""}
+    return `<div>${info ? `<div class="info">ℹ️ ${esc(info)}</div>` : ""}${TAB === "culture" && s.open ? `<div class="info" style="background:#ecfdf5;color:#065f46">🙌 ${t("waitHint")}</div>` : ""}${!s.open ? `<div class="info" style="background:var(--rbg);color:var(--red)">🔒 ${t("closed")}</div>` : ""}
       ${games.map((g) => { const its = s.items.filter((i) => i.kind === TAB && i.game === g);
         return `<div class="game" id="g_${slug(g)}"><div class="gh"><span class="gi">${its[0].icon}</span>${esc(gGame(its[0]))}</div>${its.map((i) => { const left = Math.max(0, i.max_entries - i.taken), mine = MY.filter((r) => r.item_id === i.id && r.status !== "cancelled").length;
           const pct = Math.min(100, Math.round((i.taken / Math.max(1, i.max_entries)) * 100));
@@ -386,6 +392,7 @@ function regRules(i) {
   out.push(Number(i.fee) ? t("rrFee", { f: Number(i.fee), p: t(i.fee_per) }) : Number(i.cash_fee) ? t("rrCash", { f: Number(i.cash_fee) }) : t("rrFree"));
   out.push(i.multi_entry ? t("rrMulti") : t("rrOnce"));
   if (sameGameOn(i)) out.push(t("rrGame", { g: gGame(i) }));
+  if (i.kind === "culture") out.push(t("rrWait"));
   const ex = (i.exclusive_ids || []).map((x) => s.items.find((o) => o.id === x)).concat(s.items.filter((o) => (o.exclusive_ids || []).includes(i.id))).filter(Boolean);
   const exN = [...new Set(ex.map((o) => `${gGame(o)} – ${gName(o)}`))];
   if (exN.length) out.push(t("rrExcl", { x: exN.join(", ") }));
@@ -427,6 +434,7 @@ function drawForm0(msg) {
     <div class="card"><button class="btn s sm" data-nobusy onclick="${FORM.editId ? "FORM=null;TAB='mine';render()" : "render()"}">${t("back")}</button>
     <div style="display:flex;gap:12px;align-items:center;margin:14px 0 4px"><span class="logo" style="width:46px;height:46px;font-size:24px">${i.icon}</span><div><div class="muted" style="font-size:13px;font-weight:700">${esc(gGame(i))}</div><h2 style="margin:0">${esc(gName(i))}</h2></div></div>
     <p class="muted" style="margin:0">${whoText(i)} · ${feeText(i)} · <span class="${left ? "left" : "full"}">${left ? t("left", { n: left }) : t("full")}</span></p>
+    ${!left && i.season.open ? `<p class="info" style="margin-top:10px;background:#ecfdf5;color:#065f46">🙌 ${t("waitFull")}</p>` : ""}
     ${i.team_mode === "team_draw" ? `<p class="info" style="margin-top:10px">👥 ${t("teamsByDraw")}</p>` : i.team_mode === "pair_draw" ? `<p class="info" style="margin-top:10px">👥 ${t("pairsByDraw")}</p>` : ""}
     <details class="rr" style="margin-top:12px"><summary class="sum">📝 ${t("rrTitle")}</summary><ol class="rules rrl">${regRules(i).map((x) => `<li>${esc(x)}</li>`).join("")}</ol></details>
     ${gRules(i) ? `<details style="margin-top:12px"><summary class="sum">📖 ${t("rules")}</summary><div class="rules">${esc(gRules(i))}</div></details>` : ""}
