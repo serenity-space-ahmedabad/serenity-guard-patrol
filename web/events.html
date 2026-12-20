@@ -109,6 +109,24 @@
   .mt-more { font-size:12.5px; font-weight:700; color:var(--brand2,#c2410c); margin-top:auto; text-align:right; }
   .okbox { background:#dcfce7; border:2px solid #22c55e; border-radius:18px; padding:14px 16px; margin-bottom:14px; color:#14532d; font-size:14.5px; animation:rise .35s; }
   .okbox .okt { font-size:19px; font-weight:800; margin-bottom:4px; } .okb { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; } .okb .btn { flex:1 1 auto; }
+  /* gate */
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:80; display:flex; align-items:center; padding:16px; overflow:auto; }
+  .gph { display:inline-flex; align-items:center; justify-content:center; flex:none; border-radius:14px; background:var(--soft); font-size:26px; overflow:hidden; }
+  .gReq, .gStaff, .gPass { display:flex; gap:12px; align-items:flex-start; padding:8px 0; } .gStaff + .gStaff, .gPass + .gPass { border-top:1px solid var(--line); }
+  .gwait { border:2px solid var(--amber); } .gwait hr { border:0; border-top:1px dashed var(--line); margin:12px 0; }
+  .btn.ok { background:linear-gradient(135deg,#16a34a,#15803d); } .btn.no { background:linear-gradient(135deg,#ef4444,#b91c1c); }
+  .gwait .g3 .btn { margin-top:8px; padding:13px 6px; font-size:15px; }
+  .gqa { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; } .gqa button { border:1px solid var(--line); background:#fff; border-radius:16px; padding:12px 4px; font:inherit; font-size:13px; font-weight:700; display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .gqa button span { font-size:28px; }
+  .gCodeB { font-size:18px; font-weight:900; letter-spacing:2px; background:var(--soft); border-radius:12px; padding:10px 8px; color:var(--brand2); }
+  .gPass .g3 { grid-template-columns:1fr 1fr; } .gPass .btn.sm { justify-content:center; width:100%; text-decoration:none; }
+  .gtypes { display:grid; gap:8px; } .gtypes button { text-align:left; border:1.5px solid var(--line); background:#fff; border-radius:14px; padding:10px 12px; font:inherit; display:grid; grid-template-columns:34px 1fr; column-gap:8px; }
+  .gtypes button span { grid-row:span 2; font-size:26px; } .gtypes button small { color:var(--muted); } .gtypes button.on { border-color:var(--brand); background:var(--soft); }
+  .gchips2 { display:flex; flex-wrap:wrap; gap:6px; } .gchips2 button { border:1.5px solid var(--line); background:#fff; border-radius:99px; padding:8px 12px; font:inherit; font-size:14px; font-weight:700; }
+  .gchips2 button.on { background:var(--brand); border-color:var(--brand); color:#fff; }
+  .gchk { display:flex !important; gap:8px; align-items:center; margin-top:14px; font-weight:600; } .gchk input { width:auto; }
+  .gLog { display:flex; gap:12px; align-items:flex-start; padding:12px 14px; margin-bottom:8px; } .gday { margin:14px 4px 8px; font-size:15px; color:var(--muted); }
+  .chip.bad { background:var(--rbg); color:var(--red); }
   .warnbox { background:#fffbeb; border:1.5px solid #fcd34d; border-radius:14px; padding:10px 14px; margin-top:14px; font-size:13.5px; color:#78350f; }
   .warnbox.red { background:var(--rbg); border-color:#fca5a5; color:#7f1d1d; } .warnbox ul { margin:6px 0 0; padding-left:20px; } .warnbox li { margin:3px 0; }
   .info { background:var(--soft); border-radius:14px; padding:11px 14px; font-size:14px; margin-bottom:12px; }
@@ -199,6 +217,7 @@
 <script src="vendor/qrcode.js"></script>
 <script src="events.js"></script>
 <script src="meal.js"></script>
+<script src="resgate.js"></script>
 <script src="scoring.js"></script>
 <script src="resscore.js"></script>
 </body>

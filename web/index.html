@@ -95,6 +95,29 @@
   #scan.manual .frame { display:none; }
   #scan .count { position:absolute; inset:0; display:none; place-items:center; font-size:140px; font-weight:900; color:#fff; text-shadow:0 4px 20px #000; z-index:3; }
   /* Full-screen panels */
+  /* gate */
+  .gGrid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:6px 0 14px; }
+  .gBtn { border:0; border-radius:18px; padding:14px 8px; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.08); font-size:16px; font-weight:800; color:#0f172a; display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .gBtn span { font-size:34px; } .gBtn.code { background:#facc15; color:#0f172a; }
+  .gH { font-size:18px; margin:16px 0 8px; } .gNone { color:#64748b; margin:4px 0 8px; }
+  .gCard { background:#fff; color:#0f172a; border-radius:16px; padding:12px; margin-bottom:10px; box-shadow:0 1px 4px rgba(0,0,0,.08); border-left:6px solid #94a3b8; }
+  .gCard.waiting { border-color:#f59e0b; } .gCard.approved { border-color:#16a34a; } .gCard.denied { border-color:#dc2626; } .gCard.at_gate { border-color:#2563eb; } .gCard.over { border-color:#dc2626; background:#fef2f2; }
+  .gTop { display:flex; gap:10px; align-items:center; } .gIc { font-size:30px; } .gTx { flex:1; font-size:17px; } .gTx small { display:block; color:#475569; font-size:14px; margin-top:2px; }
+  .gX { border:0; background:#f1f5f9; border-radius:50%; width:36px; height:36px; font-size:18px; }
+  .gAct { display:block; width:100%; border:0; border-radius:12px; padding:12px; margin-top:8px; font-size:17px; font-weight:800; background:#e2e8f0; color:#0f172a; text-align:center; text-decoration:none; box-sizing:border-box; }
+  .gAct.ok { background:#16a34a; color:#fff; } .gAct.no { background:#dc2626; color:#fff; } .gAct.call { background:#2563eb; color:#fff; } .gAct.out { background:#0f172a; color:#fff; width:auto; margin:0; padding:10px 14px; }
+  .gAct.big { font-size:20px; padding:16px; } .gRow { display:flex; gap:8px; } .gRow > * { flex:1; }
+  .gAns { font-size:19px; font-weight:800; margin-top:8px; } .gAns.ok { color:#15803d; } .gAns.no { color:#b91c1c; } .gAns.at { color:#1d4ed8; }
+  .gSec { color:#475569; margin-top:6px; font-size:15px; } .red { color:#dc2626; }
+  .gFormT { font-size:22px; font-weight:800; margin:6px 0 10px; } #gateIn label { display:block; font-weight:700; margin:10px 0 4px; }
+  #gateIn input, #gateIn select { width:100%; box-sizing:border-box; font-size:18px; padding:12px; border-radius:12px; border:1px solid #cbd5e1; }
+  .gChips { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; } .gChip { border:1px solid #cbd5e1; background:#fff; border-radius:999px; padding:8px 12px; font-size:15px; font-weight:700; }
+  .gChip.on { background:#0f172a; color:#fff; border-color:#0f172a; } .gChip a { color:inherit; margin-left:4px; }
+  .gPhoto { display:flex !important; align-items:center; gap:10px; background:#f1f5f9; color:#0f172a; border-radius:14px; padding:12px; margin-top:12px !important; font-size:18px; }
+  .gPhoto img { width:64px; height:64px; object-fit:cover; border-radius:10px; }
+  .gCodeIn { font-size:38px !important; letter-spacing:10px; text-align:center; font-weight:800; }
+  .gModal { position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:60; display:flex; align-items:center; justify-content:center; padding:16px; }
+  .gBox { background:#fff; color:#0f172a; border-radius:18px; padding:18px; width:100%; max-width:420px; text-align:center; }
   .panel { position:fixed; inset:0; display:none; z-index:20; background:var(--bg); overflow:auto; }
   .panel .wrap { padding-top:24px; }
   .panel h2 { font-size:26px; text-align:center; margin:10px 0 16px; }
@@ -268,6 +291,7 @@
 <div class="panel" id="flow"><div class="wrap" id="flowIn"></div></div>
 <div class="panel" id="hk"><div class="wrap" id="hkIn"></div></div>
 <div class="panel" id="duty"><div class="wrap" id="dutyIn"></div></div>
+<div class="panel" id="gate"><div class="wrap" id="gateIn"></div></div>
 <div class="panel" id="plant"><div class="wrap" id="plantIn"></div></div>
 <div class="panel" id="solar"><div class="wrap" id="solarIn"></div></div>
 <div class="panel" id="result"><div class="wrap" id="resultIn"></div></div>
@@ -285,5 +309,6 @@
 <script src="plant.js"></script>
 <script src="hk.js"></script>
 <script src="duty.js"></script>
+<script src="gate.js"></script>
 </body>
 </html>

@@ -80,6 +80,27 @@ Deno.serve(async (req) => {
     }
     webpush.setVapidDetails(S.vapid_subject, S.vapid_public, S.vapid_private);
 
+    // Gate (visitors): push to residents of a flat, in each subscription's language, with Approve / Deny buttons
+    if (body.kind === "gate") {
+      if (testGuard) return json({ error: "unauthorized" }, 401);
+      const users: string[] = Array.isArray(body.users) ? body.users : [];
+      const { data: subs } = await sb.from("gate_res_push").select("*").in("user_id", users.length ? users : ["00000000-0000-0000-0000-000000000000"]);
+      let sent = 0, failed = 0;
+      for (const s of subs ?? []) {
+        const [title, text] = (body.msg?.[s.lang === "gu" ? "gu" : "en"] ?? body.msg?.en ?? ["Serenity Space", ""]) as string[];
+        const actions = body.actions ? (s.lang === "gu" ? [{ action: "approve", title: "✅ મંજૂર" }, { action: "deny", title: "❌ ના" }] : [{ action: "approve", title: "✅ Approve" }, { action: "deny", title: "❌ Deny" }]) : [];
+        const payload = JSON.stringify({ title, body: text, tag: body.tag ?? "gate", url: body.url ?? "events.html?gate=home", actions });
+        try {
+          await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 600, urgency: "high" });
+          sent++;
+        } catch (e: any) {
+          failed++;
+          if (e?.statusCode === 404 || e?.statusCode === 410) await sb.from("gate_res_push").delete().eq("id", s.id);
+        }
+      }
+      return json({ ok: true, sent, failed, users: users.length });
+    }
+
     let guardIds: string[] = [];
     let place: Record<string, unknown> | null = null;
     let dueEnd = "";

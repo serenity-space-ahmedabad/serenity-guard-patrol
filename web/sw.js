@@ -24,16 +24,23 @@ self.addEventListener("push", (e) => {
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { title: "Serenity Society Management", body: e.data && e.data.text() }; }
   e.waitUntil(self.registration.showNotification(d.title || "Serenity Society Management", {
     body: d.body || "", tag: d.tag || "patrol", renotify: true, requireInteraction: true,
-    vibrate: [500, 200, 500, 200, 500], icon: "icon.svg", badge: "icon.svg", data: { url: d.url || "./" },
+    vibrate: [500, 200, 500, 200, 500], icon: "icon.svg", badge: "icon.svg", data: { url: d.url || "./" }, actions: d.actions || [],
   }));
 });
 
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  const url = new URL(e.notification.data?.url || "./", self.registration.scope).href;
+  // gate request buttons: open the app with the answer; the app sends it (needs the resident's login)
+  const base = e.notification.data?.url || "./";
+  const url = new URL(e.action ? base + (base.includes("?") ? "&" : "?") + "do=" + e.action : base, self.registration.scope).href;
   e.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    for (const c of all) { if (c.url.startsWith(self.registration.scope)) { await c.focus(); return; } }
+    const gate = url.includes("gate=");
+    for (const c of all) {
+      if (!c.url.startsWith(self.registration.scope) || (gate && !c.url.includes("events.html"))) continue;
+      if (gate) { try { await c.navigate(url); } catch (err) {} }
+      await c.focus(); return;
+    }
     await self.clients.openWindow(url);
   })());
 });

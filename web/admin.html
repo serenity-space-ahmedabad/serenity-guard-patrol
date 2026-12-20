@@ -243,8 +243,8 @@ function adminLogin(msg) {
 
 // ---------------- Shell ----------------
 // Three sections, each with its own tabs
-const ALL_MODS = ["patrol", "solar", "plant", "housekeeping", "billing", "events", "scoring", "mealpass"];
-const MOD_LABEL = { patrol: "🛡️ Guard Patrol", solar: "☀️ Solar", plant: "🔧 Water Plant", housekeeping: "🧹 Housekeeping", billing: "🧾 Billing", events: "🏆 Events", scoring: "🥇 Scoring", mealpass: "🍽️ Meal Pass" };
+const ALL_MODS = ["gate", "patrol", "solar", "plant", "housekeeping", "billing", "events", "scoring", "mealpass"];
+const MOD_LABEL = { gate: "🚪 Gate & visitors", patrol: "🛡️ Guard Patrol", solar: "☀️ Solar", plant: "🔧 Water Plant", housekeeping: "🧹 Housekeeping", billing: "🧾 Billing", events: "🏆 Events", scoring: "🥇 Scoring", mealpass: "🍽️ Meal Pass" };
 let MYROLE = null;
 // see = edit or view-only access; edit = may change things
 const canMod = (m) => !m || (m === "super" ? MYROLE?.is_super : (MYROLE?.is_super || String(m).split("|").some((x) => (MYROLE?.modules || []).includes(x) || (MYROLE?.view_modules || []).includes(x))));
@@ -252,7 +252,7 @@ const canEditMod = (m) => !m || (m === "super" ? MYROLE?.is_super : (MYROLE?.is_
 // ---- view-only mode: nothing can be changed from a page the admin may only see ----
 let RO = false;
 const RO_MSG = "You have view-only access here – you cannot change anything. Ask the chairman for edit access.";
-const READ_RPC = new Set(["is_admin", "my_role", "server_now", "solar_today", "hk_today", "plant_today", "duty_today", "ev_scoreboard", "ev_ref_names", "ev_ref_name", "ensure_rounds", "ev_catalog"]);
+const READ_RPC = new Set(["is_admin", "my_role", "server_now", "solar_today", "hk_today", "plant_today", "duty_today", "ev_scoreboard", "ev_ref_names", "ev_ref_name", "ensure_rounds", "ev_catalog", "gate_board"]);
 const RO_ACT = /\b(save|add|new|delete|remove|confirm|approve|reject|mark|create|upload|generate|draw|refund|cancel|restore|give|record|reset|re-?key|edit|undo|publish|set|book|clear|import|apply|lock|unlock|send|paid|rename|move|start|stop|close|open registration|copy|fee)\b|💾|🗑|➕|✏️|^\s*✓\s*$/i;
 function roBlocked() { toast(RO_MSG, "err"); const e = { message: RO_MSG }; return e; }
 function installReadOnlyGuard() {
@@ -273,6 +273,7 @@ function roHide(root) {
 }
 new MutationObserver((ms) => { if (RO) ms.forEach((m) => m.addedNodes.forEach((n) => n.nodeType === 1 && roHide(n.parentElement || n))); }).observe(document.documentElement, { childList: true, subtree: true });
 const SECTIONS_ALL = [
+  { k: "gate", mod: "gate", label: "🚪 Gate", tabs: [["gateBoard","🟢 Live board"],["gateLog","📜 Entry-exit register"],["gateStaff","🧹 Daily help"],["gateMembers","👨‍👩‍👧 Flat members"],["gateSettings","⚙️ Gate rules"]] },
   { k: "patrol", mod: "patrol", label: "🛡️ Guard Patrol", tabs: [["today","Today"],["duties","📋 Daily duties"],["review","Review"],["checkpoints","Checkpoints & QR"],["routes","Routes & times"],["reports","Reports"]] },
   { k: "solar", mod: "solar", label: "☀️ Solar Panels", tabs: [["solar","Today & summary"],["solarCharts","📈 Analysis"],["solarReading","Meter Reading"],["solarGen","Daily Generation"],["solarPanels","Panel details"]] },
   { k: "plant", mod: "plant", label: "🔧 Water Plant", tabs: [["plant","Today"],["plantLog","Round register"],["plantSound","🎤 Pump sound"],["plantMotor","Borewell ON/OFF"],["plantSetup","Machines & round times"]] },
@@ -968,7 +969,7 @@ async function addAdmin() {
   if (!modules.length && !view_modules.length) return toast("Choose View or Edit for at least one module.", "err");
   const email = ae.value.trim();
   await fn({ action:"create_admin", name: an.value.trim(), email, password: ap.value, modules });
-  if (view_modules.length) await q(sb.from("admins").update({ view_modules }).ilike("email", email));
+  await q(sb.from("admins").update({ modules, view_modules }).ilike("email", email));   // also saves modules the server list does not know yet
   toast("Admin added"); go("admins");
 }
 
@@ -980,6 +981,7 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 <script src="admin-duty.js"></script>
 <script src="admin-billing.js"></script>
 <script src="admin-events.js"></script>
+<script src="admin-gate.js"></script>
 <script src="admin-meal.js"></script>
 <script src="scoring.js"></script>
 <script src="admin-score.js"></script>
