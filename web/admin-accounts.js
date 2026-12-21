@@ -330,3 +330,96 @@ async function acSaveDept(id, kind) {
   await q(id ? sb.from("acc_depts").update(row).eq("id", id) : sb.from("acc_depts").insert({ ...row, sort: 500 }));
   document.querySelector(".modal")?.remove(); toast("Saved"); AC.Y = null; go("accSettings");
 }
+
+// ---------- bank accounts & statement reconciliation ----------
+AC.bank = ""; AC.bst = "open";
+VIEWS.accBank = async (m) => {
+  const banks = await q(sb.from("acc_banks").select("*").eq("active", true).order("name"));
+  if (!AC.bank && banks.length) AC.bank = banks[0].id;
+  if (!banks.length) return (m.innerHTML = `<div class="card acempty"><div class="big">🏦</div><h3>Add the society's bank accounts</h3><p class="muted">Then upload each month's statement (Excel / CSV). Lines are matched with paid bills and income entries; anything left over is shown for booking.</p><button class="btn" onclick="acBankForm()">➕ Add bank account</button></div>`);
+  let qq = sb.from("acc_bank_lines").select("*").eq("bank_id", AC.bank).order("txn_date", { ascending: false }).limit(1000);
+  if (AC.bst) qq = qq.eq("status", AC.bst);
+  const [lines, all, sug] = await Promise.all([q(qq), q(sb.from("acc_bank_lines").select("status, debit, credit, balance, txn_date").eq("bank_id", AC.bank).order("txn_date", { ascending: false }).limit(5000)), q(sb.rpc("acc_bank_suggest", { p_bank: AC.bank }))]);
+  const S = {}; sug.forEach((x) => (S[x.line_id] ||= []).push(x));
+  const cnt = (s) => all.filter((x) => x.status === s).length, last = all.find((x) => x.balance != null);
+  m.innerHTML = `<div class="card"><div class="row"><div><label>Bank account</label><select onchange="AC.bank=this.value;go('accBank')">${banks.map((b) => `<option value="${b.id}" ${b.id === AC.bank ? "selected" : ""}>${esc(b.name)}${b.account_no_last4 ? " ··" + esc(b.account_no_last4) : ""}</option>`).join("")}</select></div>
+      <span style="flex:1"></span><button class="btn" onclick="acStmt()">📥 Upload statement</button><button class="btn s" onclick="acBankForm()">➕ Bank account</button></div></div>
+    <div class="kpis"><div class="kpi ${cnt("open") ? "ka" : "kg"}" style="cursor:pointer" onclick="AC.bst='open';go('accBank')"><div class="v">${cnt("open")}</div><div class="l">To reconcile</div></div>
+      <div class="kpi" style="cursor:pointer" onclick="AC.bst='matched';go('accBank')"><div class="v">${cnt("matched")}</div><div class="l">Matched</div></div>
+      <div class="kpi" style="cursor:pointer" onclick="AC.bst='to_book';go('accBank')"><div class="v">${cnt("to_book")}</div><div class="l">Needs an entry</div></div>
+      <div class="kpi" style="cursor:pointer" onclick="AC.bst='ignored';go('accBank')"><div class="v">${cnt("ignored")}</div><div class="l">Ignored</div></div>
+      <div class="kpi"><div class="v">${last ? acK(last.balance) : "–"}</div><div class="l">Bank balance${last ? " on " + fmtDate(last.txn_date) : ""}</div></div></div>
+    <div class="card"><div class="acseg sm" style="margin:0 0 10px">${[["open", "To reconcile"], ["matched", "Matched"], ["to_book", "Needs entry"], ["ignored", "Ignored"], ["", "All"]].map(([k, l]) => `<button class="${AC.bst === k ? "on" : ""}" onclick="AC.bst='${k}';go('accBank')">${l}</button>`).join("")}</div>
+      ${lines.length ? `<table class="btable"><thead><tr><th>Date</th><th>Description</th><th class="r">Out</th><th class="r">In</th><th>Match</th></tr></thead><tbody>${lines.map((l) => `<tr><td>${fmtDate(l.txn_date)}</td><td>${esc(l.description || "")}${l.ref ? `<br><span class="muted">${esc(l.ref)}</span>` : ""}</td>
+        <td class="r">${l.debit ? acR(l.debit) : ""}</td><td class="r">${l.credit ? `<b style="color:#15803d">${acR(l.credit)}</b>` : ""}</td>
+        <td class="gact">${l.status === "open" ? `${(S[l.id] || []).slice(0, 2).map((s) => `<button class="btn xs" title="${esc(s.label)}" onclick="acBankSet('${l.id}','matched','${s.kind}','${s.match_id}')">✔ ${esc(s.label.slice(0, 34))}</button>`).join(" ")}
+            <button class="btn s xs" onclick="acBankBook('${l.id}')">✍️ Book</button> <button class="btn s xs" onclick="acBankSet('${l.id}','ignored')">Ignore</button>`
+          : `<span class="chip">${{ matched: "✔ Matched", ignored: "Ignored", to_book: "Needs entry" }[l.status]}</span> <button class="btn s xs" onclick="acBankSet('${l.id}','open')">Undo</button>`}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">No lines here.</p>`}</div>`;
+};
+function acBankForm() {
+  acModal(`<h3>🏦 Bank account</h3><label>Name</label><input id="abN" placeholder="e.g. GSC Bank – savings"><div class="fgrid"><div><label>Bank</label><input id="abB"></div><div><label>Last 4 digits of account</label><input id="abL" maxlength="4" inputmode="numeric"></div></div>
+    <div class="fgrid"><div><label>Opening balance (₹)</label><input id="abO" type="number" inputmode="decimal"></div><div><label>Opening date</label><input id="abD" type="date"></div></div>
+    <p class="help">Only the last 4 digits are stored – never the full account number.</p>
+    <div class="factions"><button class="btn" onclick="acBankSave()">💾 Save</button><button class="btn s" onclick="this.closest('.modal').remove()">Cancel</button></div>`);
+}
+async function acBankSave() {
+  const v = (x) => document.getElementById(x).value.trim(); if (!v("abN")) return toast("Please enter a name.", "err");
+  const led = await q(sb.from("acc_ledgers").insert({ name: v("abN"), grp: "asset", sub: "Bank", opening: Number(v("abO")) || 0 }).select().single());
+  const b = await q(sb.from("acc_banks").insert({ name: v("abN"), bank: v("abB") || null, account_no_last4: v("abL").replace(/\D/g, "").slice(-4) || null, opening: Number(v("abO")) || 0, opening_on: v("abD") || null, ledger_id: led.id }).select().single());
+  AC.bank = b.id; document.querySelector(".modal")?.remove(); toast("Bank account added"); go("accBank");
+}
+function acStmt() {
+  acModal(`<h3>📥 Upload bank statement</h3><p class="help">Download the statement from net banking as Excel or CSV. Lines already uploaded are skipped automatically.</p>
+    <input type="file" accept=".xlsx,.xls,.csv" onchange="acStmtParse(this.files[0])"><div id="asMap"></div>`);
+}
+async function acStmtParse(f) {
+  if (!f) return; await loadXlsx();
+  const wb = XLSX.read(await f.arrayBuffer(), { type: "array", cellDates: true }), all = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "", raw: false });
+  let hi = all.findIndex((r) => r.some((c) => /date/i.test(c)) && r.some((c) => /debit|withdraw|credit|deposit|amount/i.test(c))); if (hi < 0) hi = 0;
+  const head = all[hi].map((c) => String(c).trim()), rows = all.slice(hi + 1).filter((r) => r.some((c) => String(c).trim()));
+  const find = (re) => head.findIndex((h) => re.test(h));
+  const g = { date: find(/^(txn |transaction |tran )?date|^date/i), desc: find(/desc|narration|particular|remark/i), ref: find(/ref|chq|cheque|utr/i), debit: find(/debit|withdraw|dr\b/i), credit: find(/credit|deposit|cr\b/i), balance: find(/balance/i) };
+  window._acSt = { head, rows };
+  const sel = (k, l) => `<div><label>${l}</label><select id="as_${k}"><option value="-1">–</option>${head.map((h, i) => `<option value="${i}" ${g[k] === i ? "selected" : ""}>${esc(h || "Column " + (i + 1))}</option>`).join("")}</select></div>`;
+  document.getElementById("asMap").innerHTML = `<p class="muted" style="margin-top:10px">${rows.length} rows. Check the columns:</p><div class="fgrid">${sel("date", "Date")}${sel("desc", "Description")}${sel("ref", "Reference / cheque")}${sel("debit", "Withdrawal (out)")}${sel("credit", "Deposit (in)")}${sel("balance", "Balance")}</div>
+    <div class="factions"><button class="btn" onclick="acStmtSave()">💾 Import</button></div>`;
+}
+function acDateIso(v) {
+  if (!v) return null; const s = String(v).trim(); let m = s.match(/^(\d{1,2})[-/. ](\d{1,2}|[A-Za-z]{3})[-/. ](\d{2,4})/);
+  if (m) { const mon = isNaN(m[2]) ? ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].indexOf(m[2].toLowerCase()) + 1 : Number(m[2]); const y = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]); return `${y}-${String(mon).padStart(2, "0")}-${String(m[1]).padStart(2, "0")}`; }
+  const d = new Date(s); return isNaN(d) ? null : d.toISOString().slice(0, 10);
+}
+async function acStmtSave() {
+  const S = window._acSt, c = (k) => Number(document.getElementById("as_" + k).value), num = (v) => Number(String(v).replace(/[₹,\s]|Dr|Cr/gi, "")) || 0;
+  const rows = S.rows.map((r) => ({ date: acDateIso(c("date") >= 0 ? r[c("date")] : ""), desc: c("desc") >= 0 ? String(r[c("desc")]).trim() : "", ref: c("ref") >= 0 ? String(r[c("ref")]).trim() : "",
+    debit: c("debit") >= 0 ? num(r[c("debit")]) : 0, credit: c("credit") >= 0 ? num(r[c("credit")]) : 0, balance: c("balance") >= 0 && String(r[c("balance")]).trim() ? num(r[c("balance")]) : "" })).filter((r) => r.date && (r.debit || r.credit));
+  if (!rows.length) return toast("No dated lines with amounts found – check the columns.", "err");
+  const r = await q(sb.rpc("acc_bank_import", { p_bank: AC.bank, p_rows: rows }));
+  document.querySelector(".modal")?.remove(); toast(`${r.added} lines added${r.skipped ? `, ${r.skipped} already there` : ""}`); AC.bst = "open"; go("accBank");
+}
+async function acBankSet(id, st, kind, match) { await q(sb.rpc("acc_bank_set", { p_line: id, p_status: st, p_kind: kind || null, p_match: match || null, p_note: null })); go("accBank"); }
+async function acBankBook(id) {
+  const l = (await q(sb.from("acc_bank_lines").select("*").eq("id", id).single()));
+  await acLoad(); AC.month = l.txn_date.slice(0, 8) + "01"; window._acBookLine = id;
+  acEntry(l.credit > 0 ? "income" : "expense", { title: l.description, amount: l.credit || l.debit, note: [l.ref, "Bank " + fmtDate(l.txn_date)].filter(Boolean).join(" · ") });
+}
+// after saving an entry that came from a bank line, link the two
+const _acSaveEntry0 = acSaveEntry;
+acSaveEntry = async function (kind) {
+  const line = window._acBookLine; window._acBookLine = null;
+  const before = new Date().toISOString(); await _acSaveEntry0(kind);
+  if (line) { const a = await q(sb.from("acc_actuals").select("id").gte("created_at", before).order("created_at", { ascending: false }).limit(1)); if (a[0]) await q(sb.rpc("acc_bank_set", { p_line: line, p_status: "matched", p_kind: "actual", p_match: a[0].id, p_note: null })); }
+};
+
+// ---------- year close & audit trail (in Settings) ----------
+const _acSettings0 = VIEWS.accSettings;
+VIEWS.accSettings = async (m) => {
+  await _acSettings0(m);
+  const [closed, audit] = await Promise.all([q(sb.from("acc_fy_close").select("*").order("fy", { ascending: false })), q(sb.from("acc_audit").select("*").order("at", { ascending: false }).limit(60))]);
+  m.insertAdjacentHTML("beforeend", `<div class="card"><h3>🔒 Close a financial year</h3><p class="help">After the audit, close the year so its entries, uploads and vouchers cannot be changed.</p>
+      ${closed.length ? `<p>${closed.map((c) => `<span class="chip">FY ${esc(c.fy)} closed ${fmtDate(c.closed_on)}</span>`).join(" ")}</p>` : ""}
+      <div class="row"><select id="acCl">${[-2, -1, 0].map((k) => ACC.fyShift(ACC.fyOf(new Date()), k)).filter((f) => !closed.some((c) => c.fy === f)).map((f) => `<option>${f}</option>`).join("")}</select><button class="btn s" onclick="acCloseFy()">🔒 Close year</button></div></div>
+    <div class="card"><h3>📜 Change history (last 60)</h3><table class="btable"><thead><tr><th>When</th><th>What</th><th>Change</th></tr></thead><tbody>
+      ${audit.map((a) => `<tr><td>${fmtDateTime(a.at)}</td><td>${esc(a.tbl.replace("acc_", ""))}</td><td>${a.op === "INSERT" ? "➕ added" : a.op === "DELETE" ? "🗑 deleted" : "✏️ changed"} ${esc((a.new || a.old)?.title || (a.new || a.old)?.name || (a.new || a.old)?.description || "")}${a.op === "UPDATE" ? " · " + esc(Object.keys(a.new || {}).filter((k) => JSON.stringify(a.new[k]) !== JSON.stringify((a.old || {})[k]) && !["updated_at"].includes(k)).join(", ")) : ""}</td></tr>`).join("")}</tbody></table></div>`);
+};
+async function acCloseFy() { const f = document.getElementById("acCl").value; if (!f || !confirm(`Close FY ${f}? Its entries can no longer be changed.`)) return; await q(sb.from("acc_fy_close").insert({ fy: f })); toast(`FY ${f} closed`); go("accSettings"); }

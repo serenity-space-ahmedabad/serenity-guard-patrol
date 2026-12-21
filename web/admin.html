@@ -204,6 +204,7 @@
     .bar { min-width:60px; }
   }
 .sw{position:relative;display:inline-block;width:44px;height:26px;cursor:pointer}.sw input{opacity:0;width:0;height:0}.sw span{position:absolute;inset:0;background:#cbd5e1;border-radius:26px;transition:.2s}.sw span:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}.sw input:checked+span{background:#16a34a}.sw input:checked+span:before{transform:translateX(18px)}
+.btable td.gact{flex-wrap:wrap;gap:4px;justify-content:flex-end}
 </style>
 </head>
 <body>
@@ -301,7 +302,7 @@ function roHide(root) {
 }
 new MutationObserver((ms) => { if (RO) ms.forEach((m) => m.addedNodes.forEach((n) => n.nodeType === 1 && roHide(n.parentElement || n))); }).observe(document.documentElement, { childList: true, subtree: true });
 const SECTIONS_ALL = [
-  { k: "acc", mod: "super", label: "📊 Accounts", tabs: [["accDash","✨ Dashboard"],["accBudget","🧮 Budget"],["accIncome","🔮 Income & what-if"],["accActuals","✍️ Actuals"],["accAsk","🤖 Ask AI"],["accSettings","⚙️ Settings"]] },
+  { k: "acc", mod: "super", label: "📊 Accounts", tabs: [["accDash","✨ Dashboard"],["accBudget","🧮 Budget"],["accIncome","🔮 Income & what-if"],["accActuals","✍️ Actuals"],["accBank","🏦 Bank"],["accAsk","🤖 Ask AI"],["accSettings","⚙️ Settings"]] },
   { k: "gate", mod: "super", label: "🚪 Gate", tabs: [["gateBoard","🟢 Live board"],["gateLog","📜 Entry-exit register"],["gateStaff","🧹 Daily help"],["gateMembers","👨‍👩‍👧 Flat members"],["gateSettings","⚙️ Gate rules"]] },
   { k: "patrol", mod: "patrol", label: "🛡️ Guard Patrol", tabs: [["today","Today"],["duties","📋 Daily duties"],["review","Review"],["checkpoints","Checkpoints & QR"],["routes","Routes & times"],["reports","Reports"]] },
   { k: "solar", mod: "solar", label: "☀️ Solar Panels", tabs: [["solar","Today & summary"],["solarCharts","📈 Analysis"],["solarReading","Meter Reading"],["solarGen","Daily Generation"],["solarPanels","Panel details"]] },
