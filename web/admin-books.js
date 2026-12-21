@@ -214,19 +214,19 @@ async function bkXl(name) {
 
 // ---------- member ledger & ageing ----------
 const AGE = [["0", "Up to date", "#16a34a"], ["1", "1 month", "#65a30d"], ["2-3", "2–3 months", "#d97706"], ["4-6", "4–6 months", "#ea580c"], ["6+", "Over 6 months", "#dc2626"]];
-const ageOf = (f) => { const mo = f.out > 0 ? Math.max(1, Math.round(f.out / (f.avg_bill || 1250))) : 0; return mo === 0 ? "0" : mo === 1 ? "1" : mo <= 3 ? "2-3" : mo <= 6 ? "4-6" : "6+"; };
+const ageOf = (f) => { if (f.out > 0 && f.days != null) { const d = Number(f.days); return d <= 30 ? "1" : d <= 90 ? "2-3" : d <= 180 ? "4-6" : "6+"; } const mo = f.out > 0 ? Math.max(1, Math.round(f.out / (f.avg_bill || 1250))) : 0; return mo === 0 ? "0" : mo === 1 ? "1" : mo <= 3 ? "2-3" : mo <= 6 ? "4-6" : "6+"; };
 VIEWS.accMembers = async (m) => {
   const all = (await q(sb.rpc("acc_members"))).map((f) => ({ ...f, out: Number(f.out) || 0, avg_bill: Number(f.avg_bill) || 0, age: null })); all.forEach((f) => (f.age = ageOf(f)));
-  BK.M = all;
+  BK.M = all; all.forEach((f) => (f.days = f.days ?? null));
   if (!all.length) return (m.innerHTML = `<div class="card acempty"><div class="big">👥</div><h3>No MyGate report uploaded yet</h3><p class="muted">Upload the flat-wise maintenance report in ✍️ Actuals → 📥 MyGate upload. Each flat's dues and ageing appear here.</p><button class="btn" onclick="go('accActuals')">Go to Actuals</button></div>`);
   const t = BK.mq.toLowerCase(), rows = all.filter((f) => (BK.mb ? f.age === BK.mb : t || f.out > 0) && (!t || `${f.block}-${f.flat} ${f.name || ""}`.toLowerCase().includes(t)));
   const due = all.filter((f) => f.out > 0), last = all.reduce((a, f) => (f.last_month > a ? f.last_month : a), "");
-  BK.xl = [["Block", "Flat", "Name", "Outstanding", "Months due (approx.)", "Ageing"], ...rows.map((f) => [f.block, f.flat, f.name || "", f.out, f.out > 0 ? Math.round(f.out / (f.avg_bill || 1250)) : 0, AGE.find((a) => a[0] === f.age)[1]])];
+  BK.xl = [["Block", "Flat", "Name", "Outstanding", "Overdue days", "Ageing"], ...rows.map((f) => [f.block, f.flat, f.name || "", f.out, f.days ?? "", AGE.find((a) => a[0] === f.age)[1]])];
   m.innerHTML = `<div class="kpis"><div class="kpi kr"><div class="v">${acK(due.reduce((a, f) => a + f.out, 0))}</div><div class="l">Total outstanding (${due.length} flats)</div></div>
       ${AGE.map(([k, l, c]) => { const r = all.filter((f) => f.age === k); return `<div class="kpi" style="cursor:pointer;border-left:4px solid ${c}" onclick="BK.mb='${BK.mb === k ? "" : k}';go('accMembers')"><div class="v">${r.length}</div><div class="l">${l} · ${acK(r.reduce((a, f) => a + f.out, 0))}</div></div>`; }).join("")}</div>
     <div class="card"><div class="row" style="gap:8px;flex-wrap:wrap"><input placeholder="🔎 Flat or name" value="${esc(BK.mq)}" onchange="BK.mq=this.value;go('accMembers')" style="flex:1;min-width:160px">
       ${BK.mb ? `<span class="chip">${AGE.find((a) => a[0] === BK.mb)[1]} <a href="#" onclick="BK.mb='';go('accMembers');return false">✖</a></span>` : ""}<button class="btn s" onclick="bkXl('Member dues')">📊 Excel</button></div>
-      <p class="help">From the latest MyGate upload (${last ? bkMon(last) : "–"}). Months due = outstanding ÷ the flat's usual monthly bill.</p>
+      <p class="help">From the latest MyGate upload (${last ? bkMon(last) : "–"}). Ageing uses MyGate's overdue days when available, otherwise outstanding ÷ the usual monthly bill.</p>
       <table class="btable"><thead><tr><th>Flat</th><th>Name</th><th class="r">Outstanding</th><th>Ageing</th><th></th></tr></thead><tbody>
       ${rows.slice(0, 500).map((f) => { const [, l, c] = AGE.find((a) => a[0] === f.age); return `<tr><td><b>${esc(f.block)}-${esc(f.flat)}</b></td><td>${esc(f.name || "")}</td><td class="r"><b>${f.out ? bkR(f.out) : "–"}</b></td>
         <td><span class="chip" style="background:${c}1a;color:${c}">${l}</span></td><td class="gact"><button class="btn s xs" onclick="bkFlat('${esc(f.block)}','${esc(f.flat)}')">📒</button>${f.out > 0 ? ` <button class="btn s xs" onclick="bkRemind('${esc(f.block)}','${esc(f.flat)}')">💬</button>` : ""}</td></tr>`; }).join("")}</tbody></table></div>`;
