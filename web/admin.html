@@ -225,7 +225,7 @@ const todayISO = () => SSP.isoDateIST(new Date());
 const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00+05:30"); d.setDate(d.getDate() + n); return SSP.isoDateIST(d); };
 const dayStart = (iso) => iso + "T00:00:00+05:30";
 const friendly = (e) => (e?.code === "23505" && /routes_unique_active/.test(e.message || "")) ? "A route with the same name, start date and start time already exists." : SSPERR.msg(e, "en");
-const q = async (p) => { const { data, error } = await p; if (error) { toast(friendly(error), "err"); throw error; } return data; };
+const q = async (p) => { const { data, error } = await p; if (error) { toast(friendly(error), "err"); document.querySelectorAll(".modal button[disabled]").forEach((b) => { b.disabled = false; if (b.dataset.t) b.textContent = b.dataset.t; }); throw error; } return data; };
 const flagHtml = (fl) => (fl || []).map((f) => `<span class="flag ${["OLD_QR","UNKNOWN_QR"].includes(f) ? "f" : ""}" title="${esc(FLAG_TEXT[f] || f)}">${esc(FLAG_TEXT[f] || f)}</span>`).join("");
 const STATUS_TEXT = { completed:"Completed", partial:"Partly done", missed:"Missed", in_progress:"In progress", due:"Due now", upcoming:"Upcoming",
                       ok:"OK", review:"Check", rejected:"Rejected" };

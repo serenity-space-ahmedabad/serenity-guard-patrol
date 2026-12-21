@@ -2,6 +2,9 @@
 const BK = { vt: "", vq: "", rep: "tb", led: "", hideZero: true, mq: "", mb: "", L: null, opts: null };
 const VT = { receipt: ["🟢 Receipt", "RV", "#16a34a"], payment: ["🔴 Payment", "PV", "#dc2626"], journal: ["🔵 Journal", "JV", "#2563eb"], contra: ["🟣 Contra", "CV", "#7c3aed"] };
 const GRP = { asset: "Assets", liability: "Liabilities & funds", equity: "Surplus account", income: "Income", expense: "Expenditure" };
+// one-time key per open form: a retried or double-clicked save is recorded once on the server
+const bkKey = (p) => p + "-" + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2));
+const bkBusy = (b) => { if (b) { b.dataset.t = b.textContent; b.disabled = true; b.textContent = "Saving…"; } };
 const bkR = (v) => ACC.inr(v), bkDC = (v) => (Math.abs(v) < 0.005 ? "–" : `${ACC.inr(Math.abs(v))} ${v > 0 ? "Dr" : "Cr"}`);
 const bkMon = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" });
 const fyRange = (fy) => { const s = `${fy.slice(0, 4)}-${String(AC.Y?.cfg?.fy_start_month || 4).padStart(2, "0")}-01`; const e = `${Number(s.slice(0, 4)) + 1}${s.slice(4)}`; return [s, e]; };
@@ -99,7 +102,9 @@ async function bkSaveVoucher(type) {
     document.querySelectorAll(".bvj").forEach((r) => { const l = r.querySelector(".jl").value, d = Number(r.querySelector(".jd").value) || 0, c = Number(r.querySelector(".jc").value) || 0; if (l && (d || c)) lines.push({ ledger_id: l, dr: d, cr: c }); });
     if (lines.length < 2) return toast("Add at least two lines.", "err");
   }
-  const r = await q(sb.rpc("acc_save_voucher", { p: { vtype: type, vdate: v("bvD"), party: v("bvP"), narration: v("bvN"), ref: v("bvR"), pay_mode: v("bvMo"), lines } }));
+  BK.vKey ||= bkKey("v"); bkBusy(document.querySelector(".modal .factions .btn:not(.s)"));
+  const r = await q(sb.rpc("acc_save_voucher", { p: { key: BK.vKey, vtype: type, vdate: v("bvD"), party: v("bvP"), narration: v("bvN"), ref: v("bvR"), pay_mode: v("bvMo"), lines } }));
+  BK.vKey = null;
   document.querySelector(".modal")?.remove(); toast(`Saved as ${r.vno}`); AC.Y = null; go(tab);
 }
 async function bkCancel(id) {
@@ -270,67 +275,96 @@ VIEWS.accFunds = async (m) => {
         <td class="r">${bkR(f.principal)}</td><td>${Number(f.rate)}% · ${c.yrs.toFixed(1)} yr<br><small class="muted">${{ cumulative: "Cumulative", quarterly_payout: "Interest quarterly", monthly_payout: "Interest monthly" }[f.interest]}</small></td>
         <td>${fmtDate(f.maturity_date)}<br>${f.status !== "active" ? `<span class="chip">${f.status === "matured" ? "Matured" : "Closed"}${f.received ? " · " + bkR(f.received) : ""}</span>` : c.days < 0 ? `<b style="color:#dc2626">Matured ${-c.days} days ago${f.auto_renew ? " – mark renewed" : ""}</b>` : `<span style="color:${soon ? "#d97706" : "inherit"};font-weight:${soon ? 700 : 400}">in ${c.days} days</span>`}</td>
         <td class="r">${bkR(c.mat)}${f.auto_renew ? `<br><small class="muted">🔁 auto-renews</small>` : f.interest !== "cumulative" ? `<br><small class="muted">interest paid out</small>` : ""}</td>
-        <td class="gact">${f.status === "active" ? (f.auto_renew ? `<button class="btn s xs" onclick="bkFdRenew('${f.id}')">🔁 Renewed</button> ` : "") + `<button class="btn s xs" onclick="bkFdClose('${f.id}')">✅ Closed</button>` : ""}</td></tr>`; }).join("")}</tbody></table>`
+        <td class="gact">${f.status === "active" ? (f.auto_renew ? `<button class="btn s xs" onclick="bkFdRenew('${f.id}')">🔁 Renewed</button> ` : "") + (f.interest !== "cumulative" ? `<button class="btn s xs" onclick="bkFdPayout('${f.id}')">💧 Interest</button> ` : "") + `<button class="btn s xs" onclick="bkFdClose('${f.id}')">✅ Closed</button> <button class="btn s xs" title="Settings" onclick="bkFdEdit('${f.id}')">⚙️</button>` : `<button class="btn s xs" onclick="bkFdUndo('${f.id}')">↩ Undo</button>`}</td></tr>`; }).join("")}</tbody></table>`
       : `<p class="muted">No FDs yet. Add the society's FDs to get maturity reminders and interest estimates.</p>`}</div>`;
 };
 async function bkFd() {
   await bkLedgers(); const opts = await bkPayOpts();
   acModal(`<h3>💎 New fixed deposit</h3><div class="fgrid"><div><label>Bank</label><input id="fdB" placeholder="e.g. SBI, GSC Bank"></div><div><label>FD no. (last 4)</label><input id="fdN" maxlength="4" inputmode="numeric"></div></div>
-    <div class="fgrid"><div><label>Principal (₹)</label><input id="fdP" type="number" inputmode="decimal"></div><div><label>Rate (% a year)</label><input id="fdR" type="number" step="0.01" inputmode="decimal"></div></div>
+    <div class="fgrid"><div><label>Principal (₹)</label><input id="fdP" type="number" step="0.01" inputmode="decimal"></div><div><label>Rate (% a year)</label><input id="fdR" type="number" step="0.01" inputmode="decimal"></div></div>
     <div class="fgrid"><div><label>Start date</label><input id="fdS" type="date" value="${todayISO()}"></div><div><label>Maturity date</label><input id="fdE" type="date"></div></div>
     <label>Maturity amount from the bank receipt (₹, optional)</label><input id="fdMa" type="number" inputmode="decimal" placeholder="calculated if left blank">
     <div class="fgrid"><div><label>Interest</label><select id="fdI"><option value="cumulative">Cumulative (paid at maturity)</option><option value="quarterly_payout">Paid out quarterly</option><option value="monthly_payout">Paid out monthly</option></select></div>
     <div><label>Belongs to fund</label>${bkLedSelect("fdF", BK.L.find((l) => l.code === "2000")?.id, (l) => l.grp === "liability" && l.sub === "Funds")}</div></div>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="fdAr"> Renews itself at maturity with the matured amount (e.g. GSC)</label>
+    <label>Interest payout goes into (for paid-out interest)</label><select id="fdPo"><option value="">–</option>${opts.filter((o) => o.kind === "bank").map((o) => `<option value="${o.id}">${esc(o.name)}</option>`).join("")}</select>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="fdV" checked> Book it now: money moved from</label><select id="fdM">${opts.filter((o) => o.kind === "bank").map((o) => `<option value="${o.id}">${esc(o.name)}</option>`).join("")}</select>
     <p class="help">Leave it unticked for an FD that is already in your opening balances.</p>
     <div class="factions"><button class="btn" onclick="bkFdSave()">💾 Save</button><button class="btn s" onclick="this.closest('.modal').remove()">Cancel</button></div>`);
 }
 async function bkFdSave() {
-  const v = (x) => document.getElementById(x).value.trim(), P = Number(v("fdP"));
+  const v = (x) => document.getElementById(x).value.trim(), P = Number(v("fdP")), post = document.getElementById("fdV").checked;
   if (!v("fdB") || !(P > 0) || !v("fdE") || !(Number(v("fdR")) >= 0)) return toast("Fill bank, principal, rate and maturity date.", "err");
-  if (document.getElementById("fdV").checked) await q(sb.rpc("acc_save_voucher", { p: { vtype: "contra", vdate: v("fdS"), narration: `FD placed with ${v("fdB")}`, ref: v("fdN"), pay_mode: "Transfer", lines: [{ ledger_id: BK.L.find((l) => l.code === "1300").id, dr: P }, { ledger_id: v("fdM"), cr: P }] } }));
-  await q(sb.from("acc_fds").insert({ bank: v("fdB"), fd_no_last4: v("fdN").replace(/\D/g, "").slice(-4) || null, principal: P, rate: Number(v("fdR")), start_date: v("fdS"), maturity_date: v("fdE"), interest: v("fdI"), fund_ledger_id: v("fdF") || null, maturity_amount: Number(v("fdMa")) || null }));
+  await q(sb.rpc("acc_fd_place", { p: { key: bkKey("fdp"), bank: v("fdB"), fd_no: v("fdN"), principal: v("fdP"), rate: Number(v("fdR")), start_date: v("fdS"), maturity_date: v("fdE"),
+    interest: v("fdI"), fund_ledger_id: v("fdF") || null, maturity_amount: v("fdMa") || null, auto_renew: document.getElementById("fdAr").checked,
+    payout_ledger_id: v("fdI") !== "cumulative" ? v("fdPo") || null : null, tracking_only: !post, from_ledger: post ? v("fdM") : null } }));
   document.querySelector(".modal")?.remove(); toast("FD saved"); go("accFunds");
 }
 async function bkFdClose(id) {
   const f = await q(sb.from("acc_fds").select("*").eq("id", id).single()), c = fdCalc(f, new Date(f.maturity_date)), opts = await bkPayOpts();
-  acModal(`<h3>✅ FD ${esc(f.bank)} – matured / closed</h3><div class="fgrid"><div><label>Date</label><input id="fcD" type="date" value="${f.maturity_date <= todayISO() ? f.maturity_date : todayISO()}"></div><div><label>Amount received (₹)</label><input id="fcA" type="number" inputmode="decimal" value="${Math.round(c.mat)}"></div></div>
-    <label>Received into</label><select id="fcM">${opts.filter((o) => o.kind === "bank").map((o) => `<option value="${o.id}">${esc(o.name)}</option>`).join("")}</select>
-    <p class="help">Books it as a receipt: principal ${bkR(f.principal)} back from FDs, the rest as interest income. To renew, add a new FD afterwards.</p>
-    <div class="factions"><button class="btn" onclick="bkFdCloseSave('${id}')">💾 Save</button><button class="btn s" onclick="this.closest('.modal').remove()">Cancel</button></div>`);
+  acModal(`<h3>✅ FD ${esc(f.bank)} – matured / closed</h3><div class="fgrid"><div><label>Date</label><input id="fcD" type="date" value="${f.maturity_date <= todayISO() ? f.maturity_date : todayISO()}"></div><div><label>Amount received in bank (₹)</label><input id="fcA" type="number" step="0.01" inputmode="decimal" value="${(Math.round(c.mat * 100) / 100).toFixed(2)}"></div></div>
+    <div class="fgrid"><div><label>TDS deducted by the bank (₹)</label><input id="fcT" type="number" step="0.01" inputmode="decimal" value="0"></div><div><label>Received into</label><select id="fcM">${opts.filter((o) => o.kind === "bank").map((o) => `<option value="${o.id}">${esc(o.name)}</option>`).join("")}</select></div></div>
+    <p class="help">Books one receipt: the FD (${bkR(Number(f.principal) + Number(f.booked_interest || 0))} in the books) comes back; anything above it is interest income, anything below it (early closure penalty) is a loss. Enter paise exactly as on the bank advice.</p>
+    <div class="factions"><button class="btn" onclick="bkFdCloseSave('${id}',this)">💾 Save</button><button class="btn s" onclick="this.closest('.modal').remove()">Cancel</button></div>`);
+  BK.fdKey = bkKey("fdc");
 }
-async function bkFdCloseSave(id) {
-  await bkLedgers(); await acLoad();
-  const f = await q(sb.from("acc_fds").select("*").eq("id", id).single()), v = (x) => document.getElementById(x).value, A = Number(v("fcA")), P = Number(f.principal);
-  if (!(A > 0)) return toast("Enter the amount received.", "err");
-  const intL = AC.Y.depts.find((d) => /interest/i.test(d.name))?.ledger_id || BK.L.find((l) => l.grp === "income" && /interest/i.test(l.name))?.id;
-  const lines = [{ ledger_id: v("fcM"), dr: A }, { ledger_id: BK.L.find((l) => l.code === "1300").id, cr: Math.min(A, P) }];
-  if (A > P) lines.push({ ledger_id: intL, cr: A - P }); else if (A < P) lines.push({ ledger_id: intL, dr: P - A });
-  await q(sb.rpc("acc_save_voucher", { p: { vtype: "receipt", vdate: v("fcD"), party: f.bank, narration: `FD matured${f.fd_no_last4 ? " ··" + f.fd_no_last4 : ""}`, pay_mode: "Transfer", lines } }));
-  await q(sb.from("acc_fds").update({ status: f.maturity_date <= v("fcD") ? "matured" : "closed", received: A, closed_on: v("fcD") }).eq("id", id));
-  document.querySelector(".modal")?.remove(); toast("FD closed and booked"); AC.Y = null; go("accFunds");
+async function bkFdCloseSave(id, btn) {
+  const v = (x) => document.getElementById(x).value;
+  if (!(Number(v("fcA")) > 0)) return toast("Enter the amount received.", "err");
+  bkBusy(btn);
+  const r = await q(sb.rpc("acc_fd_close", { p: { key: BK.fdKey, fd_id: id, date: v("fcD"), received: v("fcA"), tds: v("fcT") || "0", into_ledger: v("fcM") } }));
+  document.querySelector(".modal")?.remove(); toast(Number(r.loss) > 0 ? `FD closed – loss of ${bkR(r.loss)} booked` : `FD closed – interest ${bkR(r.interest)}`); AC.Y = null; go("accFunds");
 }
 // auto-renewal: the matured amount becomes the new FD; interest is booked as income (no cash moves)
 async function bkFdRenew(id) {
   const f = await q(sb.from("acc_fds").select("*").eq("id", id).single()), c = fdCalc(f, new Date(f.maturity_date));
   const days = Math.round((new Date(f.maturity_date) - new Date(f.start_date)) / 86400000), nm = new Date(new Date(f.maturity_date).getTime() + days * 86400000).toISOString().slice(0, 10);
   acModal(`<h3>🔁 FD ${esc(f.bank)}${f.fd_no_last4 ? " ··" + esc(f.fd_no_last4) : ""} – renewed</h3>
-    <div class="fgrid"><div><label>Renewed on</label><input id="frD" type="date" value="${f.maturity_date}"></div><div><label>Renewed amount (₹)</label><input id="frA" type="number" inputmode="decimal" value="${Math.round(c.mat)}"></div></div>
+    <div class="fgrid"><div><label>Renewed on</label><input id="frD" type="date" value="${f.maturity_date}"></div><div><label>Renewed amount (₹)</label><input id="frA" type="number" step="0.01" inputmode="decimal" value="${(Math.round(c.mat * 100) / 100).toFixed(2)}"></div></div>
     <div class="fgrid"><div><label>New rate (%)</label><input id="frR" type="number" step="0.01" value="${Number(f.rate)}"></div><div><label>New maturity date</label><input id="frE" type="date" value="${nm}"></div></div>
     <label>New maturity amount (₹, optional)</label><input id="frM" type="number" inputmode="decimal" placeholder="calculated if left blank">
-    <p class="help">Books the interest (renewed amount − ${bkR(f.principal)}) as FD interest income and adds it to the FD. No bank entry.</p>
-    <div class="factions"><button class="btn" onclick="bkFdRenewSave('${id}')">💾 Save</button><button class="btn s" onclick="this.closest('.modal').remove()">Cancel</button></div>`);
+    <p class="help">Books the interest (renewed amount − ${bkR(Number(f.principal) + Number(f.booked_interest || 0))}) as FD interest income and adds it to the FD. No bank entry. A renewed amount below that is refused – close the FD instead.</p>
+    <div class="factions"><button class="btn" onclick="bkFdRenewSave('${id}',this)">💾 Save</button><button class="btn s" onclick="this.closest('.modal').remove()">Cancel</button></div>`);
+  BK.fdKey = bkKey("fdr");
 }
-async function bkFdRenewSave(id) {
-  await bkLedgers(); await acLoad();
-  const f = await q(sb.from("acc_fds").select("*").eq("id", id).single()), v = (x) => document.getElementById(x).value, A = Number(v("frA")), P = Number(f.principal);
-  if (!(A > 0) || !v("frE")) return toast("Enter the renewed amount and maturity date.", "err");
-  const intL = AC.Y.depts.find((d) => /interest/i.test(d.name))?.ledger_id, fdL = BK.L.find((l) => l.code === "1300").id;
-  if (A > P) await q(sb.rpc("acc_save_voucher", { p: { vtype: "journal", vdate: v("frD"), party: f.bank, narration: `FD${f.fd_no_last4 ? " ··" + f.fd_no_last4 : ""} auto-renewed – interest added`, lines: [{ ledger_id: fdL, dr: A - P }, { ledger_id: intL, cr: A - P }] } }));
-  await q(sb.from("acc_fds").update({ status: "closed", received: A, closed_on: v("frD"), note: "Auto-renewed" }).eq("id", id));
-  await q(sb.from("acc_fds").insert({ bank: f.bank, fd_no_last4: f.fd_no_last4, principal: A, rate: Number(v("frR")) || f.rate, start_date: v("frD"), maturity_date: v("frE"), maturity_amount: Number(v("frM")) || null,
-    interest: f.interest, auto_renew: true, fund_ledger_id: f.fund_ledger_id, account_label: f.account_label, renewed_from: f.id }));
+async function bkFdRenewSave(id, btn) {
+  const v = (x) => document.getElementById(x).value;
+  if (!(Number(v("frA")) > 0) || !v("frE")) return toast("Enter the renewed amount and maturity date.", "err");
+  bkBusy(btn);
+  await q(sb.rpc("acc_fd_renew", { p: { key: BK.fdKey, fd_id: id, date: v("frD"), amount: v("frA"), rate: v("frR") || null, maturity_date: v("frE"), maturity_amount: v("frM") || null } }));
   document.querySelector(".modal")?.remove(); toast("FD renewed"); AC.Y = null; go("accFunds");
+}
+async function bkFdPayout(id) {
+  const f = await q(sb.from("acc_fds").select("*").eq("id", id).single()), opts = await bkPayOpts(), est = Number(f.principal) * Number(f.rate) / 100 / (f.interest === "monthly_payout" ? 12 : 4);
+  acModal(`<h3>💧 Interest paid out – FD ${esc(f.bank)}${f.fd_no_last4 ? " ··" + esc(f.fd_no_last4) : ""}</h3><p class="help">Enter what the bank actually credited (estimate ≈ ${bkR(est)}).</p>
+    <div class="fgrid"><div><label>Date</label><input id="fpD" type="date" value="${todayISO()}"></div><div><label>Amount credited (₹)</label><input id="fpA" type="number" step="0.01" inputmode="decimal"></div></div>
+    <div class="fgrid"><div><label>TDS (₹)</label><input id="fpT" type="number" step="0.01" value="0"></div><div><label>Into</label><select id="fpL">${opts.filter((o) => o.kind === "bank").map((o) => `<option value="${o.id}" ${o.id === f.payout_ledger_id ? "selected" : ""}>${esc(o.name)}</option>`).join("")}</select></div></div>
+    <div class="factions"><button class="btn" onclick="bkFdPayoutSave('${id}',this)">💾 Save</button><button class="btn s" onclick="this.closest('.modal').remove()">Cancel</button></div>`);
+  BK.fdKey = bkKey("fdo");
+}
+async function bkFdPayoutSave(id, btn) {
+  const v = (x) => document.getElementById(x).value; if (!(Number(v("fpA")) > 0)) return toast("Enter the amount credited.", "err");
+  bkBusy(btn); await q(sb.rpc("acc_fd_payout", { p: { key: BK.fdKey, fd_id: id, date: v("fpD"), amount: v("fpA"), tds: v("fpT") || "0", into_ledger: v("fpL") } }));
+  document.querySelector(".modal")?.remove(); toast("Interest booked"); AC.Y = null; go("accFunds");
+}
+async function bkFdEdit(id) {
+  const f = await q(sb.from("acc_fds").select("*").eq("id", id).single()), opts = await bkPayOpts(); await bkLedgers();
+  acModal(`<h3>⚙️ FD settings – ${esc(f.bank)}${f.fd_no_last4 ? " ··" + esc(f.fd_no_last4) : ""}</h3>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="feAr" ${f.auto_renew ? "checked" : ""}> Renews itself at maturity with the matured amount (e.g. GSC)</label>
+    <div class="fgrid"><div><label>Interest</label><select id="feI">${[["cumulative", "Cumulative (paid at maturity)"], ["quarterly_payout", "Paid out quarterly"], ["monthly_payout", "Paid out monthly"]].map(([k, l]) => `<option value="${k}" ${f.interest === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+      <div><label>Payout goes into</label><select id="fePo"><option value="">–</option>${opts.filter((o) => o.kind === "bank").map((o) => `<option value="${o.id}" ${o.id === f.payout_ledger_id ? "selected" : ""}>${esc(o.name)}</option>`).join("")}</select></div></div>
+    <div class="fgrid"><div><label>Maturity amount (₹)</label><input id="feMa" type="number" step="0.01" value="${f.maturity_amount ?? ""}"></div><div><label>Belongs to fund</label>${bkLedSelect("feF", f.fund_ledger_id, (l) => l.grp === "liability" && l.sub === "Funds")}</div></div>
+    <label>Label</label><input id="feL" value="${esc(f.account_label || "")}">
+    <div class="factions"><button class="btn" onclick="bkFdEditSave('${id}',this)">💾 Save</button><button class="btn s" onclick="this.closest('.modal').remove()">Cancel</button></div>`);
+}
+async function bkFdEditSave(id, btn) {
+  const v = (x) => document.getElementById(x).value; bkBusy(btn);
+  await q(sb.rpc("acc_fd_settings", { p: { fd_id: id, auto_renew: document.getElementById("feAr").checked, interest: v("feI"), payout_ledger_id: v("fePo"), maturity_amount: v("feMa"), fund_ledger_id: v("feF"), account_label: v("feL") } }));
+  document.querySelector(".modal")?.remove(); toast("Saved"); go("accFunds");
+}
+async function bkFdUndo(id) {
+  const why = prompt("Undo the closing / renewal of this FD? Its voucher is cancelled. Reason:"); if (!why) return;
+  await q(sb.rpc("acc_fd_undo", { p_fd: id, p_reason: why })); toast("Undone"); AC.Y = null; go("accFunds");
 }
 async function bkTransfer() {
   await bkLedgers(); await acLoad();
@@ -343,7 +377,8 @@ async function bkTransfer() {
 async function bkTransferSave(from) {
   const v = (x) => document.getElementById(x).value, A = Number(v("tfA"));
   if (!(A > 0) || !v("tfF") || !from) return toast("Choose the fund and amount.", "err");
-  await q(sb.rpc("acc_save_voucher", { p: { vtype: "journal", vdate: v("tfD"), narration: v("tfN"), lines: [{ ledger_id: from, dr: A }, { ledger_id: v("tfF"), cr: A }] } }));
+  BK.tKey ||= bkKey("tf"); bkBusy(document.querySelector(".modal .factions .btn:not(.s)"));
+  await q(sb.rpc("acc_save_voucher", { p: { key: BK.tKey, vtype: "journal", vdate: v("tfD"), narration: v("tfN"), lines: [{ ledger_id: from, dr: A }, { ledger_id: v("tfF"), cr: A }] } })); BK.tKey = null;
   document.querySelector(".modal")?.remove(); toast("Transferred"); AC.Y = null; go("accFunds");
 }
 
@@ -357,41 +392,43 @@ VIEWS.accDash = async (m) => {
       const hero = m.querySelector(".achero");
       if (hero) hero.insertAdjacentHTML("afterend", `<div class="card" id="bkCash">${bkCashCard()}</div>`);
     }
-  } catch (e) {}
+  } catch (e) { m.querySelector(".achero")?.insertAdjacentHTML("afterend", `<div class="card"><div class="acalert amber"><span>⚠️</span><div><b>Cash forecast could not load</b><small>${esc(e?.message || String(e))}</small></div></div></div>`); }
   try {
     const [fds, mem] = await Promise.all([q(sb.from("acc_fds").select("*").eq("status", "active")), q(sb.rpc("acc_members"))]);
-    const soon = fds.map((f) => ({ f, c: fdCalc(f) })).filter((x) => x.c.days <= 30), old = mem.filter((f) => Number(f.out) > 0 && ageOf({ out: Number(f.out), avg_bill: Number(f.avg_bill) }) === "6+");
+    const soon = fds.map((f) => ({ f, c: fdCalc(f) })).filter((x) => x.c.days <= 30), old = mem.filter((f) => Number(f.out) > 0 && ageOf({ out: Number(f.out), avg_bill: Number(f.avg_bill), days: f.days }) === "6+");
     const items = [...soon.map(({ f, c }) => `<div class="acalert ${c.days < 0 ? "red" : "amber"}" style="cursor:pointer" onclick="go('accFunds')"><span>💎</span><div><b>FD ${esc(f.bank)} ${c.days < 0 ? `matured ${-c.days} days ago` : `matures in ${c.days} days`}</b><small>${bkR(f.principal)} · decide: renew or move to bank</small></div></div>`),
       ...(old.length ? [`<div class="acalert amber" style="cursor:pointer" onclick="BK.mb='6+';go('accMembers')"><span>👥</span><div><b>${old.length} flats owe more than 6 months</b><small>${bkR(old.reduce((a, f) => a + Number(f.out), 0))} – consider the late-payment penalty as per bye-laws</small></div></div>`] : [])];
     const advU = mem.filter((f) => Number(f.out) < 0), ad = AC.M?.maint?.adv;
     if (ad?.count || advU.length) items.push(`<div class="acalert green" style="cursor:pointer" onclick="BK.mb='adv';go('accMembers')"><span>💰</span><div><b>${ad?.count ? `${ad.count} units paid the year in advance${ad.paid ? ` (${bkR(ad.paid)})` : ""}` : `${advU.length} units have paid in advance`}</b><small>${ad?.pct ? `${ad.pct}% discount = ${bkR(ad.disc)} less billing this year. ` : ""}Their monthly bills are adjusted from the advance, so lower monthly collections from them are expected – not dues.${advU.length ? ` Advance still held: ${bkR(-advU.reduce((a, f) => a + Number(f.out), 0))} (${advU.length} units).` : ""}</small></div></div>`);
     if (items.length) m.insertAdjacentHTML("beforeend", `<div class="card"><h3>🔔 Reminders</h3>${items.join("")}</div>`);
-  } catch (e) {}
+  } catch (e) { m.insertAdjacentHTML("beforeend", `<div class="card"><div class="acalert amber"><span>⚠️</span><div><b>Reminders could not load</b><small>${esc(e?.message || String(e))}</small></div></div></div>`); }
 };
 
 // ---------- dashboard: cash till 31 March and what is free for development ----------
 function bkCashCard() {
-  const C = ACC.cashPlan(AC.M, AC.Y, BK.cashP, { reserveMonths: BK.cashRes ?? 1 }), sm = AC.Y.cfg.fy_start_month, K = ACC.inrK;
-  const dt = (d) => (d ? fmtDate(d) : "");
+  const res = BK.cashRes ?? 1, C = ACC.cashPlan(AC.M, AC.Y, BK.cashP, { reserveMonths: res }), S = ACC.cashPlan(AC.M, AC.Y, BK.cashP, { reserveMonths: res, collShift: -10 });
+  const sm = AC.Y.cfg.fy_start_month, K = ACC.inrK, dt = (d) => (d ? fmtDate(d) : ""), mn = (i) => ACC.monthName(i, sm);
   const row = (sign, label, v, sub, cls = "") => `<tr class="${cls}"><td>${sign} ${label}${sub ? `<br><span class="muted">${sub}</span>` : ""}</td><td class="r"><b>${bkR(v)}</b></td></tr>`;
-  const maxB = Math.max(1, ...C.path.map((p) => Math.abs(p.bal)), C.now);
-  return `<div class="ghead"><h3>🏦 Cash till ${dt(C.fyEnd)}</h3><span class="muted">banks + cash now, plus what the budget still expects</span></div>
-    <div class="acbig ${C.free >= 0 ? "ok" : "up"}">${C.free < 0 ? "−" : ""}${K(Math.abs(C.free))}<small>${C.free >= 0 ? "free to spend on development before March, after a safety cushion" : "short by March even before any development – hold new work"}</small></div>
+  const head = C.short
+    ? `<div class="acbig up">Hold development<small>Balance falls to ${K(C.low.bal)} at the end of ${mn(C.low.i)} – ${K(-C.free)} below the ${C.months}-month cushion. Plan big payments (e.g. lift CMC) first.</small></div>`
+    : `<div class="acbig ok">${K(C.free)}<small>${C.reconciled ? "can go to development before March" : "<b>estimate</b> – could go to development before March once the banks are reconciled"}, keeping a ${C.months}-month cushion even in the tightest month (${mn(C.low.i) || "now"})</small></div>`;
+  return `<div class="ghead"><h3>🏦 Cash till ${dt(C.fyEnd)}</h3><span class="muted">as on ${dt(C.asOf)}</span></div>${head}
+    ${C.warn.length ? `<div class="acalert amber"><span>⚠️</span><div><b>${C.reconciled ? "" : "Not fully reconciled – treat as an estimate"}</b><small>${C.warn.map(esc).join("<br>")}</small></div></div>` : ""}
     <table class="cmin" style="margin-top:6px"><tbody>
-      ${row("", "Money in bank today", C.bankT, C.banks.map((b) => `${esc(b.name)} ${bkR(b.bal)}${b.stmt_date ? ` (statement ${dt(b.stmt_date)})` : " (books)"}`).join(" · "))}
+      ${row("", "Money in bank now", C.bankT, C.banks.map((b) => `${esc(b.name)} ${bkR(b.bal)} (${b.clean ? `statement ${dt(b.stmt_date)}${Number(b.book_after_stmt) ? ` + ${bkR(b.book_after_stmt)} booked since` : ""}` : "books"})`).join(" · "))}
       ${C.cash ? row("+", "Cash in hand", C.cash, "as per books – deposit it to the bank") : ""}
-      ${row("+", "Income still to come", C.incR, `maintenance at ${Math.round(C.coll * 100)}% collection, gym, ads, interest paid out – FD interest that is added to the FD is left out`)}
-      ${row("−", "Routine spending", C.routR, "electricity, security, AMCs, salaries, accountant")}
-      ${row("−", "Variable spending", C.variR, "housekeeping on attendance, plumbing, electrical, borewell, festivals")}
-      ${C.pay ? row("−", "Bills still to pay", C.pay, "creditors in the books") : ""}
-      ${row("=", `Expected in bank on ${dt(C.fyEnd)}`, C.end, "", "tot")}
+      ${C.pay ? row("−", "Approved bills of past months still unpaid", C.pay, "") : ""}
+      ${row("+", "Income still to come", C.incR, `maintenance at ${Math.round(C.coll * 100)}% collection and other budget income; lines marked “not cash” left out`)}
+      ${row("−", "Routine spending", C.routR, "electricity, security, AMCs, salaries")}
+      ${row("−", "Variable spending", C.variR, "housekeeping on attendance, repairs, borewell, festivals")}
+      ${C.devR ? row("−", "Development already in the budget", C.devR, "future / one-time lines") : ""}
+      ${row("=", `Expected on ${dt(C.fyEnd)}`, C.end, "", "tot")}
+      ${row("", `Lowest month-end (${mn(C.low.i) || "now"})`, C.low.bal, "")}
       ${row("−", `Safety cushion – ${C.months} month${C.months === 1 ? "" : "s"} of running costs`, C.reserve, `<span class="acseg sm" style="display:inline-flex;margin-top:4px">${[0, 1, 2, 3].map((k) => `<button class="${k === C.months ? "on" : ""}" onclick="BK.cashRes=${k};document.getElementById('bkCash').innerHTML=bkCashCard()">${k}</button>`).join("")}</span> months`)}
-      ${C.devR ? row("−", "Development already in the budget", C.devR, "future / one-time lines still to spend") : ""}
-      ${row("=", "Free for development", C.free, "", "tot")}
+      ${row("=", C.short ? "Shortfall" : "Free for development", C.free, "", "tot")}
     </tbody></table>
-    <div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap">${C.path.map((p) => `<div class="kpi" style="min-width:96px"><div class="v" style="font-size:16px;${p.bal < 0 ? "color:#dc2626" : ""}">${K(p.bal)}</div><div class="l">end of ${ACC.monthName(p.i, sm)}<br><span class="muted">in ${K(p.inn)} · out ${K(p.out)}</span></div></div>`).join("")}</div>
-    ${C.low.bal < C.reserve && C.low.bal !== Infinity ? `<div class="acalert amber"><span>⚠️</span><div><b>Lowest point: ${K(C.low.bal)} at the end of ${ACC.monthName(C.low.i, sm)}</b><small>Big payments such as the lift CMC fall due then – keep that money ready before spending on development.</small></div></div>` : ""}
-    <p class="muted" style="margin:8px 0 0">Not counted: fixed deposits ${K(C.fdTotal)}${C.fdIn ? ` (${K(C.fdIn)} of them mature before March without auto-renewal – that would add to this)` : ""} and old dues members may still pay. Bank figures come from the uploaded statements; upload the latest in Bank to keep this current.</p>`;
+    <div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap">${C.path.map((p) => `<div class="kpi" style="min-width:96px"><div class="v" style="font-size:16px;${p.bal < C.reserve ? "color:#dc2626" : ""}">${K(p.bal)}</div><div class="l">end of ${mn(p.i)}<br><span class="muted">in ${K(p.inn)} · out ${K(p.out)}</span></div></div>`).join("")}</div>
+    <p class="muted" style="margin:8px 0 0">If collections are 10 points lower (${Math.round(S.coll * 100)}%): ${S.short ? `<b style="color:#dc2626">shortfall ${K(-S.free)}</b>` : `free ${K(S.free)}`}. Not counted: fixed deposits ${K(C.fdTotal)}${C.fdIn ? ` (${K(C.fdIn)} mature before March, not renewing and not tied to a fund)` : ""}, restricted funds held in the bank, and old dues members may still pay. Cushion and reserve policy to be approved by the committee.</p>`;
 }
 
 // ---------- money entries: choose where the money went / came from ----------

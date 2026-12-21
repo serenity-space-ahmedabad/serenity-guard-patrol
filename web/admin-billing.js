@@ -368,7 +368,8 @@ async function blApprove() {
   BE.bill = data; toast("Approved");
   if (BE.pay.on) {
     const P = BE.pay, amt = Number((await q(sb.from("bill_totals").select("payable_amount").eq("id", BE.bill.id).single())).payable_amount);
-    const { data: r, error: e2 } = await sb.rpc("acc_bill_pay", { p_bill: BE.bill.id, p_date: P.date, p_amount: amt, p_ledger: P.ledger || BE.opts[0]?.id, p_mode: P.mode, p_ref: P.ref, p_note: null });
+    P.key ||= "bp-" + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + Math.random());
+    const { data: r, error: e2 } = await sb.rpc("acc_bill_pay", { p_bill: BE.bill.id, p_date: P.date, p_amount: amt, p_ledger: P.ledger || BE.opts[0]?.id, p_mode: P.mode, p_ref: P.ref, p_note: null, p_key: P.key });
     if (e2) toast("Approved, but payment not saved: " + friendly(e2), "err"); else toast(`Payment saved as ${r.vno}`);
     await blReload();
   }
@@ -414,12 +415,15 @@ async function blPay() {
       <div><label>Reference (UTR / cheque no.)</label><input id="pyR"></div>
       <div><label>Note (optional)</label><input id="pyN" placeholder="e.g. advance, part payment"></div></div>
     <p class="help">Saved as a payment voucher. The bill becomes “Paid” when the full ${inr(bal, 2)} is paid.</p>
-    <div class="factions"><button class="btn s" onclick="this.closest('.modal').remove()">Back</button><button class="btn g" onclick="blPaySave()">💳 Save payment</button></div>`);
+    <div class="factions"><button class="btn s" onclick="this.closest('.modal').remove()">Back</button><button class="btn g" onclick="blPaySave(this)">💳 Save payment</button></div>`);
 }
-async function blPaySave() {
+async function blPaySave(btn) {
   const v = (id) => document.getElementById(id).value.trim();
-  const { data, error } = await sb.rpc("acc_bill_pay", { p_bill: BE.bill.id, p_date: v("pyD"), p_amount: Number(v("pyA")), p_ledger: v("pyL"), p_mode: v("pyM"), p_ref: v("pyR"), p_note: v("pyN") });
-  if (error) return toast(friendly(error), "err");
+  BE.payKey ||= "bp-" + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + Math.random());
+  if (btn) { btn.disabled = true; btn.dataset.t = btn.textContent; btn.textContent = "Saving…"; }
+  const { data, error } = await sb.rpc("acc_bill_pay", { p_bill: BE.bill.id, p_date: v("pyD"), p_amount: v("pyA"), p_ledger: v("pyL"), p_mode: v("pyM"), p_ref: v("pyR"), p_note: v("pyN"), p_key: BE.payKey });
+  if (error) { if (btn) { btn.disabled = false; btn.textContent = btn.dataset.t; } return toast(friendly(error), "err"); }
+  BE.payKey = null;
   document.querySelectorAll(".modal:not(#beModal)").forEach((x) => x.remove()); toast(data.paid ? `Bill fully paid · ${data.vno}` : `Part payment saved · ${data.vno}`);
   await blReload(); blEdit();
 }

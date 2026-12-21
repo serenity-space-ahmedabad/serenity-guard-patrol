@@ -8,11 +8,17 @@ const acK = (v) => ACC.inrK(v), acR = (v) => ACC.inr(v);
 
 async function acLoad(force) {
   if (!AC.fy) AC.fy = ACC.fyOf(new Date());
-  if (!AC.Y || force || AC.Y.fy !== AC.fy) { AC.Y = await q(sb.rpc("acc_year", { p_fy: AC.fy })); AC.M = ACC.model(AC.Y); }
+  if (AC.Y && AC.Y.fy !== AC.fy) AC.budgetId = null;
+  if (!AC.Y || force || AC.Y.fy !== AC.fy) { AC.Y = await q(sb.rpc("acc_year", { p_fy: AC.fy, p_budget: AC.budgetId || null })); AC.M = ACC.model(AC.Y); }
   return AC.Y;
 }
 const acFyPick = (view) => `<div class="acfy">${[-1, 0, 1].map((k) => { const f = ACC.fyShift(ACC.fyOf(new Date()), k); return `<button class="${AC.fy === f ? "on" : ""}" onclick="AC.fy='${f}';go('${view}')">FY ${f}</button>`; }).join("")}</div>`;
 const acBudgetBar = (Y) => { const b = Y.budget; if (!b?.id || !AC_ST[b.status]) return ""; const [l, c] = AC_ST[b.status]; return `<span class="acst" style="--c:${c}">${l}${b.version > 1 ? ` · v${b.version}` : ""}</span>`; };
+// budget versions of the year: the approved one stays published; a draft revision can be opened and edited
+const acVersionPick = (Y) => { const vs = Y.versions || []; if (vs.length < 2) return "";
+  const newer = vs.find((v) => v.version > (Y.budget?.version || 0) && v.status !== "old");
+  return `<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><span class="muted">Version:</span>${vs.map((v) => `<button class="btn ${v.id === Y.budget?.id ? "" : "s"} xs" onclick="AC.budgetId='${v.id}';AC.Y=null;go('accBudget')">v${v.version} · ${(AC_ST[v.status] || [v.status])[0]}</button>`).join("")}
+    ${newer ? `<span class="chip" style="background:#fef3c7">A newer ${(AC_ST[newer.status] || [newer.status])[0].toLowerCase()} (v${newer.version}) exists – open it to edit</span>` : ""}</div>`; };
 
 // ---------- dashboard ----------
 VIEWS.accDash = async (m) => {
@@ -65,6 +71,7 @@ VIEWS.accBudget = async (m) => {
       ${b.status === "committee" ? `<button class="btn xs" onclick="acApprove('agm')">🏛️ AGM approved</button> <button class="btn s xs" onclick="acApprove('back')">↩ Back to draft</button>` : ""}
       ${locked ? `<button class="btn s xs" onclick="acRevise()">✏️ Make a revision</button>` : ""}
       <button class="btn s xs" onclick="acNextYear()">➡️ Start FY ${ACC.fyShift(AC.fy, 1)} from this</button></span></div>
+      ${acVersionPick(Y)}
       ${b.committee_on ? `<p class="muted" style="margin:4px 0 0">Committee: ${fmtDate(b.committee_on)}${b.committee_note ? " – " + esc(b.committee_note) : ""}${b.agm_on ? ` · AGM: ${fmtDate(b.agm_on)}${b.agm_note ? " – " + esc(b.agm_note) : ""}` : ""}${b.revision_reason ? ` · Revision: ${esc(b.revision_reason)}` : ""}</p>` : ""}
       <div class="kpis" style="margin-top:10px">
         ${Object.entries(AC_CAT).map(([k, [l]]) => `<div class="kpi"><div class="v">${acK(tot((x) => x.kind === "expense" && x.category === k))}</div><div class="l">${l}</div></div>`).join("")}
@@ -110,6 +117,7 @@ function acLine(id) {
     <div class="acmonths" id="alM">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((x) => `<button type="button" class="${(l.months || []).includes(x) ? "on" : ""}" data-m="${x}" onclick="this.classList.toggle('on')">${ACC.monthName(x, sm)}</button>`).join("")}</div>
     ${l.kind === "expense" ? `<label>Priority</label><select id="alP"><option value="">–</option>${[["must", "Must do"], ["should", "Should do"], ["nice", "Nice to have"]].map(([k, v]) => `<option value="${k}" ${l.priority === k ? "selected" : ""}>${v}</option>`).join("")}</select>` : ""}
     <label>Notes</label><input id="alO" value="${esc(l.notes || "")}" placeholder="vendor, quotation, reason…">
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="alX" ${l.cash_effect === false ? "checked" : ""}> Not cash – e.g. FD interest added to the FD itself (left out of the cash forecast)</label>
     <div class="factions"><button class="btn" onclick="acSaveLine('${id || ""}','${l.kind}')">💾 Save</button>${id ? `<button class="btn d" onclick="acDelLine('${id}')">Delete</button>` : ""}<button class="btn s" onclick="this.closest('.modal').remove()">Cancel</button></div>`);
   acCalc(true);
   return md;
@@ -129,7 +137,7 @@ async function acSaveLine(id, kind) {
   if (!(Number(v("alA")) >= 0) || v("alA") === "") return toast("Please enter the budget amount for the year.", "err");
   if (!months.length) return toast("Please choose at least one month when this money is spent or received.", "err");
   const row = { budget_id: AC.Y.budget.id, dept_id: v("alD"), kind, title: v("alT").trim(), nature: on("alN") || "recurring", category: kind === "expense" ? on("alC") || "regular" : "regular",
-    base_amount: Number(v("alB")) || 0, inflation_pct: Number(v("alI")) || 0, amount: Number(v("alA")) || 0, months, priority: kind === "expense" ? v("alP") || null : null, notes: v("alO").trim() || null };
+    base_amount: Number(v("alB")) || 0, inflation_pct: Number(v("alI")) || 0, amount: Number(v("alA")) || 0, months, priority: kind === "expense" ? v("alP") || null : null, notes: v("alO").trim() || null, cash_effect: !document.getElementById("alX")?.checked };
   await q(id ? sb.from("acc_lines").update(row).eq("id", id) : sb.from("acc_lines").insert(row));
   await q(sb.from("acc_budgets").update({ updated_at: new Date().toISOString() }).eq("id", AC.Y.budget.id));
   document.querySelector(".modal")?.remove(); toast("Saved"); go("accBudget");
@@ -216,39 +224,62 @@ function acUpload() {
 }
 async function acParse(f) {
   if (!f) return; await loadXlsx();
-  const wb = XLSX.read(await f.arrayBuffer(), { type: "array" }), ws = wb.Sheets[wb.SheetNames[0]], all = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+  const buf = await f.arrayBuffer(), hash = crypto.subtle ? [...new Uint8Array(await crypto.subtle.digest("SHA-256", buf))].map((b) => b.toString(16).padStart(2, "0")).join("") : null;
+  const wb = XLSX.read(buf, { type: "array" }), ws = wb.Sheets[wb.SheetNames[0]], all = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
   let hi = all.findIndex((r) => r.filter((c) => String(c).trim()).length >= 3 && r.some((c) => /flat|unit|apartment/i.test(String(c))));
   if (hi < 0) hi = 0;
   const head = all[hi].map((c) => String(c).trim()), rows = all.slice(hi + 1).filter((r) => r.some((c) => String(c).trim()));
   const find = (re) => head.findIndex((h) => re.test(h));
   const guess = { unit: find(/flat|unit|apartment/i), block: find(/block|wing|tower|building/i), name: find(/name|owner|resident/i),
-    billed: find(/billed|invoice|bill amount|amount due|demand|total amount|net amount/i), received: find(/received|paid|collect|receipt/i), outstanding: find(/outstanding|balance|pending|due$|arrear/i) };
-  window._acUp = { head, rows, file: f.name };
+    billed: find(/billed|invoice|bill amount|amount due|demand|total amount|net amount/i), received: find(/received|paid|collect|receipt/i), outstanding: find(/outstanding|balance|pending|due$|arrear/i),
+    days: find(/overdue|days|age/i) };
+  window._acUp = { head, rows, file: f.name, hash };
   const sel = (k, lbl) => `<div><label>${lbl}</label><select id="au_${k}"><option value="-1">–</option>${head.map((h, i) => `<option value="${i}" ${guess[k] === i ? "selected" : ""}>${esc(h || "Column " + (i + 1))}</option>`).join("")}</select></div>`;
   document.getElementById("auMap").innerHTML = `<p class="muted" style="margin-top:10px">${rows.length} rows found. Check the columns:</p>
-    <div class="fgrid">${sel("unit", "Flat / unit (e.g. E-903)")}${sel("block", "Block (if separate)")}${sel("name", "Name")}${sel("billed", "Billed amount")}${sel("received", "Received / paid")}${sel("outstanding", "Outstanding")}</div>
+    <div class="fgrid">${sel("unit", "Flat / unit (e.g. E-903)")}${sel("block", "Block (if separate)")}${sel("name", "Name")}${sel("billed", "Billed amount")}${sel("received", "Received / paid")}${sel("outstanding", "Outstanding")}${sel("days", "Overdue days (if given)")}</div>
     <div id="auPrev"></div><div class="factions"><button class="btn s" onclick="acPreview()">👀 Preview</button><button class="btn" onclick="acSaveUpload()">💾 Save upload</button></div>`;
   acPreview();
 }
+// strict: a cell that is not a number is an error, never a silent 0. ₹, commas, spaces, (brackets) and trailing Dr/Cr are understood.
+function acNum(v) {
+  if (v === "" || v == null) return 0; if (typeof v === "number") return Number.isFinite(v) ? Math.round(v * 100) / 100 : NaN;
+  let t = String(v).trim().replace(/[₹,\s]/g, "").replace(/^Rs\.?/i, ""), neg = false;
+  if (/^\(.*\)$/.test(t)) { neg = true; t = t.slice(1, -1); } if (/cr$/i.test(t)) { neg = true; t = t.slice(0, -2); } else if (/dr$/i.test(t)) t = t.slice(0, -2);
+  if (t === "" || t === "-") return 0; if (!/^-?\d+(\.\d{1,2})?$/.test(t)) return NaN; const n = Number(t); return neg ? -n : n;
+}
 function acRowsMapped() {
-  const U = window._acUp, c = (k) => Number(document.getElementById("au_" + k).value), num = (v) => Number(String(v).replace(/[₹,\s]/g, "")) || 0;
-  return U.rows.map((r) => {
+  const U = window._acUp, c = (k) => Number(document.getElementById("au_" + k)?.value ?? -1), errs = [], seen = new Set(), out = [];
+  U.rows.forEach((r, i) => {
     let unit = c("unit") >= 0 ? String(r[c("unit")]).trim() : "", block = c("block") >= 0 ? String(r[c("block")]).trim() : "";
-    const m = unit.match(/^([A-Za-z]+)\s*[-/ ]?\s*(\d+)$/); if (m && !block) { block = m[1]; unit = m[2]; }
-    return { block: block.toUpperCase(), flat: unit, name: c("name") >= 0 ? String(r[c("name")]).trim() : "", billed: c("billed") >= 0 ? num(r[c("billed")]) : 0, received: c("received") >= 0 ? num(r[c("received")]) : 0, outstanding: c("outstanding") >= 0 ? num(r[c("outstanding")]) : 0 };
-  }).filter((r) => r.flat && !/total/i.test(r.flat + r.name));
+    const name = c("name") >= 0 ? String(r[c("name")]).trim() : "";
+    if (/total|grand/i.test(unit + " " + name + " " + block)) return;                                   // footer rows
+    if (!unit && !block) return;
+    const m = unit.match(/^([A-Za-z]+)\s*[-/ ]?\s*0*(\d+)$/); if (m) { if (!block || block.toUpperCase() === m[1].toUpperCase()) { block = m[1]; unit = m[2]; } }
+    const key = (block.toUpperCase() + "-" + String(unit).replace(/^0+/, ""));
+    const row = { block: block.toUpperCase(), flat: String(unit).replace(/^0+/, ""), name, billed: c("billed") >= 0 ? acNum(r[c("billed")]) : 0, received: c("received") >= 0 ? acNum(r[c("received")]) : 0,
+      outstanding: c("outstanding") >= 0 ? acNum(r[c("outstanding")]) : 0, overdue_days: c("days") >= 0 && String(r[c("days")]).trim() !== "" ? acNum(r[c("days")]) : null };
+    const bad = [];
+    if (!/^[A-Z]+$/.test(row.block) || !/^\d+$/.test(row.flat)) bad.push("unit not understood");
+    ["billed", "received", "outstanding", "overdue_days"].forEach((k) => { if (Number.isNaN(row[k])) bad.push(k + " not a number"); });
+    if (row.overdue_days != null && !(row.overdue_days >= 0)) bad.push("overdue days");
+    if (seen.has(key)) bad.push("unit repeated"); seen.add(key);
+    if (bad.length) errs.push(`Row ${i + 2} (${esc(block)} ${esc(unit)}): ${bad.join(", ")}`); else out.push(row);
+  });
+  out.errors = errs; return out;
 }
 function acPreview() {
   const rs = acRowsMapped(), t = (k) => rs.reduce((s, r) => s + r[k], 0);
-  document.getElementById("auPrev").innerHTML = `<div class="kpis"><div class="kpi"><div class="v">${rs.length}</div><div class="l">Flats</div></div><div class="kpi"><div class="v">${acK(t("billed"))}</div><div class="l">Billed</div></div>
-    <div class="kpi"><div class="v">${acK(t("received"))}</div><div class="l">Received</div></div><div class="kpi"><div class="v">${acK(t("outstanding"))}</div><div class="l">Outstanding</div></div></div>
-    <table class="cmin"><thead><tr><th>Flat</th><th>Name</th><th class="r">Billed</th><th class="r">Received</th><th class="r">Outst.</th></tr></thead><tbody>${rs.slice(0, 5).map((r) => `<tr><td>${esc(r.block)}-${esc(r.flat)}</td><td>${esc(r.name)}</td><td class="r">${acR(r.billed)}</td><td class="r">${acR(r.received)}</td><td class="r">${acR(r.outstanding)}</td></tr>`).join("")}</tbody></table>`;
+  document.getElementById("auPrev").innerHTML = `${rs.errors.length ? `<div class="acalert red"><span>⛔</span><div><b>${rs.errors.length} row(s) cannot be read – fix the file or the column choice. Nothing is saved until all rows are clean.</b><small>${rs.errors.slice(0, 8).join("<br>")}${rs.errors.length > 8 ? "<br>…" : ""}</small></div></div>` : ""}
+    <div class="kpis"><div class="kpi"><div class="v">${rs.length}</div><div class="l">Units</div></div><div class="kpi"><div class="v">${acK(t("billed"))}</div><div class="l">Billed</div></div>
+    <div class="kpi"><div class="v">${acK(t("received"))}</div><div class="l">Received</div></div><div class="kpi"><div class="v">${acK(t("outstanding"))}</div><div class="l">Outstanding (advances negative)</div></div></div>
+    <table class="cmin"><thead><tr><th>Unit</th><th>Name</th><th class="r">Billed</th><th class="r">Received</th><th class="r">Outst.</th><th class="r">Days</th></tr></thead><tbody>${rs.slice(0, 5).map((r) => `<tr><td>${esc(r.block)}-${esc(r.flat)}</td><td>${esc(r.name)}</td><td class="r">${acR(r.billed)}</td><td class="r">${acR(r.received)}</td><td class="r">${acR(r.outstanding)}</td><td class="r">${r.overdue_days ?? "–"}</td></tr>`).join("")}</tbody></table>
+    <p class="help">Check the totals against the MyGate report before saving. Saving replaces this month's earlier upload.</p>`;
 }
 async function acSaveUpload() {
-  const rs = acRowsMapped(); if (!rs.length) return toast("No flat rows found – check the Flat / unit column.", "err");
+  const rs = acRowsMapped(); if (rs.errors.length) return toast(`${rs.errors.length} row(s) cannot be read – see the preview.`, "err"); if (!rs.length) return toast("No flat rows found – check the Flat / unit column.", "err");
   const mo = document.getElementById("auM").value; if (!mo) return toast("Please choose the month.", "err");
-  const mapping = Object.fromEntries(["unit", "block", "name", "billed", "received", "outstanding"].map((k) => [k, window._acUp.head[Number(document.getElementById("au_" + k).value)] || null]));
-  const u = await q(sb.rpc("acc_maint_upload", { p_month: mo + "-01", p_file: window._acUp.file, p_mapping: mapping, p_rows: rs }));
+  const mapping = Object.fromEntries(["unit", "block", "name", "billed", "received", "outstanding", "days"].map((k) => [k, window._acUp.head[Number(document.getElementById("au_" + k).value)] || null]));
+  const u = await q(sb.rpc("acc_maint_upload", { p_month: mo + "-01", p_file: window._acUp.file, p_mapping: mapping, p_rows: [...rs], p_hash: window._acUp.hash, p_kind: "snapshot" }));
   document.querySelector(".modal")?.remove(); toast(`Saved: ${u.rows} flats, received ${ACC.inr(u.received)}`); go("accActuals");
 }
 
@@ -399,20 +430,21 @@ async function acStmtSave() {
   const r = await q(sb.rpc("acc_bank_import", { p_bank: AC.bank, p_rows: rows }));
   document.querySelector(".modal")?.remove(); toast(`${r.added} lines added${r.skipped ? `, ${r.skipped} already there` : ""}`); AC.bst = "open"; go("accBank");
 }
-async function acBankSet(id, st, kind, match) { await q(sb.rpc("acc_bank_set", { p_line: id, p_status: st, p_kind: kind || null, p_match: match || null, p_note: null })); go("accBank"); }
+async function acBankSet(id, st, kind, match) { let note = null; if (st === "ignored") { note = prompt("Why is this bank line ignored? (kept with the line)"); if (!note) return; }
+  await q(sb.rpc("acc_bank_set", { p_line: id, p_status: st, p_kind: kind || null, p_match: match || null, p_note: note })); go("accBank"); }
 async function acBankBook(id) {
-  const l = (await q(sb.from("acc_bank_lines").select("*").eq("id", id).single()));
-  await acLoad(); AC.month = l.txn_date.slice(0, 8) + "01"; window._acBookLine = id;
-  const bk = await q(sb.from("acc_banks").select("ledger_id").eq("id", l.bank_id).single());
-  acEntry(l.credit > 0 ? "income" : "expense", { title: l.description, amount: l.credit || l.debit, pay_ledger_id: bk.ledger_id, note: [l.ref, "Bank " + fmtDate(l.txn_date)].filter(Boolean).join(" · ") });
+  const l = await q(sb.from("acc_bank_lines").select("*").eq("id", id).single()); await acLoad();
+  const kind = l.credit > 0 ? "income" : "expense", deps = AC.Y.depts.filter((d) => d.kind === kind); AC.bookKey = "bb-" + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + Math.random());
+  acModal(`<h3>✍️ Book bank line as ${kind}</h3><p class="help">${fmtDate(l.txn_date)} · ${esc(l.description || "")} · <b>${acR(l.credit || l.debit)}</b>. Saved as a money entry on this bank and matched in one step.</p>
+    <label>Department</label><select id="bbD">${deps.map((d) => `<option value="${d.id}">${d.icon} ${esc(d.name)}</option>`).join("")}</select>
+    <label>Title</label><input id="bbT" value="${esc(l.description || "")}"><label>Note</label><input id="bbN" value="${esc([l.ref, "Bank " + fmtDate(l.txn_date)].filter(Boolean).join(" · "))}">
+    <div class="factions"><button class="btn" onclick="acBankBookSave('${id}',this)">💾 Save</button><button class="btn s" onclick="this.closest('.modal').remove()">Cancel</button></div>`);
 }
-// after saving an entry that came from a bank line, link the two
-const _acSaveEntry0 = acSaveEntry;
-acSaveEntry = async function (kind) {
-  const line = window._acBookLine; window._acBookLine = null;
-  const before = new Date().toISOString(); await _acSaveEntry0(kind);
-  if (line) { const a = await q(sb.from("acc_actuals").select("id").gte("created_at", before).order("created_at", { ascending: false }).limit(1)); if (a[0]) await q(sb.rpc("acc_bank_set", { p_line: line, p_status: "matched", p_kind: "actual", p_match: a[0].id, p_note: null })); }
-};
+async function acBankBookSave(id, btn) {
+  const v = (x) => document.getElementById(x).value; btn.dataset.t = btn.textContent; btn.disabled = true; btn.textContent = "Saving…";
+  await q(sb.rpc("acc_bank_book", { p_line: id, p: { key: AC.bookKey, dept_id: v("bbD"), title: v("bbT"), note: v("bbN") } }));
+  document.querySelector(".modal")?.remove(); toast("Booked and matched"); AC.Y = null; go("accBank");
+}
 
 // ---------- year close & audit trail (in Settings) ----------
 const _acSettings0 = VIEWS.accSettings;
@@ -422,7 +454,7 @@ VIEWS.accSettings = async (m) => {
   const ad = (await acLoad()).cfg?.advance || {};
   m.insertAdjacentHTML("beforeend", `<div class="card"><h3>💰 Advance maintenance (paid for the whole year)</h3>
       <p class="help">Units that pay the full year in advance get a discount. This is used in the maintenance forecast, the what-if, the dashboard and member dues.</p>
-      <div class="fgrid"><div><label>Discount %</label><input id="avP" type="number" step="0.5" value="${ad.pct ?? 10}"></div><div><label>Paid in month</label><select id="avM">${ACC.MON.map((x, i) => `<option value="${i + 1}" ${(ad.month || 1) === i + 1 ? "selected" : ""}>${x}</option>`).join("")}</select></div></div>
+      <div class="fgrid"><div><label>Discount %</label><input id="avP" type="number" step="0.5" value="${ad.pct ?? 5}"></div><div><label>Paid in month</label><select id="avM">${ACC.MON.map((x, i) => `<option value="${i + 1}" ${(ad.month || 1) === i + 1 ? "selected" : ""}>${x}</option>`).join("")}</select></div></div>
       <div class="fgrid"><div><label>Units paying in advance</label><input id="avC" type="number" value="${ad.count ?? 0}"></div><div><label>Their yearly bills before discount (₹)</label><input id="avG" type="number" value="${ad.gross ?? ""}" placeholder="auto from unit counts"></div></div>
       <label>Collected as advance this year (₹)</label><input id="avA" type="number" value="${ad.paid ?? ""}">
       <div class="factions"><button class="btn" onclick="bkSaveAdv()">💾 Save</button></div></div>`);

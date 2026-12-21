@@ -11,13 +11,15 @@ const ACC = (() => {
   const fyShift = (fy, k) => { const s = Number(fy.slice(0, 4)) + k; return `${s}-${String((s + 1) % 100).padStart(2, "0")}`; };
   const monthIdx = (iso, start) => { const d = new Date(iso + (String(iso).length <= 10 ? "T00:00:00" : "")), s = new Date(start + "T00:00:00"); return (d.getFullYear() - s.getFullYear()) * 12 + d.getMonth() - s.getMonth() + 1; };   // 1..12
   const monthName = (i, sm = 4) => MON[(i - 1 + (sm - 4) + 12) % 12];
-  // months of the year already passed (with today's month counted by days gone)
+  // today's date in India (IST), whatever the device's time zone
+  const istParts = (iso) => { const d = iso ? new Date(iso) : new Date(); const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d).map((x) => [x.type, x.value])); return { y: +p.year, m: +p.month, d: +p.day }; };
+  // months of the year already passed (with today's month counted by days gone), in IST
   function elapsed(Y) {
-    const now = new Date(Y.server_now || Date.now()), s = new Date(Y.start + "T00:00:00");
-    const m = (now.getFullYear() - s.getFullYear()) * 12 + now.getMonth() - s.getMonth();
+    const t = istParts(Y.server_now), [sy, smo] = String(Y.start).split("-").map(Number);
+    const m = (t.y - sy) * 12 + t.m - smo;
     if (m < 0) return 0; if (m >= 12) return 12;
-    const dim = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-    return m + now.getDate() / dim;
+    const dim = new Date(Date.UTC(t.y, t.m, 0)).getUTCDate();
+    return m + t.d / dim;
   }
   const spread = (l) => { const ms = (l.months && l.months.length ? l.months : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]); const per = n(l.amount) / ms.length; const a = Array(13).fill(0); ms.forEach((m) => (a[m] += per)); return a; };
   const upto = (arr, e) => { let t = 0; for (let i = 1; i <= 12; i++) t += i <= Math.floor(e) ? arr[i] : i === Math.floor(e) + 1 ? arr[i] * (e - Math.floor(e)) : 0; return t; };
@@ -30,12 +32,13 @@ const ACC = (() => {
     for (const a of Y.actuals || []) { const x = byDept[a.dept_id]; if (!x) continue; const i = monthIdx(a.month, Y.start); if (i >= 1 && i <= 12) x.am[i] += n(a.amount); x.src[a.source] = (x.src[a.source] || 0) + n(a.amount); }
     for (const a of Y.last_actuals || []) if (byDept[a.dept_id]) byDept[a.dept_id].last += n(a.amount);
     const rows = Object.values(byDept).map((x) => {
-      const ytdB = upto(x.bm, e), ytdA = x.am.reduce((s, v) => s + v, 0), rest = x.budget - ytdB;
+      // year to date = months up to and including this month; entries already made for later months are not "spent so far"
+      const cur = e >= 12 ? 12 : Math.floor(e) + 1, ytdB = upto(x.bm, e), ytdA = x.am.slice(1, cur + 1).reduce((s, v) => s + v, 0), ahead = x.am.slice(cur + 1).reduce((s, v) => s + v, 0), rest = x.budget - ytdB;
       // pace = how fast money moves vs plan; year end = actual so far + rest of plan at that pace (capped 0.5×–2×)
       // nothing recorded yet → assume the rest goes as planned (entries may simply be pending)
       const pace = ytdB > 0 && ytdA > 0 ? Math.min(2, Math.max(0.5, ytdA / ytdB)) : 1;
       const proj = e >= 12 ? ytdA : ytdA + rest * (x.kind === "expense" ? pace : Math.min(1, pace));
-      return { ...x, ytdB, ytdA, proj, varc: proj - x.budget, pct: x.budget ? (ytdA / x.budget) * 100 : 0 };
+      return { ...x, ytdB, ytdA, ahead, proj, varc: proj - x.budget, pct: x.budget ? (ytdA / x.budget) * 100 : 0 };
     }).filter((r) => r.budget || r.ytdA || r.last);
     const sum = (k, f) => rows.filter((r) => r.kind === k).reduce((s, r) => s + f(r), 0);
     const T = {
@@ -52,7 +55,7 @@ const ACC = (() => {
 
   // maintenance forecast: what each unit must pay so income covers the expense budget
   function maint(Y, rows) {
-    const cfg = Y.cfg || {}, units = cfg.units || [], coll = n(cfg.collection_pct || 100) / 100, rnd = n(cfg.round_to || 10) || 1;
+    const cfg = Y.cfg || {}, units = cfg.units || [], coll = (cfg.collection_pct == null || cfg.collection_pct === "" ? 100 : n(cfg.collection_pct)) / 100, rnd = n(cfg.round_to || 10) || 1;
     const gross = units.reduce((s, u) => s + n(u.count) * n(u.rate) * 12, 0);
     // flats/shops that pay the whole year in advance (April) get a discount: billed income is lower by that much
     const adv = cfg.advance || {}, advPct = n(adv.pct), advGross = n(adv.gross) || (units.reduce((s, u) => s + n(u.count), 0) ? gross * n(adv.count) / units.reduce((s, u) => s + n(u.count), 0) : 0);
@@ -104,36 +107,47 @@ const ACC = (() => {
     for (const p of parts) { const l = (p.v / tot) * c; s += `<circle cx="70" cy="70" r="${r}" fill="none" stroke="${p.c}" stroke-width="20" stroke-dasharray="${l} ${c - l}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"><title>${p.n}: ${inr(p.v)}</title></circle>`; off += l; }
     return s + `</svg>`;
   }
-  // cash till year end: bank + cash now, plus budget income still to come, minus routine and variable spending still to come.
-  // P = acc_cash_position(); lines marked "auto-renew" (FD interest added to the FD) are not cash and are left out.
+  // cash till year end (QC rework):
+  //   now      = each bank's statement closing balance + book movements after the statement date (or the book balance if no clean statement), + cash
+  //   path     = month-end balances with budget income still to come and routine / variable / development spending (lines marked "not cash" left out)
+  //   free     = lowest month-end balance − safety cushion. If any month dips below the cushion, nothing is shown as free: the shortfall is shown first.
+  //   P = acc_cash_position(); opt.collShift = change in maintenance collection rate for a stress scenario (e.g. −10)
   function cashPlan(M, Y, P, opt = {}) {
-    const e = M.e, cfg = Y.cfg || {}, coll = n(cfg.collection_pct || 100) / 100;
+    const e = M.e, cfg = Y.cfg || {}, coll0 = (cfg.collection_pct == null ? 100 : n(cfg.collection_pct)) / 100;
+    const coll = Math.max(0, Math.min(1, coll0 + n(opt.collShift) / 100));
     const maintIds = new Set((Y.depts || []).filter((d) => d.maint).map((d) => d.id));
-    const noncash = (l) => /auto[- ]?renew/i.test(l.title || "");
-    const start = Math.floor(e) + 1, part = e - Math.floor(e);               // this month counts only for the days left
+    const start = Math.floor(e) + 1, part = e - Math.floor(e);
     const rest = (l) => { const a = spread(l); const by = Array(13).fill(0); for (let i = start; i <= 12; i++) by[i] = a[i] * (i === start ? 1 - part : 1); return by; };
     const add = (A, B, f = 1) => { for (let i = 1; i <= 12; i++) A[i] += B[i] * f; };
     const inc = Array(13).fill(0), rout = Array(13).fill(0), vari = Array(13).fill(0), dev = Array(13).fill(0);
     let routY = 0, variY = 0;
     for (const l of Y.lines || []) {
-      if (l.kind === "income") { if (!noncash(l)) add(inc, rest(l), maintIds.has(l.dept_id) ? coll : 1); continue; }
+      if (l.cash_effect === false) continue;                                           // typed: e.g. FD interest added to the FD
+      if (l.kind === "income") { add(inc, rest(l), maintIds.has(l.dept_id) ? coll : 1); continue; }
       if (l.category !== "regular") { add(dev, rest(l)); continue; }
       if (l.nature === "recurring") { add(rout, rest(l)); routY += n(l.amount); } else { add(vari, rest(l)); variY += n(l.amount); }
     }
-    const sum = (A) => A.reduce((s, v) => s + v, 0);
-    const banks = (P.banks || []).map((b) => ({ ...b, bal: b.stmt_bal != null ? n(b.stmt_bal) : n(b.book_bal), from: b.stmt_bal != null ? "statement" : "books" }));
-    const bankT = banks.reduce((s, b) => s + b.bal, 0), cash = n(P.cash), pay = Math.max(0, n(P.payables));
-    const fdIn = (P.fd_free || []).reduce((s, f) => s + n(f.maturity_amount || f.principal), 0);
-    const now = bankT + cash;
+    const sum = (A) => A.reduce((s, v) => s + v, 0), asOf = P.as_of;
+    const days = (d) => (d ? Math.round((new Date(asOf + "T00:00:00Z") - new Date(d + "T00:00:00Z")) / 86400000) : null);
+    const banks = (P.banks || []).map((b) => {
+      const clean = b.stmt_bal != null, bal = clean ? n(b.stmt_bal) + n(b.book_after_stmt) : n(b.book_bal);
+      return { ...b, bal, clean, age: days(b.stmt_date), gap: clean ? n(b.book_at_stmt) - n(b.stmt_bal) : null };
+    });
+    const bankT = banks.reduce((s, b) => s + b.bal, 0), cash = n(P.cash), pay = Math.max(0, n(P.payables)), now = bankT + cash;
     const incR = sum(inc), routR = sum(rout), variR = sum(vari), devR = sum(dev);
-    const end = now + incR - routR - variR - pay;
     const months = opt.reserveMonths ?? 1, reserve = ((routY + variY) / 12) * months;
-    const free = end - reserve - devR;
-    // month by month: closing balance at each month end
     let bal = now - pay; const path = [];
     for (let i = start; i <= 12; i++) { const inn = inc[i], out = rout[i] + vari[i] + dev[i]; bal += inn - out; path.push({ i, inn, out, bal }); }
-    const low = path.reduce((m, p) => (p.bal < m.bal ? p : m), { bal: Infinity });
-    return { banks, bankT, cash, pay, now, incR, routR, variR, devR, end, reserve, months, free, fdIn, fdTotal: n(P.fd_total), path, low, coll, asOf: P.as_of, fyEnd: P.fy_end };
+    const end = path.length ? path[path.length - 1].bal : now - pay;
+    const low = path.reduce((m, p) => (p.bal < m.bal ? p : m), { i: start - 1, bal: now - pay });
+    const free = low.bal - reserve;                                                    // never more than the tightest month allows
+    const warn = [];
+    banks.forEach((b) => {
+      if (!b.clean) warn.push(`${b.name}: no clean statement balance${b.stmt_ends > 1 ? " (same-day order unclear)" : ""} – book balance used`);
+      else { if (b.age > 7) warn.push(`${b.name}: statement is ${b.age} days old`); if (Math.abs(b.gap) >= 1) warn.push(`${b.name}: books differ from the statement by ${inr(b.gap)} on ${b.stmt_date}`); if (n(b.open_lines) > 0) warn.push(`${b.name}: ${b.open_lines} bank lines not matched`); }
+    });
+    return { banks, bankT, cash, pay, now, incR, routR, variR, devR, end, reserve, months, free, short: free < 0, low, path, coll,
+      reconciled: warn.length === 0, warn, fdIn: (P.fd_free || []).reduce((s, f) => s + n(f.maturity_amount || f.principal), 0), fdTotal: n(P.fd_total), asOf, fyEnd: P.fy_end };
   }
   return { MON, n, inr, inrK, fyOf, fyShift, monthIdx, monthName, elapsed, spread, model, maint, alerts, monthBars, donut, cashPlan };
 })();
