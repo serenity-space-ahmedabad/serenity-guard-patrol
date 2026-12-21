@@ -193,7 +193,7 @@ async function logout() { await sb.auth.signOut(); CAT = null; clearInterval(TIC
 // ---------------- Data ----------------
 async function loadAll() {
   const [c, m, d, pc] = await Promise.all([sb.rpc("ev_catalog"), sb.rpc("ev_my"), sb.from("ev_dates").select("*").order("on_date").order("sort"),
-    sb.from("pay_config").select("pay_upi, pay_name, pay_note").maybeSingle(), typeof Meal !== "undefined" ? Meal.load() : null, typeof Gate !== "undefined" ? Gate.load() : null]);
+    sb.from("pay_config").select("pay_upi, pay_name, pay_note").maybeSingle(), typeof Meal !== "undefined" ? Meal.load() : null, typeof Gate !== "undefined" ? Gate.load() : null, typeof AccRes !== "undefined" ? AccRes.load() : null]);
   if (c.error) toast(E(c.error), "err");
   CAT = c.data || { seasons: [] }; MY = m.data || []; DATES = d.data || []; PAYC = pc?.data || null;
   if (!FLATS) { const f = await sb.from("society_flats").select("block, flat").limit(5000); FLATS = f.data || []; }
@@ -241,14 +241,15 @@ function setBrand() {
 function setBack() {
   setBrand();
   const b = document.getElementById("homeBtn"); if (b) b.style.display = APP === "home" ? "none" : "";
-  document.getElementById("hsub").textContent = APP === "meal" ? t("tMeal") : APP === "gate" ? t("tGate") : APP === "events" ? t("tEvents") : APP === "score" ? t("tScore") : t("tHome");
+  document.getElementById("hsub").textContent = APP === "meal" ? t("tMeal") : APP === "gate" ? t("tGate") : APP === "acc" ? t("tAcc") : APP === "events" ? t("tEvents") : APP === "score" ? t("tScore") : t("tHome");
 }
-function openApp(a, tab) { APP = a; localStorage.setItem("res_app", a); if (a === "events" && tab) TAB = tab; if (a === "gate") return Gate.go(tab); if (a === "meal") return Meal.go(tab || Meal.tab()); if (a === "score") return Score.go(tab); render(); window.scrollTo({ top: 0 }); }
+function openApp(a, tab) { APP = a; localStorage.setItem("res_app", a); if (a === "events" && tab) TAB = tab; if (a === "gate") return Gate.go(tab); if (a === "acc") return AccRes.go(); if (a === "meal") return Meal.go(tab || Meal.tab()); if (a === "score") return Score.go(tab); render(); window.scrollTo({ top: 0 }); }
 function render() {
   localStorage.setItem("res_app", APP); setBack();
   if (APP === "home") return renderHome();
   if (APP === "meal") return Meal.render();
   if (APP === "gate") return Gate.render();
+  if (APP === "acc") return AccRes.render();
   if (APP === "score") return Score.render(true);
   VIEW = null; localStorage.setItem("ev_tab", TAB); clearInterval(TICK);
   const p = CAT.profile; drawNav();
@@ -299,6 +300,7 @@ function renderHome() {
     <div class="rise">${heroHtml(null)}
     ${evDue || mpDue ? `<button class="duebar" onclick="openApp('${evDue ? "events" : "meal"}','${evDue ? "mine" : "passes"}')">💳 ${t("dueBar", { n: evDue + mpDue })} <b>›</b></button>` : ""}
     <div class="tiles">
+      ${typeof AccRes !== "undefined" && AccRes.open() ? tile({ icon: "📊", name: t("tAcc"), sub: t("tAccSub"), go: "openApp('acc')", c1: "#4f46e5", c2: "#1e3a8a" }) : ""}
       ${typeof Gate !== "undefined" && Gate.open() ? tile({ icon: "🚪", name: t("tGate"), sub: t("tGateSub"), go: "openApp('gate')", c1: "#0f766e", c2: "#134e4a", badge: Gate.waiting() ? `🔔 ${Gate.waiting()}` : "", bad: Gate.waiting() }) : ""}
       ${tile({ icon: "🏆", name: t("tEvents"), sub: t("tEventsSub"), go: "openApp('events','sport')", c1: "#ea580c", c2: "#9a3412", badge: evDue ? `💳 ${evDue}` : evMine ? `✓ ${evMine}` : "", bad: evDue })}
       ${tile({ icon: "🍽️", name: t("tMeal"), sub: t("tMealSub"), go: "openApp('meal')", c1: "#16a34a", c2: "#166534", badge: mpDue ? `💳 ${mpDue}` : mpPass ? `🎫 ${mpPass}` : "", bad: mpDue })}
