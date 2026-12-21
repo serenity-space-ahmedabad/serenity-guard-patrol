@@ -104,5 +104,36 @@ const ACC = (() => {
     for (const p of parts) { const l = (p.v / tot) * c; s += `<circle cx="70" cy="70" r="${r}" fill="none" stroke="${p.c}" stroke-width="20" stroke-dasharray="${l} ${c - l}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"><title>${p.n}: ${inr(p.v)}</title></circle>`; off += l; }
     return s + `</svg>`;
   }
-  return { MON, n, inr, inrK, fyOf, fyShift, monthIdx, monthName, elapsed, spread, model, maint, alerts, monthBars, donut };
+  // cash till year end: bank + cash now, plus budget income still to come, minus routine and variable spending still to come.
+  // P = acc_cash_position(); lines marked "auto-renew" (FD interest added to the FD) are not cash and are left out.
+  function cashPlan(M, Y, P, opt = {}) {
+    const e = M.e, cfg = Y.cfg || {}, coll = n(cfg.collection_pct || 100) / 100;
+    const maintIds = new Set((Y.depts || []).filter((d) => d.maint).map((d) => d.id));
+    const noncash = (l) => /auto[- ]?renew/i.test(l.title || "");
+    const start = Math.floor(e) + 1, part = e - Math.floor(e);               // this month counts only for the days left
+    const rest = (l) => { const a = spread(l); const by = Array(13).fill(0); for (let i = start; i <= 12; i++) by[i] = a[i] * (i === start ? 1 - part : 1); return by; };
+    const add = (A, B, f = 1) => { for (let i = 1; i <= 12; i++) A[i] += B[i] * f; };
+    const inc = Array(13).fill(0), rout = Array(13).fill(0), vari = Array(13).fill(0), dev = Array(13).fill(0);
+    let routY = 0, variY = 0;
+    for (const l of Y.lines || []) {
+      if (l.kind === "income") { if (!noncash(l)) add(inc, rest(l), maintIds.has(l.dept_id) ? coll : 1); continue; }
+      if (l.category !== "regular") { add(dev, rest(l)); continue; }
+      if (l.nature === "recurring") { add(rout, rest(l)); routY += n(l.amount); } else { add(vari, rest(l)); variY += n(l.amount); }
+    }
+    const sum = (A) => A.reduce((s, v) => s + v, 0);
+    const banks = (P.banks || []).map((b) => ({ ...b, bal: b.stmt_bal != null ? n(b.stmt_bal) : n(b.book_bal), from: b.stmt_bal != null ? "statement" : "books" }));
+    const bankT = banks.reduce((s, b) => s + b.bal, 0), cash = n(P.cash), pay = Math.max(0, n(P.payables));
+    const fdIn = (P.fd_free || []).reduce((s, f) => s + n(f.maturity_amount || f.principal), 0);
+    const now = bankT + cash;
+    const incR = sum(inc), routR = sum(rout), variR = sum(vari), devR = sum(dev);
+    const end = now + incR - routR - variR - pay;
+    const months = opt.reserveMonths ?? 1, reserve = ((routY + variY) / 12) * months;
+    const free = end - reserve - devR;
+    // month by month: closing balance at each month end
+    let bal = now - pay; const path = [];
+    for (let i = start; i <= 12; i++) { const inn = inc[i], out = rout[i] + vari[i] + dev[i]; bal += inn - out; path.push({ i, inn, out, bal }); }
+    const low = path.reduce((m, p) => (p.bal < m.bal ? p : m), { bal: Infinity });
+    return { banks, bankT, cash, pay, now, incR, routR, variR, devR, end, reserve, months, free, fdIn, fdTotal: n(P.fd_total), path, low, coll, asOf: P.as_of, fyEnd: P.fy_end };
+  }
+  return { MON, n, inr, inrK, fyOf, fyShift, monthIdx, monthName, elapsed, spread, model, maint, alerts, monthBars, donut, cashPlan };
 })();

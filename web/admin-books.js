@@ -352,6 +352,13 @@ const _bkDash0 = VIEWS.accDash;
 VIEWS.accDash = async (m) => {
   await _bkDash0(m);
   try {
+    if (AC.Y?.budget && AC.fy === ACC.fyOf(new Date(), AC.Y.cfg.fy_start_month)) {
+      BK.cashP = await q(sb.rpc("acc_cash_position"));
+      const hero = m.querySelector(".achero");
+      if (hero) hero.insertAdjacentHTML("afterend", `<div class="card" id="bkCash">${bkCashCard()}</div>`);
+    }
+  } catch (e) {}
+  try {
     const [fds, mem] = await Promise.all([q(sb.from("acc_fds").select("*").eq("status", "active")), q(sb.rpc("acc_members"))]);
     const soon = fds.map((f) => ({ f, c: fdCalc(f) })).filter((x) => x.c.days <= 30), old = mem.filter((f) => Number(f.out) > 0 && ageOf({ out: Number(f.out), avg_bill: Number(f.avg_bill) }) === "6+");
     const items = [...soon.map(({ f, c }) => `<div class="acalert ${c.days < 0 ? "red" : "amber"}" style="cursor:pointer" onclick="go('accFunds')"><span>💎</span><div><b>FD ${esc(f.bank)} ${c.days < 0 ? `matured ${-c.days} days ago` : `matures in ${c.days} days`}</b><small>${bkR(f.principal)} · decide: renew or move to bank</small></div></div>`),
@@ -361,6 +368,31 @@ VIEWS.accDash = async (m) => {
     if (items.length) m.insertAdjacentHTML("beforeend", `<div class="card"><h3>🔔 Reminders</h3>${items.join("")}</div>`);
   } catch (e) {}
 };
+
+// ---------- dashboard: cash till 31 March and what is free for development ----------
+function bkCashCard() {
+  const C = ACC.cashPlan(AC.M, AC.Y, BK.cashP, { reserveMonths: BK.cashRes ?? 1 }), sm = AC.Y.cfg.fy_start_month, K = ACC.inrK;
+  const dt = (d) => (d ? fmtDate(d) : "");
+  const row = (sign, label, v, sub, cls = "") => `<tr class="${cls}"><td>${sign} ${label}${sub ? `<br><span class="muted">${sub}</span>` : ""}</td><td class="r"><b>${bkR(v)}</b></td></tr>`;
+  const maxB = Math.max(1, ...C.path.map((p) => Math.abs(p.bal)), C.now);
+  return `<div class="ghead"><h3>🏦 Cash till ${dt(C.fyEnd)}</h3><span class="muted">banks + cash now, plus what the budget still expects</span></div>
+    <div class="acbig ${C.free >= 0 ? "ok" : "up"}">${C.free < 0 ? "−" : ""}${K(Math.abs(C.free))}<small>${C.free >= 0 ? "free to spend on development before March, after a safety cushion" : "short by March even before any development – hold new work"}</small></div>
+    <table class="cmin" style="margin-top:6px"><tbody>
+      ${row("", "Money in bank today", C.bankT, C.banks.map((b) => `${esc(b.name)} ${bkR(b.bal)}${b.stmt_date ? ` (statement ${dt(b.stmt_date)})` : " (books)"}`).join(" · "))}
+      ${C.cash ? row("+", "Cash in hand", C.cash, "as per books – deposit it to the bank") : ""}
+      ${row("+", "Income still to come", C.incR, `maintenance at ${Math.round(C.coll * 100)}% collection, gym, ads, interest paid out – FD interest that is added to the FD is left out`)}
+      ${row("−", "Routine spending", C.routR, "electricity, security, AMCs, salaries, accountant")}
+      ${row("−", "Variable spending", C.variR, "housekeeping on attendance, plumbing, electrical, borewell, festivals")}
+      ${C.pay ? row("−", "Bills still to pay", C.pay, "creditors in the books") : ""}
+      ${row("=", `Expected in bank on ${dt(C.fyEnd)}`, C.end, "", "tot")}
+      ${row("−", `Safety cushion – ${C.months} month${C.months === 1 ? "" : "s"} of running costs`, C.reserve, `<span class="acseg sm" style="display:inline-flex;margin-top:4px">${[0, 1, 2, 3].map((k) => `<button class="${k === C.months ? "on" : ""}" onclick="BK.cashRes=${k};document.getElementById('bkCash').innerHTML=bkCashCard()">${k}</button>`).join("")}</span> months`)}
+      ${C.devR ? row("−", "Development already in the budget", C.devR, "future / one-time lines still to spend") : ""}
+      ${row("=", "Free for development", C.free, "", "tot")}
+    </tbody></table>
+    <div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap">${C.path.map((p) => `<div class="kpi" style="min-width:96px"><div class="v" style="font-size:16px;${p.bal < 0 ? "color:#dc2626" : ""}">${K(p.bal)}</div><div class="l">end of ${ACC.monthName(p.i, sm)}<br><span class="muted">in ${K(p.inn)} · out ${K(p.out)}</span></div></div>`).join("")}</div>
+    ${C.low.bal < C.reserve && C.low.bal !== Infinity ? `<div class="acalert amber"><span>⚠️</span><div><b>Lowest point: ${K(C.low.bal)} at the end of ${ACC.monthName(C.low.i, sm)}</b><small>Big payments such as the lift CMC fall due then – keep that money ready before spending on development.</small></div></div>` : ""}
+    <p class="muted" style="margin:8px 0 0">Not counted: fixed deposits ${K(C.fdTotal)}${C.fdIn ? ` (${K(C.fdIn)} of them mature before March without auto-renewal – that would add to this)` : ""} and old dues members may still pay. Bank figures come from the uploaded statements; upload the latest in Bank to keep this current.</p>`;
+}
 
 // ---------- money entries: choose where the money went / came from ----------
 const _bkEntry0 = acEntry;

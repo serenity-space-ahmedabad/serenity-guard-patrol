@@ -150,7 +150,7 @@
   .swipe { display:none; font-size:12px; color:var(--muted); text-align:right; margin:-4px 0 6px; }
   #toTop { position:fixed; right:14px; bottom:18px; width:46px; height:46px; border-radius:50%; border:0; background:#0f172a; color:#fff; font-size:20px; box-shadow:0 6px 18px rgba(0,0,0,.25); z-index:40; display:none; }
   #toTop.show { display:block; }
-  .cmin { width:100%; border-collapse:collapse; font-size:13.5px; } .cmin th, .cmin td { padding:6px 4px; border-bottom:1px solid var(--line); text-align:left; } .cmin .r { text-align:right; white-space:nowrap; }
+  .cmin { width:100%; border-collapse:collapse; font-size:13.5px; } .cmin th, .cmin td { padding:6px 4px; border-bottom:1px solid var(--line); text-align:left; } .cmin .r { text-align:right; white-space:nowrap; } .cmin tr.tot td { border-top:2px solid #0f172a; background:#f8fafc; }
   .tipbox { background:#fffbeb; border:1px solid #fde68a; border-radius:12px; padding:10px 12px; margin:6px 0 10px; font-size:14px; }
   .tiprow { display:flex; justify-content:space-between; gap:8px; align-items:center; flex-wrap:wrap; padding:6px 0; border-top:1px dashed #fde68a; } .tipb { display:flex; gap:6px; }
   /* accounts */
@@ -281,7 +281,7 @@ const canEditMod = (m) => !m || (m === "super" ? MYROLE?.is_super : (MYROLE?.is_
 // ---- view-only mode: nothing can be changed from a page the admin may only see ----
 let RO = false;
 const RO_MSG = "You have view-only access here – you cannot change anything. Ask the chairman for edit access.";
-const READ_RPC = new Set(["is_admin", "my_role", "server_now", "solar_today", "hk_today", "plant_today", "duty_today", "ev_scoreboard", "ev_ref_names", "ev_ref_name", "ensure_rounds", "ev_catalog", "gate_board", "acc_year", "acc_books", "acc_ledger_txns", "acc_members", "acc_bank_suggest", "acc_bill_payments", "acc_pay_options"]);
+const READ_RPC = new Set(["is_admin", "my_role", "server_now", "solar_today", "hk_today", "plant_today", "duty_today", "ev_scoreboard", "ev_ref_names", "ev_ref_name", "ensure_rounds", "ev_catalog", "gate_board", "acc_year", "acc_books", "acc_ledger_txns", "acc_members", "acc_bank_suggest", "acc_bill_payments", "acc_pay_options", "acc_cash_position"]);
 const RO_ACT = /\b(save|add|new|delete|remove|confirm|approve|reject|mark|create|upload|generate|draw|refund|cancel|restore|give|record|reset|re-?key|edit|undo|publish|set|book|clear|import|apply|lock|unlock|send|paid|rename|move|start|stop|close|open registration|copy|fee)\b|💾|🗑|➕|✏️|^\s*✓\s*$/i;
 function roBlocked() { toast(RO_MSG, "err"); const e = { message: RO_MSG }; return e; }
 function installReadOnlyGuard() {
