@@ -244,6 +244,7 @@ declare f public.acc_fds; v public.acc_vouchers; r json; pr numeric := (p->>'pri
 begin
   if not public.has_module('accounts') then raise exception 'Only the accounts committee can do this.' using hint = 'denied'; end if;
   r := public.acc_op_seen(p->>'key', 'fd_place'); if r is not null then return r; end if;
+  perform public.acc_begin_internal();   -- FD functions may write FD money columns
   if nullif(trim(p->>'bank'), '') is null or pr is null or pr <= 0 or pr <> round(pr, 2) then raise exception 'Enter the bank and the principal (₹, paise allowed).' using hint = 'accFd'; end if;
   if ma is not null and (ma <> round(ma, 2) or ma <= 0) then raise exception 'Maturity amount must be in rupees and paise.' using hint = 'accFd'; end if;
   if coalesce(p->>'interest', 'cumulative') not in ('cumulative','quarterly_payout','monthly_payout') then raise exception 'Choose how interest is paid.' using hint = 'accFd'; end if;
@@ -273,6 +274,7 @@ declare f public.acc_fds; v public.acc_vouchers; r json; a numeric := (p->>'rece
 begin
   if not public.has_module('accounts') then raise exception 'Only the accounts committee can do this.' using hint = 'denied'; end if;
   r := public.acc_op_seen(p->>'key', 'fd_close'); if r is not null then return r; end if;
+  perform public.acc_begin_internal();   -- FD functions may write FD money columns
   select * into f from public.acc_fds where id = (p->>'fd_id')::uuid for update;
   if f.id is null then raise exception 'FD not found.' using hint = 'denied'; end if;
   if f.status <> 'active' then raise exception 'This FD is already closed.' using hint = 'accFdState'; end if;
@@ -297,6 +299,7 @@ declare f public.acc_fds; n public.acc_fds; v public.acc_vouchers; r json; a num
 begin
   if not public.has_module('accounts') then raise exception 'Only the accounts committee can do this.' using hint = 'denied'; end if;
   r := public.acc_op_seen(p->>'key', 'fd_renew'); if r is not null then return r; end if;
+  perform public.acc_begin_internal();   -- FD functions may write FD money columns
   select * into f from public.acc_fds where id = (p->>'fd_id')::uuid for update;
   if f.id is null then raise exception 'FD not found.' using hint = 'denied'; end if;
   if f.status <> 'active' then raise exception 'This FD is already closed or renewed.' using hint = 'accFdState'; end if;
@@ -323,6 +326,7 @@ declare f public.acc_fds; v public.acc_vouchers; r json; a numeric := (p->>'amou
 begin
   if not public.has_module('accounts') then raise exception 'Only the accounts committee can do this.' using hint = 'denied'; end if;
   r := public.acc_op_seen(p->>'key', 'fd_payout'); if r is not null then return r; end if;
+  perform public.acc_begin_internal();   -- FD functions may write FD money columns
   select * into f from public.acc_fds where id = (p->>'fd_id')::uuid for update;
   if f.id is null or f.status <> 'active' then raise exception 'Only an active FD can pay interest.' using hint = 'accFdState'; end if;
   led := coalesce(nullif(p->>'into_ledger', '')::uuid, f.payout_ledger_id);
@@ -339,6 +343,7 @@ create or replace function public.acc_fd_settings(p jsonb) returns void language
 declare f public.acc_fds; ma numeric := nullif(p->>'maturity_amount', '')::numeric;
 begin
   if not public.has_module('accounts') then raise exception 'Only the accounts committee can do this.' using hint = 'denied'; end if;
+  perform public.acc_begin_internal();
   select * into f from public.acc_fds where id = (p->>'fd_id')::uuid for update;
   if f.id is null then raise exception 'FD not found.' using hint = 'denied'; end if;
   if coalesce(p->>'interest', f.interest) not in ('cumulative','quarterly_payout','monthly_payout') then raise exception 'Choose how interest is paid.' using hint = 'accFd'; end if;
@@ -366,6 +371,7 @@ begin
       raise exception 'The renewed FD already has its own entries. Undo those first.' using hint = 'accFdState';
     end if;
   end if;
+  perform public.acc_begin_internal();
   perform set_config('acc.fd_undo', '1', true);
   if f.close_voucher_id is not null then perform public.acc_cancel_voucher(f.close_voucher_id, 'FD undo: ' || trim(p_reason)); end if;
   perform public.acc_begin_internal();
@@ -377,7 +383,7 @@ end $$;
 -- direct table writes to acc_fds may only change notes; money columns go through the functions above
 create or replace function public.acc_fd_protect() returns trigger language plpgsql as $$
 begin
-  if public.acc_internal() or current_setting('acc.fd_fn', true) = '1' then return coalesce(new, old); end if;
+  if public.acc_internal() then return coalesce(new, old); end if;
   if tg_op = 'DELETE' then raise exception 'An FD cannot be deleted. Close or undo it instead.' using hint = 'accFdState'; end if;
   if tg_op = 'INSERT' then
     if new.status <> 'active' or not new.tracking_only or new.renewed_from is not null or new.booked_interest <> 0 then
@@ -389,12 +395,6 @@ begin
     raise exception 'Use the FD screen (place / close / renew / undo) to change an FD.' using hint = 'accFdState';
   end if;
   return coalesce(new, old);
-end $$;
--- the FD functions above are security definer and set acc.fd_fn for their own transaction
-do $$ declare f text; begin
-  foreach f in array array['acc_fd_place','acc_fd_close','acc_fd_renew','acc_fd_payout','acc_fd_settings','acc_fd_undo'] loop
-    execute format('alter function public.%I(%s) set acc.fd_fn = ''1''', f, case when f = 'acc_fd_undo' then 'uuid,text' else 'jsonb' end);
-  end loop;
 end $$;
 drop trigger if exists acc_fd_protect on public.acc_fds;
 create trigger acc_fd_protect before insert or update or delete on public.acc_fds for each row execute function public.acc_fd_protect();
@@ -845,3 +845,8 @@ begin
 end $$;
 revoke all on function public.acc_cash_position(date,date) from public, anon;
 grant execute on function public.acc_cash_position(date,date) to authenticated;
+
+-- ---------- 11. verified pilot unit: E-903 (confirmed by the chairman 21-Dec-2026) ----------
+insert into public.acc_unit_users (user_id, block, flat, verified_by)
+select '74561f8d-03cf-42ad-8f40-b3f931b1341d', 'E', '903', '74561f8d-03cf-42ad-8f40-b3f931b1341d'
+ where exists (select 1 from auth.users where id = '74561f8d-03cf-42ad-8f40-b3f931b1341d') on conflict do nothing;
