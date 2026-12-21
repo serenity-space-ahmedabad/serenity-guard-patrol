@@ -53,7 +53,11 @@ const ACC = (() => {
   // maintenance forecast: what each unit must pay so income covers the expense budget
   function maint(Y, rows) {
     const cfg = Y.cfg || {}, units = cfg.units || [], coll = n(cfg.collection_pct || 100) / 100, rnd = n(cfg.round_to || 10) || 1;
-    const curYear = units.reduce((s, u) => s + n(u.count) * n(u.rate) * 12, 0);
+    const gross = units.reduce((s, u) => s + n(u.count) * n(u.rate) * 12, 0);
+    // flats/shops that pay the whole year in advance (April) get a discount: billed income is lower by that much
+    const adv = cfg.advance || {}, advPct = n(adv.pct), advGross = n(adv.gross) || (units.reduce((s, u) => s + n(u.count), 0) ? gross * n(adv.count) / units.reduce((s, u) => s + n(u.count), 0) : 0);
+    const advDisc = advPct > 0 ? advGross * advPct / 100 : 0, netF = gross > 0 ? (gross - advDisc) / gross : 1;
+    const curYear = gross - advDisc;
     const maintIds = new Set((Y.depts || []).filter((d) => d.maint).map((d) => d.id));
     const exp = rows.filter((r) => r.kind === "expense").reduce((s, r) => s + r.budget, 0);
     const other = rows.filter((r) => r.kind === "income" && !maintIds.has(r.d.id)).reduce((s, r) => s + r.budget, 0);
@@ -61,9 +65,10 @@ const ACC = (() => {
     const needBilled = coll > 0 ? need / coll : need;         // billed, after allowing for non-payment
     const factor = curYear > 0 ? needBilled / curYear : 0;
     const sug = units.map((u) => ({ ...u, sug: Math.ceil((n(u.rate) * factor) / rnd) * rnd }));
-    const sugYear = sug.reduce((s, u) => s + n(u.count) * u.sug * 12, 0);
-    const whatIf = (pct) => { const inc = curYear * (1 + pct / 100) * coll + other; return { pct, billed: curYear * (1 + pct / 100), income: inc, surplus: inc - exp }; };
-    return { curYear, curCollected: curYear * coll, exp, other, need, needBilled, incPct: (factor - 1) * 100, sug, sugYear, whatIf, coll };
+    const sugYear = sug.reduce((s, u) => s + n(u.count) * u.sug * 12, 0) * netF;
+    const whatIf = (pct) => { const inc = curYear * (1 + pct / 100) * coll + other; return { pct, billed: curYear * (1 + pct / 100), income: inc, surplus: inc - exp, advDisc: advDisc * (1 + pct / 100) }; };
+    return { gross, curYear, curCollected: curYear * coll, exp, other, need, needBilled, incPct: (factor - 1) * 100, sug, sugYear, whatIf, coll,
+      adv: { pct: advPct, count: n(adv.count), gross: advGross, disc: advDisc, paid: n(adv.paid), month: n(adv.month) || 1 } };
   }
 
   // plain-language alerts (the "smart" part): overshoot, under-use, income gaps, maintenance pressure

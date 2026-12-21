@@ -48,7 +48,8 @@ function acMaintCard(mt) {
   return `<div class="acbig ${mt.incPct > 0 ? "up" : "ok"}">${mt.incPct > 0 ? `+${mt.incPct.toFixed(1)}%` : `${mt.incPct.toFixed(1)}%`}<small>${mt.incPct > 0 ? "increase needed to balance the budget" : "today's rates cover the budget"}</small></div>
     <table class="cmin"><thead><tr><th>Unit</th><th class="r">Count</th><th class="r">Today</th><th class="r">Suggested</th></tr></thead><tbody>
     ${mt.sug.map((u) => `<tr><td>${esc(u.label)}</td><td class="r">${u.count}</td><td class="r">${acR(u.rate)}</td><td class="r"><b>${acR(u.sug)}</b></td></tr>`).join("")}</tbody></table>
-    <p class="muted" style="margin:8px 0 0">Expense ${acK(mt.exp)} − other income ${acK(mt.other)} = ${acK(mt.need)} to collect · ${Math.round(mt.coll * 100)}% collection assumed.</p>`;
+    <p class="muted" style="margin:8px 0 0">Expense ${acK(mt.exp)} − other income ${acK(mt.other)} = ${acK(mt.need)} to collect · ${Math.round(mt.coll * 100)}% collection assumed.</p>
+    ${mt.adv.disc ? `<div class="acalert amber" style="margin-top:8px"><span>💰</span><div><b>Advance payment discount: −${acK(mt.adv.disc)} a year</b><small>${mt.adv.count} units pay the whole year in ${ACC.MON[(mt.adv.month || 1) - 1]} at ${mt.adv.pct}% off (yearly bills ${acK(mt.adv.gross)}). Billing at today's rates is ${acK(mt.gross)} gross, ${acK(mt.curYear)} after the discount. Suggested rates already allow for it.</small></div></div>` : ""}`;
 }
 
 // ---------- budget editor ----------
@@ -167,6 +168,7 @@ function acWhatIf() {
   el.innerHTML = `<div class="kpis"><div class="kpi"><div class="v">${acK(w.billed)}</div><div class="l">Maintenance billed in the year</div></div>
     <div class="kpi"><div class="v">${acK(w.income)}</div><div class="l">Total income (collected + other)</div></div>
     <div class="kpi ${w.surplus < 0 ? "kr" : "kg"}"><div class="v">${w.surplus < 0 ? "−" : "+"}${acK(Math.abs(w.surplus))}</div><div class="l">${w.surplus < 0 ? "Deficit" : "Surplus"} vs expense ${acK(mt.exp)}</div></div></div>
+    ${w.advDisc ? `<p class="muted" style="margin:6px 0 0">Includes the ${mt.adv.pct}% advance-payment discount of ${acK(w.advDisc)} for ${mt.adv.count} units.</p>` : ""}
     <table class="cmin"><thead><tr><th>Unit</th><th class="r">Today</th><th class="r">At ${p > 0 ? "+" : ""}${p}%</th><th class="r">Per year (all)</th></tr></thead><tbody>
     ${(AC.Y.cfg.units || []).map((u) => { const r = Math.ceil((u.rate * (1 + p / 100)) / (AC.Y.cfg.round_to || 10)) * (AC.Y.cfg.round_to || 10); return `<tr><td>${esc(u.label)} × ${u.count}</td><td class="r">${acR(u.rate)}</td><td class="r"><b>${acR(r)}</b></td><td class="r">${acK(r * u.count * 12)}</td></tr>`; }).join("")}</tbody></table>`;
 }
@@ -263,7 +265,7 @@ function acContext() {
   return { fy: Y.fy, months_gone: +M.e.toFixed(1), budget_status: Y.budget?.status, totals: Object.fromEntries(Object.entries(M.T).map(([k, v]) => [k, r(v)])),
     departments: M.rows.map((x) => ({ name: x.d.name, kind: x.kind, budget: r(x.budget), spent_or_received_so_far: r(x.ytdA), planned_till_now: r(x.ytdB), year_end_projection: r(x.proj), last_year: r(x.last),
       by_month: x.am.slice(1).map(r), lines: x.lines.map((l) => ({ item: l.title, amount: r(l.amount), nature: l.nature, category: l.category, hike_pct: Number(l.inflation_pct) })) })),
-    maintenance: { units: Y.cfg.units, needed_increase_pct: +M.maint.incPct.toFixed(1), suggested: M.maint.sug.map((u) => ({ unit: u.label, today: u.rate, suggested: u.sug })), collection_pct: Y.cfg.collection_pct },
+    maintenance: { advance_payment: M.maint.adv, units: Y.cfg.units, needed_increase_pct: +M.maint.incPct.toFixed(1), suggested: M.maint.sug.map((u) => ({ unit: u.label, today: u.rate, suggested: u.sug })), collection_pct: Y.cfg.collection_pct },
     alerts: ACC.alerts(M).map((a) => a.t) };
 }
 async function acAsk() {
@@ -417,10 +419,21 @@ const _acSettings0 = VIEWS.accSettings;
 VIEWS.accSettings = async (m) => {
   await _acSettings0(m);
   const [closed, audit] = await Promise.all([q(sb.from("acc_fy_close").select("*").order("fy", { ascending: false })), q(sb.from("acc_audit").select("*").order("at", { ascending: false }).limit(60))]);
+  const ad = (await acLoad()).cfg?.advance || {};
+  m.insertAdjacentHTML("beforeend", `<div class="card"><h3>💰 Advance maintenance (paid for the whole year)</h3>
+      <p class="help">Units that pay the full year in advance get a discount. This is used in the maintenance forecast, the what-if, the dashboard and member dues.</p>
+      <div class="fgrid"><div><label>Discount %</label><input id="avP" type="number" step="0.5" value="${ad.pct ?? 10}"></div><div><label>Paid in month</label><select id="avM">${ACC.MON.map((x, i) => `<option value="${i + 1}" ${(ad.month || 1) === i + 1 ? "selected" : ""}>${x}</option>`).join("")}</select></div></div>
+      <div class="fgrid"><div><label>Units paying in advance</label><input id="avC" type="number" value="${ad.count ?? 0}"></div><div><label>Their yearly bills before discount (₹)</label><input id="avG" type="number" value="${ad.gross ?? ""}" placeholder="auto from unit counts"></div></div>
+      <label>Collected as advance this year (₹)</label><input id="avA" type="number" value="${ad.paid ?? ""}">
+      <div class="factions"><button class="btn" onclick="bkSaveAdv()">💾 Save</button></div></div>`);
   m.insertAdjacentHTML("beforeend", `<div class="card"><h3>🔒 Close a financial year</h3><p class="help">After the audit, close the year so its entries, uploads and vouchers cannot be changed.</p>
       ${closed.length ? `<p>${closed.map((c) => `<span class="chip">FY ${esc(c.fy)} closed ${fmtDate(c.closed_on)}</span>`).join(" ")}</p>` : ""}
       <div class="row"><select id="acCl">${[-2, -1, 0].map((k) => ACC.fyShift(ACC.fyOf(new Date()), k)).filter((f) => !closed.some((c) => c.fy === f)).map((f) => `<option>${f}</option>`).join("")}</select><button class="btn s" onclick="acCloseFy()">🔒 Close year</button></div></div>
     <div class="card"><h3>📜 Change history (last 60)</h3><table class="btable"><thead><tr><th>When</th><th>What</th><th>Change</th></tr></thead><tbody>
       ${audit.map((a) => `<tr><td>${fmtDateTime(a.at)}</td><td>${esc(a.tbl.replace("acc_", ""))}</td><td>${a.op === "INSERT" ? "➕ added" : a.op === "DELETE" ? "🗑 deleted" : "✏️ changed"} ${esc((a.new || a.old)?.title || (a.new || a.old)?.name || (a.new || a.old)?.description || "")}${a.op === "UPDATE" ? " · " + esc(Object.keys(a.new || {}).filter((k) => JSON.stringify(a.new[k]) !== JSON.stringify((a.old || {})[k]) && !["updated_at"].includes(k)).join(", ")) : ""}</td></tr>`).join("")}</tbody></table></div>`);
 };
+async function bkSaveAdv() {
+  const v = (x) => document.getElementById(x).value, adv = { pct: Number(v("avP")) || 0, month: Number(v("avM")) || 1, count: Number(v("avC")) || 0, gross: Number(v("avG")) || null, paid: Number(v("avA")) || null };
+  await q(sb.from("acc_config").update({ advance: adv }).eq("id", 1)); AC.Y = null; toast("Saved"); go("accSettings");
+}
 async function acCloseFy() { const f = document.getElementById("acCl").value; if (!f || !confirm(`Close FY ${f}? Its entries can no longer be changed.`)) return; await q(sb.from("acc_fy_close").insert({ fy: f })); toast(`FY ${f} closed`); go("accSettings"); }

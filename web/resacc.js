@@ -3,11 +3,11 @@ const AccRes = (() => {
   Object.assign(TX.en, { tAcc: "Society budget", tAccSub: "Where the money goes", aSpent: "Spent so far", aOf: "of {b} budget", aInc: "Income received", aExp: "of {b} expected",
     aYear: "Year-end forecast", aSur: "surplus", aDef: "deficit", aWhere: "Where the money goes", aDepts: "Departments – spent vs budget", aMaint: "Maintenance forecast",
     aMaintUp: "About {p}% more is needed to balance this budget.", aMaintOk: "Today's maintenance covers this budget.", aNote: "Read-only summary shared by the committee. Figures update as bills are approved and collections are uploaded.",
-    aNone: "The budget for this year is not ready yet.", aStatus: "Budget status", aGone: "{p}% of the year gone", aWatch: "Things the committee is watching", aMy: "My maintenance", aOwe: "Pending for your flat", aClear: "All paid – thank you! 🙏", aAsOn: "As per MyGate report of {m}" });
+    aNone: "The budget for this year is not ready yet.", aStatus: "Budget status", aGone: "{p}% of the year gone", aWatch: "Things the committee is watching", aMy: "My maintenance", aOwe: "Pending for your flat", aClear: "All paid – thank you! 🙏", aAdv: "Paid in advance ✓ – balance with the society", aAsOn: "As per MyGate report of {m}" });
   Object.assign(TX.gu, { tAcc: "સોસાયટી બજેટ", tAccSub: "પૈસા ક્યાં વપરાય છે", aSpent: "અત્યાર સુધી ખર્ચ", aOf: "{b} બજેટમાંથી", aInc: "મળેલ આવક", aExp: "{b} અપેક્ષિતમાંથી",
     aYear: "વર્ષના અંતનો અંદાજ", aSur: "બચત", aDef: "ખાધ", aWhere: "પૈસા ક્યાં વપરાય છે", aDepts: "વિભાગ – ખર્ચ અને બજેટ", aMaint: "મેન્ટેનન્સ અંદાજ",
     aMaintUp: "આ બજેટ માટે લગભગ {p}% વધુ મેન્ટેનન્સ જોઈએ.", aMaintOk: "હાલનું મેન્ટેનન્સ આ બજેટ માટે પૂરતું છે.", aNote: "કમિટી દ્વારા વહેંચાયેલ સારાંશ (ફક્ત જોવા માટે). બિલ મંજૂર થાય અને વસૂલાત અપલોડ થાય તેમ આંકડા બદલાય છે.",
-    aNone: "આ વર્ષનું બજેટ હજી તૈયાર નથી.", aStatus: "બજેટ સ્થિતિ", aGone: "વર્ષનો {p}% ભાગ પૂરો", aWatch: "કમિટી જે બાબતો પર નજર રાખે છે", aMy: "મારું મેન્ટેનન્સ", aOwe: "તમારા ફ્લેટના બાકી", aClear: "બધું ચૂકવેલ છે – આભાર! 🙏", aAsOn: "{m} ના MyGate રિપોર્ટ મુજબ" });
+    aNone: "આ વર્ષનું બજેટ હજી તૈયાર નથી.", aStatus: "બજેટ સ્થિતિ", aGone: "વર્ષનો {p}% ભાગ પૂરો", aWatch: "કમિટી જે બાબતો પર નજર રાખે છે", aMy: "મારું મેન્ટેનન્સ", aOwe: "તમારા ફ્લેટના બાકી", aClear: "બધું ચૂકવેલ છે – આભાર! 🙏", aAdv: "એડવાન્સ ચૂકવેલ ✓ – સોસાયટી પાસે જમા", aAsOn: "{m} ના MyGate રિપોર્ટ મુજબ" });
   let Y = null, ok = false, DUES = [];
   async function load() { try { const r = await sb.rpc("acc_year", { p_fy: ACC.fyOf(new Date()) }); ok = !r.error; Y = r.data || null; if (ok) { const d = await sb.rpc("acc_my_dues"); DUES = d.data || []; } } catch (e) { ok = false; } return ok; }
   const open = () => ok;
@@ -17,7 +17,7 @@ const AccRes = (() => {
     if (!ok) { APP = "home"; return openApp("home"); }
     document.getElementById("nav").style.display = "none"; app.classList.add("noNav");
     const st = { draft: "Draft", committee: "Committee approved", agm: "AGM approved" };
-    const last = DUES[DUES.length - 1], myCard = last ? `<div class="card"><h2>🏠 ${t("aMy")}</h2>${Number(last.o) > 0 ? `<div style="font-size:14px" class="muted">${t("aOwe")}</div><div style="font-size:26px;font-weight:800;color:#dc2626">${ACC.inr(last.o)}</div>` : `<p style="font-size:16px;margin:0">${t("aClear")}</p>`}
+    const last = DUES[DUES.length - 1], myCard = last ? `<div class="card"><h2>🏠 ${t("aMy")}</h2>${Number(last.o) > 0 ? `<div style="font-size:14px" class="muted">${t("aOwe")}</div><div style="font-size:26px;font-weight:800;color:#dc2626">${ACC.inr(last.o)}</div>` : Number(last.o) < 0 ? `<div style="font-size:14px" class="muted">${t("aAdv")}</div><div style="font-size:26px;font-weight:800;color:#2563eb">${ACC.inr(-last.o)}</div>` : `<p style="font-size:16px;margin:0">${t("aClear")}</p>`}
       <p class="muted" style="margin:6px 0 0;font-size:12.5px">${t("aAsOn", { m: new Date(last.m + "T00:00:00").toLocaleDateString((typeof L !== "undefined" && L === "gu") ? "gu-IN" : "en-IN", { month: "long", year: "numeric" }) })}</p></div>` : "";
     if (!Y?.budget) return (app.innerHTML = `${myCard}<div class="card empty"><div class="big">📊</div>${t("aNone")}</div>`);
     const M = ACC.model(Y), T = M.T, K = ACC.inrK, exp = M.rows.filter((r) => r.kind === "expense").sort((a, b) => b.budget - a.budget);

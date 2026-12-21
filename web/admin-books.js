@@ -213,9 +213,13 @@ async function bkXl(name) {
 }
 
 // ---------- member ledger & ageing ----------
-const AGE = [["0", "Up to date", "#16a34a"], ["1", "1 month", "#65a30d"], ["2-3", "2–3 months", "#d97706"], ["4-6", "4–6 months", "#ea580c"], ["6+", "Over 6 months", "#dc2626"]];
-const ageOf = (f) => { if (f.out > 0 && f.days != null) { const d = Number(f.days); return d <= 30 ? "1" : d <= 90 ? "2-3" : d <= 180 ? "4-6" : "6+"; } const mo = f.out > 0 ? Math.max(1, Math.round(f.out / (f.avg_bill || 1250))) : 0; return mo === 0 ? "0" : mo === 1 ? "1" : mo <= 3 ? "2-3" : mo <= 6 ? "4-6" : "6+"; };
+// usual monthly bill of a unit (2BHK / 3BHK / shop, owner or rented) from Settings → units
+const bkRate = (f) => { const u = AC.Y?.cfg?.units || [], g = (k) => Number((u.find((x) => x.k === k) || {}).rate) || 0;
+  const b = String(f.block || "").toUpperCase(); return b === "SHOP" ? g("shop") || 700 : "AGHI".includes(b) ? g("3bhk_own") || 1450 : g("2bhk_own") || 1250; };
+const AGE = [["adv", "Paid in advance", "#2563eb"], ["0", "Up to date", "#16a34a"], ["1", "1 month", "#65a30d"], ["2-3", "2–3 months", "#d97706"], ["4-6", "4–6 months", "#ea580c"], ["6+", "Over 6 months", "#dc2626"]];
+const ageOf = (f) => { if (f.out < 0) return "adv"; if (f.out > 0 && f.days != null) { const d = Number(f.days); return d <= 30 ? "1" : d <= 90 ? "2-3" : d <= 180 ? "4-6" : "6+"; } const mo = f.out > 0 ? Math.max(1, Math.round(f.out / (f.avg_bill || 1250))) : 0; return mo === 0 ? "0" : mo === 1 ? "1" : mo <= 3 ? "2-3" : mo <= 6 ? "4-6" : "6+"; };
 VIEWS.accMembers = async (m) => {
+  await acLoad();
   const all = (await q(sb.rpc("acc_members"))).map((f) => ({ ...f, out: Number(f.out) || 0, avg_bill: Number(f.avg_bill) || 0, age: null })); all.forEach((f) => (f.age = ageOf(f)));
   BK.M = all; all.forEach((f) => (f.days = f.days ?? null));
   if (!all.length) return (m.innerHTML = `<div class="card acempty"><div class="big">👥</div><h3>No MyGate report uploaded yet</h3><p class="muted">Upload the flat-wise maintenance report in ✍️ Actuals → 📥 MyGate upload. Each flat's dues and ageing appear here.</p><button class="btn" onclick="go('accActuals')">Go to Actuals</button></div>`);
@@ -223,13 +227,13 @@ VIEWS.accMembers = async (m) => {
   const due = all.filter((f) => f.out > 0), last = all.reduce((a, f) => (f.last_month > a ? f.last_month : a), "");
   BK.xl = [["Block", "Flat", "Name", "Outstanding", "Overdue days", "Ageing"], ...rows.map((f) => [f.block, f.flat, f.name || "", f.out, f.days ?? "", AGE.find((a) => a[0] === f.age)[1]])];
   m.innerHTML = `<div class="kpis"><div class="kpi kr"><div class="v">${acK(due.reduce((a, f) => a + f.out, 0))}</div><div class="l">Total outstanding (${due.length} flats)</div></div>
-      ${AGE.map(([k, l, c]) => { const r = all.filter((f) => f.age === k); return `<div class="kpi" style="cursor:pointer;border-left:4px solid ${c}" onclick="BK.mb='${BK.mb === k ? "" : k}';go('accMembers')"><div class="v">${r.length}</div><div class="l">${l} · ${acK(r.reduce((a, f) => a + f.out, 0))}</div></div>`; }).join("")}</div>
+      ${AGE.filter(([k]) => k !== "0").map(([k, l, c]) => { const r = all.filter((f) => f.age === k); return `<div class="kpi" style="cursor:pointer;border-left:4px solid ${c}" onclick="BK.mb='${BK.mb === k ? "" : k}';go('accMembers')"><div class="v">${r.length}</div><div class="l">${l} · ${acK(Math.abs(r.reduce((a, f) => a + f.out, 0)))}</div></div>`; }).join("")}</div>
     <div class="card"><div class="row" style="gap:8px;flex-wrap:wrap"><input placeholder="🔎 Flat or name" value="${esc(BK.mq)}" onchange="BK.mq=this.value;go('accMembers')" style="flex:1;min-width:160px">
       ${BK.mb ? `<span class="chip">${AGE.find((a) => a[0] === BK.mb)[1]} <a href="#" onclick="BK.mb='';go('accMembers');return false">✖</a></span>` : ""}<button class="btn s" onclick="bkXl('Member dues')">📊 Excel</button></div>
       <p class="help">From the latest MyGate upload (${last ? bkMon(last) : "–"}). Ageing uses MyGate's overdue days when available, otherwise outstanding ÷ the usual monthly bill.</p>
       <table class="btable"><thead><tr><th>Flat</th><th>Name</th><th class="r">Outstanding</th><th>Ageing</th><th></th></tr></thead><tbody>
-      ${rows.slice(0, 500).map((f) => { const [, l, c] = AGE.find((a) => a[0] === f.age); return `<tr><td><b>${esc(f.block)}-${esc(f.flat)}</b></td><td>${esc(f.name || "")}</td><td class="r"><b>${f.out ? bkR(f.out) : "–"}</b></td>
-        <td><span class="chip" style="background:${c}1a;color:${c}">${l}</span></td><td class="gact"><button class="btn s xs" onclick="bkFlat('${esc(f.block)}','${esc(f.flat)}')">📒</button>${f.out > 0 ? ` <button class="btn s xs" onclick="bkRemind('${esc(f.block)}','${esc(f.flat)}')">💬</button>` : ""}</td></tr>`; }).join("")}</tbody></table></div>`;
+      ${rows.slice(0, 500).map((f) => { const [, l, c] = AGE.find((a) => a[0] === f.age); return `<tr><td><b>${esc(f.block)}-${esc(f.flat)}</b></td><td>${esc(f.name || "")}</td><td class="r"><b style="${f.out < 0 ? "color:#2563eb" : ""}">${f.out ? bkR(Math.abs(f.out)) : "–"}</b>${f.out < 0 ? `<br><small class="muted">advance${f.avg_bill ? "" : ""}</small>` : ""}</td>
+        <td><span class="chip" style="background:${c}1a;color:${c}">${l}</span>${f.out < 0 ? `<br><small class="muted">covers ≈ ${Math.max(1, Math.round(-f.out / bkRate(f)))} month(s) ahead</small>` : f.days ? `<br><small class="muted">${f.days} days overdue</small>` : ""}</td><td class="gact"><button class="btn s xs" onclick="bkFlat('${esc(f.block)}','${esc(f.flat)}')">📒</button>${f.out > 0 ? ` <button class="btn s xs" onclick="bkRemind('${esc(f.block)}','${esc(f.flat)}')">💬</button>` : ""}</td></tr>`; }).join("")}</tbody></table></div>`;
 };
 function bkFlat(b, fl) {
   const f = BK.M.find((x) => x.block === b && x.flat === fl); if (!f) return;
@@ -246,7 +250,8 @@ function bkRemind(b, fl) {
 // ---------- FDs & funds ----------
 const fdCalc = (f, on = new Date()) => {
   const P = Number(f.principal), r = Number(f.rate) / 100, s = new Date(f.start_date), e = new Date(f.maturity_date), yrs = (e - s) / 31557600000, til = Math.min(yrs, Math.max(0, (on - s) / 31557600000));
-  const cum = f.interest === "cumulative", mat = cum ? P * Math.pow(1 + r / 4, 4 * yrs) : P, acc = cum ? P * Math.pow(1 + r / 4, 4 * til) - P : P * r * til;
+  const cum = f.interest === "cumulative", given = Number(f.maturity_amount) || 0;
+  const mat = given || (cum ? P * Math.pow(1 + r / 4, 4 * yrs) : P), acc = given ? (given - P) * (yrs ? til / yrs : 0) : cum ? P * Math.pow(1 + r / 4, 4 * til) - P : P * r * til;
   return { mat, acc, days: Math.ceil((e - on) / 86400000), yrs };
 };
 VIEWS.accFunds = async (m) => {
@@ -260,7 +265,7 @@ VIEWS.accFunds = async (m) => {
         <div class="kpi kg"><div class="v">${acK(act.reduce((a, f) => a + fdCalc(f).acc, 0))}</div><div class="l">Interest earned so far</div></div>
         <div class="kpi ${act.some((f) => fdCalc(f).days <= 30) ? "ka" : ""}"><div class="v">${act.filter((f) => fdCalc(f).days <= 30).length}</div><div class="l">Maturing in 30 days</div></div></div>
       ${fds.length ? `<table class="btable"><thead><tr><th>Bank / FD</th><th class="r">Principal</th><th>Rate · period</th><th>Matures</th><th class="r">Maturity value</th><th></th></tr></thead><tbody>
-      ${fds.map((f) => { const c = fdCalc(f), soon = f.status === "active" && c.days <= 30; return `<tr style="${f.status !== "active" ? "opacity:.55" : ""}"><td><b>${esc(f.bank)}</b>${f.fd_no_last4 ? ` ··${esc(f.fd_no_last4)}` : ""}<br><small class="muted">${esc(bkLedName(f.fund_ledger_id) || "General")}</small></td>
+      ${fds.map((f) => { const c = fdCalc(f), soon = f.status === "active" && c.days <= 30; return `<tr style="${f.status !== "active" ? "opacity:.55" : ""}"><td><b>${esc(f.bank)}</b>${f.fd_no_last4 ? ` ··${esc(f.fd_no_last4)}` : ""}<br><small class="muted">${esc(f.account_label || bkLedName(f.fund_ledger_id) || "Society fund")}</small></td>
         <td class="r">${bkR(f.principal)}</td><td>${Number(f.rate)}% · ${c.yrs.toFixed(1)} yr<br><small class="muted">${{ cumulative: "Cumulative", quarterly_payout: "Interest quarterly", monthly_payout: "Interest monthly" }[f.interest]}</small></td>
         <td>${fmtDate(f.maturity_date)}<br>${f.status !== "active" ? `<span class="chip">${f.status === "matured" ? "Matured" : "Closed"}${f.received ? " · " + bkR(f.received) : ""}</span>` : c.days < 0 ? `<b style="color:#dc2626">Matured ${-c.days} days ago</b>` : `<span style="color:${soon ? "#d97706" : "inherit"};font-weight:${soon ? 700 : 400}">in ${c.days} days</span>`}</td>
         <td class="r">${bkR(c.mat)}</td><td class="gact">${f.status === "active" ? `<button class="btn s xs" onclick="bkFdClose('${f.id}')">✅ Matured / closed</button>` : ""}</td></tr>`; }).join("")}</tbody></table>`
@@ -271,6 +276,7 @@ async function bkFd() {
   acModal(`<h3>💎 New fixed deposit</h3><div class="fgrid"><div><label>Bank</label><input id="fdB" placeholder="e.g. SBI, GSC Bank"></div><div><label>FD no. (last 4)</label><input id="fdN" maxlength="4" inputmode="numeric"></div></div>
     <div class="fgrid"><div><label>Principal (₹)</label><input id="fdP" type="number" inputmode="decimal"></div><div><label>Rate (% a year)</label><input id="fdR" type="number" step="0.01" inputmode="decimal"></div></div>
     <div class="fgrid"><div><label>Start date</label><input id="fdS" type="date" value="${todayISO()}"></div><div><label>Maturity date</label><input id="fdE" type="date"></div></div>
+    <label>Maturity amount from the bank receipt (₹, optional)</label><input id="fdMa" type="number" inputmode="decimal" placeholder="calculated if left blank">
     <div class="fgrid"><div><label>Interest</label><select id="fdI"><option value="cumulative">Cumulative (paid at maturity)</option><option value="quarterly_payout">Paid out quarterly</option><option value="monthly_payout">Paid out monthly</option></select></div>
     <div><label>Belongs to fund</label>${bkLedSelect("fdF", BK.L.find((l) => l.code === "2000")?.id, (l) => l.grp === "liability" && l.sub === "Funds")}</div></div>
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="fdV" checked> Book it now: money moved from</label><select id="fdM">${opts.filter((o) => o.kind === "bank").map((o) => `<option value="${o.id}">${esc(o.name)}</option>`).join("")}</select>
@@ -281,7 +287,7 @@ async function bkFdSave() {
   const v = (x) => document.getElementById(x).value.trim(), P = Number(v("fdP"));
   if (!v("fdB") || !(P > 0) || !v("fdE") || !(Number(v("fdR")) >= 0)) return toast("Fill bank, principal, rate and maturity date.", "err");
   if (document.getElementById("fdV").checked) await q(sb.rpc("acc_save_voucher", { p: { vtype: "contra", vdate: v("fdS"), narration: `FD placed with ${v("fdB")}`, ref: v("fdN"), pay_mode: "Transfer", lines: [{ ledger_id: BK.L.find((l) => l.code === "1300").id, dr: P }, { ledger_id: v("fdM"), cr: P }] } }));
-  await q(sb.from("acc_fds").insert({ bank: v("fdB"), fd_no_last4: v("fdN").replace(/\D/g, "").slice(-4) || null, principal: P, rate: Number(v("fdR")), start_date: v("fdS"), maturity_date: v("fdE"), interest: v("fdI"), fund_ledger_id: v("fdF") || null }));
+  await q(sb.from("acc_fds").insert({ bank: v("fdB"), fd_no_last4: v("fdN").replace(/\D/g, "").slice(-4) || null, principal: P, rate: Number(v("fdR")), start_date: v("fdS"), maturity_date: v("fdE"), interest: v("fdI"), fund_ledger_id: v("fdF") || null, maturity_amount: Number(v("fdMa")) || null }));
   document.querySelector(".modal")?.remove(); toast("FD saved"); go("accFunds");
 }
 async function bkFdClose(id) {
@@ -326,6 +332,8 @@ VIEWS.accDash = async (m) => {
     const soon = fds.map((f) => ({ f, c: fdCalc(f) })).filter((x) => x.c.days <= 30), old = mem.filter((f) => Number(f.out) > 0 && ageOf({ out: Number(f.out), avg_bill: Number(f.avg_bill) }) === "6+");
     const items = [...soon.map(({ f, c }) => `<div class="acalert ${c.days < 0 ? "red" : "amber"}" style="cursor:pointer" onclick="go('accFunds')"><span>💎</span><div><b>FD ${esc(f.bank)} ${c.days < 0 ? `matured ${-c.days} days ago` : `matures in ${c.days} days`}</b><small>${bkR(f.principal)} · decide: renew or move to bank</small></div></div>`),
       ...(old.length ? [`<div class="acalert amber" style="cursor:pointer" onclick="BK.mb='6+';go('accMembers')"><span>👥</span><div><b>${old.length} flats owe more than 6 months</b><small>${bkR(old.reduce((a, f) => a + Number(f.out), 0))} – consider the late-payment penalty as per bye-laws</small></div></div>`] : [])];
+    const advU = mem.filter((f) => Number(f.out) < 0), ad = AC.M?.maint?.adv;
+    if (ad?.count || advU.length) items.push(`<div class="acalert green" style="cursor:pointer" onclick="BK.mb='adv';go('accMembers')"><span>💰</span><div><b>${ad?.count ? `${ad.count} units paid the year in advance${ad.paid ? ` (${bkR(ad.paid)})` : ""}` : `${advU.length} units have paid in advance`}</b><small>${ad?.pct ? `${ad.pct}% discount = ${bkR(ad.disc)} less billing this year. ` : ""}Their monthly bills are adjusted from the advance, so lower monthly collections from them are expected – not dues.${advU.length ? ` Advance still held: ${bkR(-advU.reduce((a, f) => a + Number(f.out), 0))} (${advU.length} units).` : ""}</small></div></div>`);
     if (items.length) m.insertAdjacentHTML("beforeend", `<div class="card"><h3>🔔 Reminders</h3>${items.join("")}</div>`);
   } catch (e) {}
 };
