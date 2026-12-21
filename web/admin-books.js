@@ -251,7 +251,7 @@ function bkRemind(b, fl) {
 const fdCalc = (f, on = new Date()) => {
   const P = Number(f.principal), r = Number(f.rate) / 100, s = new Date(f.start_date), e = new Date(f.maturity_date), yrs = (e - s) / 31557600000, til = Math.min(yrs, Math.max(0, (on - s) / 31557600000));
   const cum = f.interest === "cumulative", given = Number(f.maturity_amount) || 0;
-  const mat = given || (cum ? P * Math.pow(1 + r / 4, 4 * yrs) : P), acc = given ? (given - P) * (yrs ? til / yrs : 0) : cum ? P * Math.pow(1 + r / 4, 4 * til) - P : P * r * til;
+  const mat = cum ? given || P * Math.pow(1 + r / 4, 4 * yrs) : P, acc = !cum ? P * r * til : given ? (given - P) * (yrs ? til / yrs : 0) : P * Math.pow(1 + r / 4, 4 * til) - P;
   return { mat, acc, days: Math.ceil((e - on) / 86400000), yrs };
 };
 VIEWS.accFunds = async (m) => {
@@ -263,12 +263,14 @@ VIEWS.accFunds = async (m) => {
     <div class="card"><div class="row"><h3 style="margin:0">💎 Fixed deposits</h3><span style="flex:1"></span><button class="btn" onclick="bkFd()">➕ New FD</button></div>
       <div class="kpis" style="margin-top:10px"><div class="kpi"><div class="v">${acK(act.reduce((a, f) => a + Number(f.principal), 0))}</div><div class="l">${act.length} active FDs</div></div>
         <div class="kpi kg"><div class="v">${acK(act.reduce((a, f) => a + fdCalc(f).acc, 0))}</div><div class="l">Interest earned so far</div></div>
+        <div class="kpi"><div class="v">${acK(act.filter((f) => f.interest !== "cumulative").reduce((a, f) => a + Number(f.principal) * Number(f.rate) / 100, 0))}</div><div class="l">Yearly interest paid out to savings</div></div>
         <div class="kpi ${act.some((f) => fdCalc(f).days <= 30) ? "ka" : ""}"><div class="v">${act.filter((f) => fdCalc(f).days <= 30).length}</div><div class="l">Maturing in 30 days</div></div></div>
       ${fds.length ? `<table class="btable"><thead><tr><th>Bank / FD</th><th class="r">Principal</th><th>Rate · period</th><th>Matures</th><th class="r">Maturity value</th><th></th></tr></thead><tbody>
       ${fds.map((f) => { const c = fdCalc(f), soon = f.status === "active" && c.days <= 30; return `<tr style="${f.status !== "active" ? "opacity:.55" : ""}"><td><b>${esc(f.bank)}</b>${f.fd_no_last4 ? ` ··${esc(f.fd_no_last4)}` : ""}<br><small class="muted">${esc(f.account_label || bkLedName(f.fund_ledger_id) || "Society fund")}</small></td>
         <td class="r">${bkR(f.principal)}</td><td>${Number(f.rate)}% · ${c.yrs.toFixed(1)} yr<br><small class="muted">${{ cumulative: "Cumulative", quarterly_payout: "Interest quarterly", monthly_payout: "Interest monthly" }[f.interest]}</small></td>
-        <td>${fmtDate(f.maturity_date)}<br>${f.status !== "active" ? `<span class="chip">${f.status === "matured" ? "Matured" : "Closed"}${f.received ? " · " + bkR(f.received) : ""}</span>` : c.days < 0 ? `<b style="color:#dc2626">Matured ${-c.days} days ago</b>` : `<span style="color:${soon ? "#d97706" : "inherit"};font-weight:${soon ? 700 : 400}">in ${c.days} days</span>`}</td>
-        <td class="r">${bkR(c.mat)}</td><td class="gact">${f.status === "active" ? `<button class="btn s xs" onclick="bkFdClose('${f.id}')">✅ Matured / closed</button>` : ""}</td></tr>`; }).join("")}</tbody></table>`
+        <td>${fmtDate(f.maturity_date)}<br>${f.status !== "active" ? `<span class="chip">${f.status === "matured" ? "Matured" : "Closed"}${f.received ? " · " + bkR(f.received) : ""}</span>` : c.days < 0 ? `<b style="color:#dc2626">Matured ${-c.days} days ago${f.auto_renew ? " – mark renewed" : ""}</b>` : `<span style="color:${soon ? "#d97706" : "inherit"};font-weight:${soon ? 700 : 400}">in ${c.days} days</span>`}</td>
+        <td class="r">${bkR(c.mat)}${f.auto_renew ? `<br><small class="muted">🔁 auto-renews</small>` : f.interest !== "cumulative" ? `<br><small class="muted">interest paid out</small>` : ""}</td>
+        <td class="gact">${f.status === "active" ? (f.auto_renew ? `<button class="btn s xs" onclick="bkFdRenew('${f.id}')">🔁 Renewed</button> ` : "") + `<button class="btn s xs" onclick="bkFdClose('${f.id}')">✅ Closed</button>` : ""}</td></tr>`; }).join("")}</tbody></table>`
       : `<p class="muted">No FDs yet. Add the society's FDs to get maturity reminders and interest estimates.</p>`}</div>`;
 };
 async function bkFd() {
@@ -307,6 +309,28 @@ async function bkFdCloseSave(id) {
   await q(sb.rpc("acc_save_voucher", { p: { vtype: "receipt", vdate: v("fcD"), party: f.bank, narration: `FD matured${f.fd_no_last4 ? " ··" + f.fd_no_last4 : ""}`, pay_mode: "Transfer", lines } }));
   await q(sb.from("acc_fds").update({ status: f.maturity_date <= v("fcD") ? "matured" : "closed", received: A, closed_on: v("fcD") }).eq("id", id));
   document.querySelector(".modal")?.remove(); toast("FD closed and booked"); AC.Y = null; go("accFunds");
+}
+// auto-renewal: the matured amount becomes the new FD; interest is booked as income (no cash moves)
+async function bkFdRenew(id) {
+  const f = await q(sb.from("acc_fds").select("*").eq("id", id).single()), c = fdCalc(f, new Date(f.maturity_date));
+  const days = Math.round((new Date(f.maturity_date) - new Date(f.start_date)) / 86400000), nm = new Date(new Date(f.maturity_date).getTime() + days * 86400000).toISOString().slice(0, 10);
+  acModal(`<h3>🔁 FD ${esc(f.bank)}${f.fd_no_last4 ? " ··" + esc(f.fd_no_last4) : ""} – renewed</h3>
+    <div class="fgrid"><div><label>Renewed on</label><input id="frD" type="date" value="${f.maturity_date}"></div><div><label>Renewed amount (₹)</label><input id="frA" type="number" inputmode="decimal" value="${Math.round(c.mat)}"></div></div>
+    <div class="fgrid"><div><label>New rate (%)</label><input id="frR" type="number" step="0.01" value="${Number(f.rate)}"></div><div><label>New maturity date</label><input id="frE" type="date" value="${nm}"></div></div>
+    <label>New maturity amount (₹, optional)</label><input id="frM" type="number" inputmode="decimal" placeholder="calculated if left blank">
+    <p class="help">Books the interest (renewed amount − ${bkR(f.principal)}) as FD interest income and adds it to the FD. No bank entry.</p>
+    <div class="factions"><button class="btn" onclick="bkFdRenewSave('${id}')">💾 Save</button><button class="btn s" onclick="this.closest('.modal').remove()">Cancel</button></div>`);
+}
+async function bkFdRenewSave(id) {
+  await bkLedgers(); await acLoad();
+  const f = await q(sb.from("acc_fds").select("*").eq("id", id).single()), v = (x) => document.getElementById(x).value, A = Number(v("frA")), P = Number(f.principal);
+  if (!(A > 0) || !v("frE")) return toast("Enter the renewed amount and maturity date.", "err");
+  const intL = AC.Y.depts.find((d) => /interest/i.test(d.name))?.ledger_id, fdL = BK.L.find((l) => l.code === "1300").id;
+  if (A > P) await q(sb.rpc("acc_save_voucher", { p: { vtype: "journal", vdate: v("frD"), party: f.bank, narration: `FD${f.fd_no_last4 ? " ··" + f.fd_no_last4 : ""} auto-renewed – interest added`, lines: [{ ledger_id: fdL, dr: A - P }, { ledger_id: intL, cr: A - P }] } }));
+  await q(sb.from("acc_fds").update({ status: "closed", received: A, closed_on: v("frD"), note: "Auto-renewed" }).eq("id", id));
+  await q(sb.from("acc_fds").insert({ bank: f.bank, fd_no_last4: f.fd_no_last4, principal: A, rate: Number(v("frR")) || f.rate, start_date: v("frD"), maturity_date: v("frE"), maturity_amount: Number(v("frM")) || null,
+    interest: f.interest, auto_renew: true, fund_ledger_id: f.fund_ledger_id, account_label: f.account_label, renewed_from: f.id }));
+  document.querySelector(".modal")?.remove(); toast("FD renewed"); AC.Y = null; go("accFunds");
 }
 async function bkTransfer() {
   await bkLedgers(); await acLoad();
