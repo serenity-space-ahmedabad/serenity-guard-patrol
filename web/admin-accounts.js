@@ -12,7 +12,7 @@ async function acLoad(force) {
   return AC.Y;
 }
 const acFyPick = (view) => `<div class="acfy">${[-1, 0, 1].map((k) => { const f = ACC.fyShift(ACC.fyOf(new Date()), k); return `<button class="${AC.fy === f ? "on" : ""}" onclick="AC.fy='${f}';go('${view}')">FY ${f}</button>`; }).join("")}</div>`;
-const acBudgetBar = (Y) => { const b = Y.budget; if (!b) return ""; const [l, c] = AC_ST[b.status]; return `<span class="acst" style="--c:${c}">${l}${b.version > 1 ? ` · v${b.version}` : ""}</span>`; };
+const acBudgetBar = (Y) => { const b = Y.budget; if (!b?.id || !AC_ST[b.status]) return ""; const [l, c] = AC_ST[b.status]; return `<span class="acst" style="--c:${c}">${l}${b.version > 1 ? ` · v${b.version}` : ""}</span>`; };
 
 // ---------- dashboard ----------
 VIEWS.accDash = async (m) => {
@@ -202,7 +202,7 @@ function acEntry(kind, pre = {}) {
 async function acSaveEntry(kind) {
   const v = (x) => document.getElementById(x).value;
   if (!(Number(v("aeA")) > 0)) return toast("Please enter the amount.", "err");
-  await q(sb.from("acc_actuals").insert({ dept_id: v("aeD"), kind, month: AC.month, amount: Number(v("aeA")), title: v("aeT").trim() || null, nature: v("aeN"), note: v("aeO").trim() || null }));
+  await q(sb.from("acc_actuals").insert({ dept_id: v("aeD"), kind, month: AC.month, amount: Number(v("aeA")), title: v("aeT").trim() || null, nature: v("aeN"), note: v("aeO").trim() || null, pay_ledger_id: document.getElementById("aePl")?.value || null }));
   document.querySelector(".modal")?.remove(); toast("Saved"); go("accActuals");
 }
 async function acDelEntry(id) { if (!confirm("Delete this entry?")) return; await q(sb.from("acc_actuals").delete().eq("id", id)); go("accActuals"); }
@@ -401,7 +401,8 @@ async function acBankSet(id, st, kind, match) { await q(sb.rpc("acc_bank_set", {
 async function acBankBook(id) {
   const l = (await q(sb.from("acc_bank_lines").select("*").eq("id", id).single()));
   await acLoad(); AC.month = l.txn_date.slice(0, 8) + "01"; window._acBookLine = id;
-  acEntry(l.credit > 0 ? "income" : "expense", { title: l.description, amount: l.credit || l.debit, note: [l.ref, "Bank " + fmtDate(l.txn_date)].filter(Boolean).join(" · ") });
+  const bk = await q(sb.from("acc_banks").select("ledger_id").eq("id", l.bank_id).single());
+  acEntry(l.credit > 0 ? "income" : "expense", { title: l.description, amount: l.credit || l.debit, pay_ledger_id: bk.ledger_id, note: [l.ref, "Bank " + fmtDate(l.txn_date)].filter(Boolean).join(" · ") });
 }
 // after saving an entry that came from a bank line, link the two
 const _acSaveEntry0 = acSaveEntry;

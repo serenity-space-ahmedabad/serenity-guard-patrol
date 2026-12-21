@@ -221,13 +221,13 @@ async function blNew(headId, ym) {
   const h = C.heads.find((x) => x.id === headId) || C.heads.find((x) => x.active);
   BE = { bill: { id: null, head_id: h?.id, vendor_id: C.vendors.find((v) => v.head_id === h?.id && v.active)?.id || null,
                  bill_month: (ym || ymOf(todayISO())) + "-01", bill_no: "", bill_date: todayISO(), gst_amount: 0, tds_amount: 0, round_off: 0, notes: "", status: "draft" },
-         lines: [], dirty: false };
+         lines: [], dirty: false, pay: blPayDefault(), pays: null, opts: await blPayOpts() };
   blEdit();
 }
 async function blOpen(id) {
   await blConfig();
   const [bill, lines] = await Promise.all([q(sb.from("bills").select("*").eq("id", id).single()), q(sb.from("bill_lines").select("*").eq("bill_id", id).order("sort").order("created_at"))]);
-  BE = { bill, lines, dirty: false };
+  BE = { bill, lines, dirty: false, pay: blPayDefault(), opts: await blPayOpts(), pays: await blPays(id) };
   blEdit();
 }
 const beLineAmt = (l) => (Number(l.qty) || 0) * (Number(l.rate) || 0) + (Number(l.extra_amount) || 0);
@@ -267,6 +267,7 @@ function blEdit(msg) {
         <tr><td>TDS deducted ₹</td><td class="r"><input ${dis} type="number" step="0.01" style="width:110px;text-align:right" value="${Number(b.tds_amount) || ""}" onchange="BE.bill.tds_amount=+this.value||0;BE.dirty=true;blEdit()"></td></tr>
         <tr style="background:#ecfdf5"><td><b>Pay to vendor</b></td><td class="r"><b style="font-size:17px">${inr(pay, 2)}</b></td></tr>
       </table></div>
+    ${blPaySection(b, pay)}
     ${b.status === "approved" || b.status === "paid" ? `<p class="muted">Approved ${b.approved_at ? fmtDateTime(b.approved_at) : ""}${b.status === "paid" ? ` · Paid ${fmtD(b.paid_on)} · ${esc(b.pay_mode || "")} ${esc(b.pay_ref || "")}` : ""}</p>` : ""}
     ${b.status === "cancelled" ? `<p class="muted">Cancelled: ${esc(b.cancel_note || "")}</p>` : ""}
     <p id="beMsg" style="color:var(--red);font-weight:700">${msg ? esc(msg) : ""}</p>
@@ -275,7 +276,7 @@ function blEdit(msg) {
       ${b.status === "approved" ? `<button class="btn s" onclick="blCancel()">Cancel bill</button>` : ""}
       <span style="flex:1"></span>
       ${edit ? `<button class="btn s" onclick="blSave()">💾 Save draft</button><button class="btn g" onclick="blApprove()">✅ Save & approve</button>` : ""}
-      ${b.status === "approved" ? `<button class="btn g" onclick="blPay()">💸 Mark paid</button>` : ""}
+      ${b.status === "approved" ? `<button class="btn g" onclick="blPay()">💳 Add payment</button>` : ""}
     </div>`);
 }
 // the bill editor re-draws in place (keeps the scroll position)
@@ -364,20 +365,72 @@ async function blApprove() {
   if (!confirm(`Approve this bill of ${inr(BE.lines.reduce((a, l) => a + Number(l.amount), 0) + Number(BE.bill.gst_amount) + Number(BE.bill.round_off), 2)}? After approval it cannot be changed.`)) return blEdit();
   const { data, error } = await sb.from("bills").update({ status: "approved" }).eq("id", BE.bill.id).select().single();
   if (error) return blEdit(error.message);
-  BE.bill = data; toast("Approved"); blEdit();
+  BE.bill = data; toast("Approved");
+  if (BE.pay.on) {
+    const P = BE.pay, amt = Number((await q(sb.from("bill_totals").select("payable_amount").eq("id", BE.bill.id).single())).payable_amount);
+    const { data: r, error: e2 } = await sb.rpc("acc_bill_pay", { p_bill: BE.bill.id, p_date: P.date, p_amount: amt, p_ledger: P.ledger || BE.opts[0]?.id, p_mode: P.mode, p_ref: P.ref, p_note: null });
+    if (e2) toast("Approved, but payment not saved: " + friendly(e2), "err"); else toast(`Payment saved as ${r.vno}`);
+    await blReload();
+  }
+  blEdit();
+}
+// ---------- payments = payment vouchers (part payments allowed; the bill turns "paid" when fully paid) ----------
+const blPayDefault = () => ({ on: false, date: todayISO(), ledger: "", mode: BL_PAY[0], ref: "" });
+async function blPayOpts() { const { data } = await sb.rpc("acc_pay_options"); return data || []; }
+async function blPays(id) { if (!id) return null; const { data } = await sb.rpc("acc_bill_payments", { p_bill: id }); return data; }
+async function blReload() {
+  BE.bill = await q(sb.from("bills").select("*").eq("id", BE.bill.id).single()); BE.pays = await blPays(BE.bill.id);
+}
+const blOptSel = (id, sel, on) => `<select id="${id}" ${on || ""}>${(BE.opts || []).map((o) => `<option value="${o.id}" ${o.id === sel ? "selected" : ""}>${esc(o.name)}</option>`).join("")}</select>`;
+function blPaySection(b, payable) {
+  if (b.status === "cancelled") return "";
+  if (b.status === "draft") {
+    const P = BE.pay;
+    return `<div class="card" style="margin-top:12px;background:#f8fafc"><label style="display:flex;gap:8px;align-items:center;margin:0;font-weight:700"><input type="checkbox" ${P.on ? "checked" : ""} onchange="BE.pay.on=this.checked;blEdit()"> 💳 Already paid / pay now – record the payment when I approve</label>
+      ${P.on ? `<div class="fgrid" style="margin-top:8px"><div><label>Paid on</label><input type="date" value="${P.date}" onchange="BE.pay.date=this.value"></div>
+        <div><label>Paid from</label>${blOptSel("bpL", P.ledger, `onchange="BE.pay.ledger=this.value"`)}</div>
+        <div><label>Mode</label><select onchange="BE.pay.mode=this.value">${BL_PAY.map((x) => `<option ${x === P.mode ? "selected" : ""}>${x}</option>`).join("")}</select></div>
+        <div><label>UTR / cheque no.</label><input value="${esc(P.ref)}" oninput="BE.pay.ref=this.value"></div></div>
+        <p class="help" style="margin:6px 0 0">A payment voucher of ${inr(payable, 2)} is created on approval. For part payments, approve first and use “💳 Add payment”.</p>` : ""}</div>`;
+  }
+  const X = BE.pays; if (!X) return "";
+  const vs = X.vouchers || [], paid = Number(X.paid) || 0, bal = Number(X.payable) - paid;
+  if (!vs.length && b.status === "paid") return "";
+  return `<div class="card" style="margin-top:12px"><div class="row"><h3 style="margin:0">💳 Payments</h3><span style="flex:1"></span>
+      <span class="chip">${inr(paid, 2)} paid${bal > 0.5 ? ` · <b>${inr(bal, 2)} to pay</b>` : " · fully paid ✅"}</span></div>
+    ${vs.length ? `<table class="btable"><thead><tr><th>Voucher</th><th>Date</th><th>From · ref</th><th class="r">Amount</th><th></th></tr></thead><tbody>
+      ${vs.map((v) => `<tr style="${v.status === "cancelled" ? "opacity:.5" : ""}"><td><b>${esc(v.vno)}</b>${v.status === "cancelled" ? `<br><small style="color:#dc2626">Cancelled · ${esc(v.cancel_note || "")}</small>` : ""}</td><td>${fmtD(v.vdate)}</td>
+        <td>${esc(v.from || "")}<br><small class="muted">${esc(v.pay_mode || "")} ${esc(v.ref || "")}</small></td><td class="r"><b>${inr(v.amount, 2)}</b></td>
+        <td class="gact"><button class="btn s xs" onclick="blPayPrint('${v.id}')">🖨️</button>${v.status === "posted" ? ` <button class="btn s xs" onclick="blPayCancel('${v.id}')">Cancel</button>` : ""}</td></tr>`).join("")}</tbody></table>`
+      : `<p class="muted" style="margin:6px 0 0">No payment yet.</p>`}</div>`;
 }
 async function blPay() {
-  modal(`<h2>Mark bill paid</h2><div class="fgrid">
+  const bal = Number(BE.pays?.payable || 0) - Number(BE.pays?.paid || 0);
+  modal(`<h2>💳 Add payment</h2><div class="fgrid">
       <div><label>Paid on</label><input type="date" id="pyD" value="${todayISO()}"></div>
+      <div><label>Amount (₹)</label><input type="number" step="0.01" inputmode="decimal" id="pyA" value="${bal > 0 ? bal.toFixed(2) : ""}"></div>
+      <div><label>Paid from</label>${blOptSel("pyL", BE.opts?.[0]?.id)}</div>
       <div><label>Mode</label><select id="pyM">${BL_PAY.map((p) => `<option>${p}</option>`).join("")}</select></div>
-      <div><label>Reference (UTR / cheque no.)</label><input id="pyR"></div></div>
-    <div class="factions"><button class="btn s" onclick="this.closest('.modal').remove()">Back</button><button class="btn g" onclick="blPaySave()">💸 Save payment</button></div>`);
+      <div><label>Reference (UTR / cheque no.)</label><input id="pyR"></div>
+      <div><label>Note (optional)</label><input id="pyN" placeholder="e.g. advance, part payment"></div></div>
+    <p class="help">Saved as a payment voucher. The bill becomes “Paid” when the full ${inr(bal, 2)} is paid.</p>
+    <div class="factions"><button class="btn s" onclick="this.closest('.modal').remove()">Back</button><button class="btn g" onclick="blPaySave()">💳 Save payment</button></div>`);
 }
 async function blPaySave() {
   const v = (id) => document.getElementById(id).value.trim();
-  const { data, error } = await sb.from("bills").update({ status: "paid", paid_on: v("pyD") || null, pay_mode: v("pyM"), pay_ref: v("pyR") || null }).eq("id", BE.bill.id).select().single();
-  if (error) return toast(error.message, "err");
-  BE.bill = data; document.querySelectorAll(".modal:not(#beModal)").forEach((x) => x.remove()); toast("Payment saved"); blEdit();
+  const { data, error } = await sb.rpc("acc_bill_pay", { p_bill: BE.bill.id, p_date: v("pyD"), p_amount: Number(v("pyA")), p_ledger: v("pyL"), p_mode: v("pyM"), p_ref: v("pyR"), p_note: v("pyN") });
+  if (error) return toast(friendly(error), "err");
+  document.querySelectorAll(".modal:not(#beModal)").forEach((x) => x.remove()); toast(data.paid ? `Bill fully paid · ${data.vno}` : `Part payment saved · ${data.vno}`);
+  await blReload(); blEdit();
+}
+async function blPayCancel(id) {
+  const why = prompt("Reason for cancelling this payment?"); if (!why) return;
+  const { error } = await sb.rpc("acc_cancel_voucher", { p_id: id, p_reason: why }); if (error) return toast(friendly(error), "err");
+  toast("Payment cancelled"); await blReload(); blEdit();
+}
+function blPayPrint(id) {
+  const v = (BE.pays?.vouchers || []).find((x) => x.id === id); if (!v) return;
+  bkPrintHtml({ ...v, vtype: "payment" }, [{ name: "Sundry creditors – " + (v.party || "vendor"), dr: v.amount, cr: 0 }, { name: v.from || "Bank", dr: 0, cr: v.amount }]);
 }
 async function blCancel() {
   const why = prompt("Why cancel this bill? (it stays in the records as cancelled)"); if (!why) return;
