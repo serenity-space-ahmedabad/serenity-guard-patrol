@@ -6,7 +6,7 @@
 <title>Serenity Society Management · Residents</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://rqpwejzsqgcfdmhozgng.supabase.co; connect-src 'self' https://rqpwejzsqgcfdmhozgng.supabase.co wss://rqpwejzsqgcfdmhozgng.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#7c2d12">
+<meta name="theme-color" content="#0b0a1f">
 <link rel="icon" href="icons/resident-192.png">
 <link rel="manifest" href="manifest-residents.json">
 <link rel="apple-touch-icon" href="icons/resident-180.png">
@@ -203,6 +203,8 @@
   @media (min-width:700px) { .hero .h { font-size:26px; } }
   @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
 </style>
+<link rel="stylesheet" href="theme-glass.auto.css">
+<link rel="stylesheet" href="theme-glass.css">
 </head>
 <body>
 <header><div class="top"><button class="ib" id="homeBtn" data-nobusy onclick="openApp('home')" style="display:none;font-size:20px;padding:0 10px" title="Home">‹</button><div class="logo" onclick="CAT && CAT.profile && openApp('home')" style="cursor:pointer">🏠</div><div><div class="t" id="brand">Serenity Society Management</div><div class="s" id="hsub">Residents' app</div></div>
@@ -214,6 +216,7 @@
 <script src="config.js"></script>
 <script src="errors.js"></script>
 <script src="common.js"></script>
+<script src="ui-viz.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script src="events.js"></script>
 <script src="meal.js"></script>

@@ -28,11 +28,16 @@ VIEWS.accDash = async (m) => {
   const al = ACC.alerts(M), mt = M.maint, pctE = T.expB ? (T.expA / T.expB) * 100 : 0, pctI = T.incB ? (T.incA / T.incB) * 100 : 0;
   const expRows = M.rows.filter((r) => r.kind === "expense").sort((a, b) => b.budget - a.budget);
   m.innerHTML = `${acFyPick("accDash")}
-    <div class="achero">
-      <div class="acglass"><div class="acl">Spent so far</div><div class="acv">${acK(T.expA)}</div><div class="acs">of ${acK(T.expB)} budget · ${Math.round(pctE)}%</div><div class="acmeter"><i style="width:${Math.min(100, pctE)}%"></i><b style="left:${(M.e / 12) * 100}%" title="Today"></b></div></div>
-      <div class="acglass"><div class="acl">Income received</div><div class="acv">${acK(T.incA)}</div><div class="acs">of ${acK(T.incB)} expected · ${Math.round(pctI)}%</div><div class="acmeter in"><i style="width:${Math.min(100, pctI)}%"></i><b style="left:${(M.e / 12) * 100}%"></b></div></div>
-      <div class="acglass ${T.surplusP < 0 ? "neg" : "pos"}"><div class="acl">Year-end forecast</div><div class="acv">${T.surplusP < 0 ? "−" : "+"}${acK(Math.abs(T.surplusP))}</div><div class="acs">${T.surplusP < 0 ? "deficit" : "surplus"} · budget ${T.surplusB < 0 ? "−" : "+"}${acK(Math.abs(T.surplusB))}</div></div>
-      <div class="acglass"><div class="acl">Year gone</div><div class="acv">${Math.round((M.e / 12) * 100)}%</div><div class="acs">${M.e.toFixed(1)} of 12 months · ${acBudgetBar(Y)}</div></div>
+    <div class="card achero ringhero">
+      ${UIX.rings([
+        { label: "Income received", note: `${acK(T.incA)} of ${acK(T.incB)}`, value: pctI, max: 100, text: `${Math.round(pctI)}%`, c1: "#34d399", c2: "#22d3ee" },
+        { label: "Spent so far", note: `${acK(T.expA)} of ${acK(T.expB)}`, value: pctE, max: 100, text: `${Math.round(pctE)}%`, c1: pctE > (M.e / 12) * 100 + 5 ? "#fbbf24" : "#a78bfa", c2: pctE > (M.e / 12) * 100 + 5 ? "#f43f5e" : "#e879f9" },
+        { label: "Year gone", note: `${M.e.toFixed(1)} of 12 months`, value: M.e, max: 12, text: `${Math.round((M.e / 12) * 100)}%`, c1: "#67e8f9", c2: "#60a5fa" },
+      ], { size: 176 })}
+      <div class="rhbig"><div class="muted">${T.surplusP < 0 ? "📉" : "📈"} Year-end forecast</div>
+        <div class="dig xl" style="color:${T.surplusP < 0 ? "#fda4af" : "#6ee7b7"}">${T.surplusP < 0 ? "−" : "+"}${acK(Math.abs(T.surplusP))}</div>
+        <div class="muted">${T.surplusP < 0 ? "deficit" : "surplus"} at this pace · budget ${T.surplusB < 0 ? "−" : "+"}${acK(Math.abs(T.surplusB))}</div>
+        <div style="margin-top:10px">${acBudgetBar(Y)}</div></div>
     </div>
     ${al.length ? `<div class="card"><h3>✨ What needs attention</h3>${al.slice(0, 8).map((a) => `<div class="acalert ${a.lvl}"><span>${a.ic}</span><div><b>${esc(a.t)}</b><small>${esc(a.s)}</small></div></div>`).join("")}</div>` : `<div class="card"><h3>✨ All on track</h3><p class="muted">No department is going over or far under its plan.</p></div>`}
     <div class="acgrid2">

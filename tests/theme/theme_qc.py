@@ -1,0 +1,82 @@
+# Glass theme QC: opens every admin tab and every residents' screen (mobile + desktop) on the mock site,
+# and checks for JS errors, failed loads, sideways scrolling, dark-on-dark text, leftover white panels, fonts, pilot gating.
+import json, subprocess, sys, time, os
+from playwright.sync_api import sync_playwright
+SITE = "/home/claude/uitest/site"; PORT = 8841; OUT = "/home/claude/uitest/themeqc"; os.makedirs(OUT, exist_ok=True)
+srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "-d", SITE], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+P = F = 0; probs = []
+def check(name, ok, info=""):
+    global P, F
+    if ok: P += 1
+    else: F += 1; probs.append(f"FAIL {name} {str(info)[:300]}")
+SCAN = """() => {
+  const lum = (c) => { const m = c.match(/[\\d.]+/g); if (!m) return [1,0]; const [r,g,b,a] = m.map(Number); return [(0.2126*r+0.7152*g+0.0722*b)/255, a===undefined?1:a]; };
+  const vis = (e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width>0 && r.height>0 && s.visibility!=='hidden' && s.display!=='none' && +s.opacity>0.05; };
+  const dark = [], white = [];
+  for (const e of document.querySelectorAll('#main *, main *, .modal *')) {
+    if (!vis(e)) continue; const s = getComputedStyle(e);
+    const own = [...e.childNodes].some(n => n.nodeType===3 && n.textContent.trim().length>1);
+    if (own) { const [l] = lum(s.color); if (l < 0.28 && !e.closest('svg,canvas,.qr,img,[data-light]') ) {
+        // walk up to first opaque-ish background
+        let p = e, bl = null; while (p) { const [L,a] = lum(getComputedStyle(p).backgroundColor); if (a > 0.5) { bl = L; break; } p = p.parentElement; }
+        if (bl === null || bl < 0.5) dark.push((e.className||e.tagName)+': '+e.textContent.trim().slice(0,40)); } }
+    const [bl, ba] = lum(s.backgroundColor); const r = e.getBoundingClientRect();
+    if (bl > 0.85 && ba > 0.8 && r.width*r.height > 6000 && !e.closest('.qr,[data-light]') && e.tagName!=='IMG' && e.tagName!=='CANVAS') {
+      const txt = e.innerText?.trim().slice(0,40) || ''; if (!e.querySelector('canvas,img,svg') || txt) white.push((e.className||e.tagName)+': '+txt); }
+  }
+  return { dark: dark.slice(0,6), nd: dark.length, white: white.slice(0,6), nw: white.length,
+    over: document.documentElement.scrollWidth - innerWidth, couldnt: /Could not load|Something went wrong/i.test(document.body.innerText) };
+}"""
+def page(b, who, vw):
+    ctx = b.new_context(viewport={"width": vw[0], "height": vw[1]}); pr = ctx.new_page(); pr._errs = []; pr._bad = []
+    pr.on("pageerror", lambda e: pr._errs.append(str(e)[:200]))
+    pr.on("console", lambda m: m.type == "error" and "Failed to load resource" not in m.text and pr._errs.append("console:" + m.text[:200]))
+    pr.on("response", lambda r: r.status >= 400 and "localhost" in r.url and not r.url.endswith("favicon.ico") and pr._bad.append(f"{r.status} {r.url}"))
+    pr.goto(f"http://localhost:{PORT}/sw.js"); pr.evaluate(f"localStorage.clear();localStorage.setItem('mock_who','{who}')"); return pr
+def scan(pr, name, shot=True):
+    time.sleep(1.2); s = pr.evaluate(SCAN)
+    check(f"{name}: no JS errors", not pr._errs, pr._errs); pr._errs.clear()
+    check(f"{name}: no failed files", not pr._bad, pr._bad); pr._bad.clear()
+    check(f"{name}: no sideways scroll", s["over"] <= 1, s["over"])
+    check(f"{name}: text readable (no dark text on dark)", s["nd"] == 0, s["dark"])
+    check(f"{name}: no leftover white panels", s["nw"] == 0, s["white"])
+    check(f"{name}: no load failure message", not s["couldnt"])
+    if shot: pr.screenshot(path=f"{OUT}/{name.replace(' ','_').replace('/','-')}.png")
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
+    secs = None
+    for vw, tag in [((390, 844), "m"), ((1280, 900), "d")]:
+        pr = page(b, "admin", vw); pr.goto(f"http://localhost:{PORT}/admin.html"); time.sleep(3)
+        check(f"{tag} admin: fonts Doto+Outfit loaded", pr.evaluate("document.fonts.ready.then(()=>document.fonts.check('900 20px Doto') && document.fonts.check('400 16px Outfit'))"))
+        check(f"{tag} admin: UIX loaded", pr.evaluate("typeof UIX==='object' && typeof UIX.rings==='function'"))
+        tabs = pr.evaluate("SECTIONS_FOR().flatMap(s=>s.tabs.map(t=>t[0]))")
+        for t in tabs:
+            pr.evaluate(f"go('{t}')"); scan(pr, f"{tag} admin {t}", shot=(tag == 'm'))
+        pr.evaluate("go('accDash')"); time.sleep(1.5)
+        check(f"{tag} accDash: rings + forecast + cash card", pr.evaluate("!!document.querySelector('.ringhero .uix-rings svg circle') && /Year-end forecast/.test(document.body.innerText) && !!document.getElementById('bkCash')"))
+        pr.evaluate("go('evcDash')"); time.sleep(1.5)
+        check(f"{tag} evcDash: 4 gauges", pr.evaluate("document.querySelectorAll('.uix-g svg').length") == 4)
+        pr.context.close()
+    for vw, tag in [((390, 844), "m"), ((1280, 900), "d")]:
+        pr = page(b, "res", vw); pr.goto(f"http://localhost:{PORT}/events.html"); time.sleep(3)
+        scan(pr, f"{tag} res home")
+        check(f"{tag} res home: big number shows total due", pr.evaluate("(()=>{const v=document.querySelector('.bignum .v');return !!v && v.textContent.replace(/[^0-9]/g,'')===String(dueTotal())})()"))
+        check(f"{tag} res home: pilot tiles visible", pr.evaluate("['openApp(\\'acc\\')','openApp(\\'evc\\')','openApp(\\'gate\\')'].every(s=>[...document.querySelectorAll('.tile')].some(t=>(t.getAttribute('onclick')||'').includes(s)))"))
+        pr.evaluate("toggleLang()"); time.sleep(0.8); check(f"{tag} res home gu: Gujarati big number label", "ભરવાનું બાકી" in pr.inner_text("body")); scan(pr, f"{tag} res home gu"); pr.evaluate("toggleLang()")
+        for a, tb in [("events", "sports"), ("events", "culture"), ("events", "mine"), ("events", "sched"), ("events", "dates"), ("meal", None), ("gate", None), ("acc", None), ("evc", None), ("score", None)]:
+            pr.evaluate(f"openApp('{a}'{',' + repr(tb) if tb else ''})"); time.sleep(0.5)
+            if tb: pr.evaluate(f"go('{tb}')")
+            scan(pr, f"{tag} res {a}{'-'+tb if tb else ''}", shot=(tag == 'm'))
+            if a == "events":
+                nb = pr.evaluate("(()=>{const n=document.querySelector('nav.bn');if(!n||n.style.display==='none')return null;const r=n.getBoundingClientRect();return {l:r.left,r:innerWidth-r.right,b:innerHeight-r.bottom,rad:getComputedStyle(n).borderTopLeftRadius}})()")
+                check(f"{tag} res {tb}: floating tab bar", nb and nb["l"] >= 10 and nb["b"] >= 8 and nb["rad"] != "0px", nb)
+                # last item not hidden behind the bar
+                check(f"{tag} res {tb}: page bottom clears tab bar", pr.evaluate("(()=>{document.documentElement.style.scrollBehavior='auto';scrollTo({top:1e6,behavior:'instant'});const n=document.querySelector('nav.bn').getBoundingClientRect();const m=document.querySelector('main');const kids=[...m.querySelectorAll(':scope > *')].filter(e=>e.getBoundingClientRect().height>0);const last=kids[kids.length-1];return !last||last.getBoundingClientRect().bottom<=n.top+2})()"))
+        pr.evaluate("openApp('home')"); pr.context.close()
+        pr = page(b, "res2", vw); pr.goto(f"http://localhost:{PORT}/events.html"); time.sleep(3)
+        scan(pr, f"{tag} res2 home")
+        check(f"{tag} res2: Budget / EV / Gate tiles hidden", pr.evaluate("!['openApp(\\'acc\\')','openApp(\\'evc\\')','openApp(\\'gate\\')'].some(s=>[...document.querySelectorAll('.tile')].some(t=>(t.getAttribute('onclick')||'').includes(s)))"))
+        pr.context.close()
+    b.close()
+srv.terminate()
+print("\n".join(probs)); print(f"THEME QC: {P}/{P+F} passed")

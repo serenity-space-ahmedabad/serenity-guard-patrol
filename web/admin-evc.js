@@ -45,7 +45,14 @@ VIEWS.evcDash = async (m) => {
     return { b, forms: x.length, appr: x.filter((r) => r.status === "approved").length, pend: x.filter((r) => r.status === "submitted").length, n: c.length, kw: c.reduce((a, r) => a + Number(r.kw), 0), est: c.reduce((a, r) => a + Number(r.est_kwh), 0) }; });
   const grp = (key, labels) => Object.entries(labels).map(([k, l]) => { const c = con.filter((r) => r[key] === k); return `<tr><td>${l}</td><td style="text-align:right">${c.length}</td><td style="text-align:right">${evaKw(c.reduce((a, r) => a + Number(r.kw), 0))}</td><td style="text-align:right">${evaU(c.reduce((a, r) => a + Number(r.est_kwh), 0))}</td></tr>`; }).join("");
   const maxKw = Math.max(1, ...byBlock.map((x) => x.kw));
+  const capKw = 20 * 9, apprN = rows.filter((r) => r.status === "approved").length, safeN = con.filter((r) => r.rccb && r.earthing && r.dedicated_circuit).length;
   m.innerHTML = `${evaFilters("evcDash")}
+    <div class="uix-row">
+      ${UIX.gauge({ title: "Connected load", icon: "⚡", value: kw, max: capKw, text: `${Math.round(kw * 10) / 10}`, sub: `kW of ${capKw} kW*`, tone: kw > capKw * 0.8 ? "warn" : "cool", foot: "*suggested cap 20 kW × 9 blocks" })}
+      ${UIX.gauge({ title: "Est. power use", icon: "🔋", value: est, max: Math.max(est, kw * 24 * 30) || 1, text: evaU(est), sub: "units / month", tone: "cool", foot: `${con.length} chargers connected` })}
+      ${UIX.gauge({ title: "Approved", icon: "✅", value: apprN, max: rows.length || 1, text: `${apprN}/${rows.length}`, sub: "forms", tone: "good", foot: `${pend} waiting · ${back} sent back` })}
+      ${UIX.gauge({ title: "Safety complete", icon: "🛡️", value: safeN, max: con.length || 1, text: `${con.length ? Math.round((safeN / con.length) * 100) : 0}%`, sub: "RCCB · earthing · circuit", tone: safeN < con.length ? "warn" : "good", foot: `${common.length} on common supply` })}
+    </div>
     <div class="kpis"><div class="kpi"><div class="v">${rows.length}</div><div class="l">Forms</div></div>
       <div class="kpi kg"><div class="v">${con.length}</div><div class="l">Chargers connected</div></div>
       <div class="kpi"><div class="v">${evaKw(kw)}</div><div class="l">Connected load</div></div>

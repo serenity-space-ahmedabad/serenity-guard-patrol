@@ -54,7 +54,7 @@ const TX = {
     checkName: "Before you pay, check that your UPI app shows the receiver as <b>{n}</b>. If it shows any other name, do not pay – tell the committee.", submitPay: "Submit payment details", payWait: "Payment of ₹{a} sent for checking on {d}. The committee will confirm within 48 hours.",
     payOk: "Payment details sent ✓ The committee will confirm within 48 hours.", payRej: "Your payment of ₹{a} could not be confirmed: {n}. Please check and send again.",
     tHome: "Residents' app", tEvents: "Sports & Events", tEventsSub: "Sports Day · Cultural Night", tMeal: "Meal Pass", tMealSub: "Book food passes", tDatesSub: "Don't miss a date",
-    tScore: "Scoreboard", tScoreSub: "Live scores", soon: "Coming soon", dueBar: "{n} payment(s) pending – pay now", home: "Home",
+    tScore: "Scoreboard", tScoreSub: "Live scores", soon: "Coming soon", dueBar: "{n} payment(s) pending – pay now", toPay: "To pay", duePend: "{n} payment(s) pending", payNow: "Pay now", home: "Home",
     st_paid: "Paid ✓", st_review: "Payment being checked", st_topay: "To pay", payFor: "{n} item(s)", uploading: "Uploading…", payNote: "Note in UPI app: {n}" },
   gu: {
     needEmailReset: "પહેલાં ઉપર તમારું ઈમેલ લખો, પછી 'પાસવર્ડ ભૂલી ગયા?' દબાવો.", eProfName: "તમારું પૂરું નામ લખો.", eProfMob: "તમારો 10 અંકનો મોબાઇલ નંબર લખો (જેમ કે 98250 12345).", eProfFlat: "તમારો ફ્લેટ નંબર પસંદ કરો.",
@@ -103,7 +103,7 @@ const TX = {
     checkName: "ચુકવણી પહેલા તપાસો કે તમારી UPI એપમાં મેળવનારનું નામ <b>{n}</b> દેખાય છે. બીજું કોઈ નામ દેખાય તો ચુકવણી ન કરો – કમિટીને જણાવો.", submitPay: "ચુકવણીની વિગત મોકલો", payWait: "₹{a} ની ચુકવણી {d} ના રોજ તપાસ માટે મોકલી છે. કમિટી 48 કલાકમાં કન્ફર્મ કરશે.",
     payOk: "ચુકવણીની વિગત મોકલાઈ ✓ કમિટી 48 કલાકમાં કન્ફર્મ કરશે.", payRej: "તમારી ₹{a} ની ચુકવણી કન્ફર્મ થઈ શકી નથી: {n}. કૃપા કરી તપાસીને ફરી મોકલો.",
     tHome: "રહેવાસીઓની એપ", tEvents: "રમતો અને કાર્યક્રમો", tEventsSub: "સ્પોર્ટ્સ ડે · સાંસ્કૃતિક સંધ્યા", tMeal: "ભોજન પાસ", tMealSub: "ભોજનના પાસ બુક કરો", tDatesSub: "કોઈ તારીખ ચૂકશો નહીં",
-    tScore: "સ્કોરબોર્ડ", tScoreSub: "લાઇવ સ્કોર", soon: "ટૂંક સમયમાં", dueBar: "{n} ચુકવણી બાકી – હમણાં ભરો", home: "હોમ",
+    tScore: "સ્કોરબોર્ડ", tScoreSub: "લાઇવ સ્કોર", soon: "ટૂંક સમયમાં", dueBar: "{n} ચુકવણી બાકી – હમણાં ભરો", toPay: "ભરવાનું બાકી", duePend: "{n} ચુકવણી બાકી", payNow: "હમણાં ભરો", home: "હોમ",
     st_paid: "ભરી ✓", st_review: "ચુકવણી તપાસમાં", st_topay: "ભરવાની બાકી", payFor: "{n} એન્ટ્રી માટે", uploading: "અપલોડ થાય છે…", payNote: "UPI એપમાં નોંધ: {n}" },
 };
 const t = (k, v) => { let s = (TX[L] && TX[L][k]) || TX.en[k] || k; if (v) for (const x in v) s = s.split(`{${x}}`).join(v[x]); return s; };
@@ -292,6 +292,8 @@ const installRow = () => {
   if (standalone()) return `<button class="instrow" data-nobusy onclick="openOutside()"><span class="ic"></span><span>📲 ${t("install")}${sub(/android/i.test(navigator.userAgent) ? t("installOutA") : t("installOutI"))}</span></button>`;
   return window.sspInstall ? `<button class="instrow" data-nobusy onclick="sspInstall()"><span class="ic"></span><span>📲 ${t("install")}${sub(t("installSub"))}</span></button>` : "";
 };
+// total still to pay (event fees + meal passes), for the big number on home
+const dueTotal = () => dueRegs().reduce((a, r) => a + (Number(r.fee_due) || 0), 0) + (typeof Meal !== "undefined" ? Meal.due().reduce((a, x) => a + (Number(x.amount) || 0), 0) : 0);
 function renderHome() {
   clearInterval(TICK); const p = CAT.profile; document.getElementById("nav").style.display = "none"; app.classList.add("noNav");
   const evMine = MY.filter((r) => r.status !== "cancelled").length, evDue = dueRegs().length, mpDue = typeof Meal !== "undefined" ? Meal.due().length : 0, mpPass = typeof Meal !== "undefined" ? Meal.paidCount() : 0;
@@ -299,7 +301,8 @@ function renderHome() {
       <span class="ti">${o.icon}</span><span class="tn">${o.name}</span><span class="ts">${o.sub}</span>${o.badge ? `<span class="tb ${o.bad ? "due" : ""}">${o.badge}</span>` : ""}${o.off ? `<span class="tb">${t("soon")}</span>` : ""}</button>`;
   app.innerHTML = `<div class="hello"><span>${t("hi", { n: `<b style="color:var(--text)">${esc(p.name.split(" ")[0])}</b>` })} · ${esc(p.block)}-${esc(p.flat)}</span><a href="#" onclick="renderProfile();return false">✏️ ${t("edit")}</a></div>
     <div class="rise">${heroHtml(null)}
-    ${evDue || mpDue ? `<button class="duebar" onclick="openApp('${evDue ? "events" : "meal"}','${evDue ? "mine" : "passes"}')">💳 ${t("dueBar", { n: evDue + mpDue })} <b>›</b></button>` : ""}
+    ${evDue || mpDue ? `<button class="bignum" onclick="openApp('${evDue ? "events" : "meal"}','${evDue ? "mine" : "passes"}')"><span class="l">💳 ${t("toPay")}</span>
+      <span class="v">₹${dueTotal().toLocaleString("en-IN")}</span><span class="r"><span>${t("duePend", { n: evDue + mpDue })}</span><span class="go">${t("payNow")} ›</span></span></button>` : ""}
     <div class="tiles">
       ${typeof AccRes !== "undefined" && AccRes.open() ? tile({ icon: "📊", name: t("tAcc"), sub: t("tAccSub"), go: "openApp('acc')", c1: "#4f46e5", c2: "#1e3a8a" }) : ""}
       ${typeof Evc !== "undefined" && Evc.open() ? tile({ icon: "🔌", name: t("tEvc"), sub: t("tEvcSub"), go: "openApp('evc')", c1: "#059669", c2: "#065f46" }) : ""}

@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icons/admin-180.png">
 <meta name="apple-mobile-web-app-title" content="SS Admin">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#0b0a1f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SS Patrol">
@@ -206,6 +206,8 @@
 .sw{position:relative;display:inline-block;width:44px;height:26px;cursor:pointer}.sw input{opacity:0;width:0;height:0}.sw span{position:absolute;inset:0;background:#cbd5e1;border-radius:26px;transition:.2s}.sw span:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}.sw input:checked+span{background:#16a34a}.sw input:checked+span:before{transform:translateX(18px)}
 .btable td.gact{flex-wrap:wrap;gap:4px;justify-content:flex-end}
 </style>
+<link rel="stylesheet" href="theme-glass.auto.css">
+<link rel="stylesheet" href="theme-glass.css">
 </head>
 <body>
 <div id="root"></div>
@@ -215,6 +217,7 @@
 <script src="config.js"></script>
 <script src="errors.js"></script>
 <script src="common.js"></script>
+<script src="ui-viz.js"></script>
 <script src="i18n.js"></script>
 <script>
 const { sb, esc, fmtDate, fmtTime, fmtDateTime, toast, FLAG_TEXT, FRAUD_FLAGS } = SSP;
