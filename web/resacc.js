@@ -9,7 +9,7 @@ const AccRes = (() => {
     aMaintUp: "આ બજેટ માટે લગભગ {p}% વધુ મેન્ટેનન્સ જોઈએ.", aMaintOk: "હાલનું મેન્ટેનન્સ આ બજેટ માટે પૂરતું છે.", aNote: "કમિટી દ્વારા વહેંચાયેલ સારાંશ (ફક્ત જોવા માટે). બિલ મંજૂર થાય અને વસૂલાત અપલોડ થાય તેમ આંકડા બદલાય છે.",
     aNone: "આ વર્ષનું બજેટ હજી તૈયાર નથી.", aStatus: "બજેટ સ્થિતિ", aGone: "વર્ષનો {p}% ભાગ પૂરો", aWatch: "કમિટી જે બાબતો પર નજર રાખે છે", aMy: "મારું મેન્ટેનન્સ", aOwe: "તમારા ફ્લેટના બાકી", aClear: "બધું ચૂકવેલ છે – આભાર! 🙏", aAdv: "એડવાન્સ ચૂકવેલ ✓ – સોસાયટી પાસે જમા", aAsOn: "{m} ના MyGate રિપોર્ટ મુજબ" });
   let Y = null, ok = false, DUES = [];
-  async function load() { try { const r = await sb.rpc("acc_year_resident", { p_fy: ACC.fyOf(new Date()) }); ok = !r.error; Y = r.data || null; if (ok) { const d = await sb.rpc("acc_my_dues"); DUES = d.data || []; } } catch (e) { ok = false; } return ok; }
+  async function load() { try { const r = await sb.rpc("acc_year_resident", { p_fy: ACC.fyOf(new Date()) }); ok = !r.error && !!r.data; Y = r.data || null; if (ok) { const d = await sb.rpc("acc_my_dues"); DUES = d.data || []; } } catch (e) { ok = false; } return ok; }
   const open = () => ok;
   function go() { APP = "acc"; localStorage.setItem("res_app", "acc"); render(); window.scrollTo({ top: 0 }); }
   async function render() {

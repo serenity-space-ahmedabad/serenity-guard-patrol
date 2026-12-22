@@ -64,7 +64,7 @@ const Gate = (() => {
   const waitingCount = () => (isMember() ? D.waiting.length : 0);
   // pilot: Gate shows only for the flats the committee chose (empty list = everyone)
   // hidden unless the server said this flat may use it (no answer = hidden)
-  const open = () => { const p = CAT.profile; if (!p || !D?.cfg) return false; const l = D.cfg.pilot_flats || []; return isMember() || !l.length || l.includes(`${String(p.block).toUpperCase()}-${p.flat}`); };
+  const open = () => D?.pilot_ok === true;   // the server decides: committee-verified pilot flats only
   function nav() {
     const n = document.getElementById("nav"); n.style.display = ""; app.classList.remove("noNav");
     document.getElementById("navIn").innerHTML = [["home", "🏠", "home"], ["gate", "🚪", "gHome"], ["help", "🧹", "gHelp"], ["log", "📜", "gLog"], ["flat", "👨‍👩‍👧", "gFlat"]].map(([k, e, l]) =>
@@ -74,7 +74,7 @@ const Gate = (() => {
   async function render() {
     clearInterval(TICK); setBack();
     if (!D) await load();
-    if (!open()) { APP = "home"; localStorage.setItem("res_app", "home"); return openApp("home"); }
+    if (!open()) { APP = "home"; localStorage.setItem("res_app", "home"); return CAT?.profile ? openApp("home") : null; }
     nav();
     const p = CAT.profile;
     app.innerHTML = `<div class="hello"><span>${t("hi", { n: `<b style="color:var(--text)">${esc(p.name.split(" ")[0])}</b>` })} · ${esc(flatTxt())}</span><a href="#" onclick="renderProfile();return false">✏️ ${t("edit")}</a></div><div id="body" class="rise"></div>`;

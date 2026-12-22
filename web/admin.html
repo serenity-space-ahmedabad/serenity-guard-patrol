@@ -303,6 +303,7 @@ function roHide(root) {
 new MutationObserver((ms) => { if (RO) ms.forEach((m) => m.addedNodes.forEach((n) => n.nodeType === 1 && roHide(n.parentElement || n))); }).observe(document.documentElement, { childList: true, subtree: true });
 const SECTIONS_ALL = [
   { k: "acc", mod: "super", label: "📊 Accounts", tabs: [["accDash","✨ Dashboard"],["accBudget","🧮 Budget"],["accIncome","🔮 Income & what-if"],["accActuals","✍️ Actuals"],["accVouchers","🧾 Vouchers"],["accBank","🏦 Bank"],["accBooks","📒 Books"],["accMembers","👥 Member dues"],["accFunds","💎 FDs & funds"],["accAsk","🤖 Ask AI"],["accSettings","⚙️ Settings"]] },
+  { k: "evc", mod: "super", label: "🔌 EV charging", tabs: [["evcDash","📊 Dashboard"],["evcApps","📋 Applications"],["evcSettings","⚙️ Settings & policy"]] },
   { k: "gate", mod: "super", label: "🚪 Gate", tabs: [["gateBoard","🟢 Live board"],["gateLog","📜 Entry-exit register"],["gateStaff","🧹 Daily help"],["gateMembers","👨‍👩‍👧 Flat members"],["gateSettings","⚙️ Gate rules"]] },
   { k: "patrol", mod: "patrol", label: "🛡️ Guard Patrol", tabs: [["today","Today"],["duties","📋 Daily duties"],["review","Review"],["checkpoints","Checkpoints & QR"],["routes","Routes & times"],["reports","Reports"]] },
   { k: "solar", mod: "solar", label: "☀️ Solar Panels", tabs: [["solar","Today & summary"],["solarCharts","📈 Analysis"],["solarReading","Meter Reading"],["solarGen","Daily Generation"],["solarPanels","Panel details"]] },
@@ -1012,6 +1013,8 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 <script src="admin-billing.js"></script>
 <script src="admin-events.js"></script>
 <script src="admin-gate.js"></script>
+<script src="evc-common.js"></script>
+<script src="admin-evc.js"></script>
 <script src="acc-calc.js"></script>
 <script src="admin-accounts.js"></script>
 <script src="admin-books.js"></script>
