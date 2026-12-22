@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icons/admin-180.png">
 <meta name="apple-mobile-web-app-title" content="SS Admin">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0b0a1f">
+<meta name="theme-color" content="#f5f3fc">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SS Patrol">
@@ -206,8 +206,10 @@
 .sw{position:relative;display:inline-block;width:44px;height:26px;cursor:pointer}.sw input{opacity:0;width:0;height:0}.sw span{position:absolute;inset:0;background:#cbd5e1;border-radius:26px;transition:.2s}.sw span:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}.sw input:checked+span{background:#16a34a}.sw input:checked+span:before{transform:translateX(18px)}
 .btable td.gact{flex-wrap:wrap;gap:4px;justify-content:flex-end}
 </style>
-<link rel="stylesheet" href="theme-glass.auto.css">
-<link rel="stylesheet" href="theme-glass.css">
+<script>/* theme before first paint: light by default, dark if this phone chose it (no globals) */(function(){var d=document.documentElement,m="light";try{if(localStorage.getItem("ui_theme")==="dark")m="dark";}catch(_){}d.setAttribute("data-theme",m);})();</script>
+<link rel="stylesheet" href="theme-base.css">
+<link rel="stylesheet" href="theme-light.css">
+<link rel="stylesheet" href="theme-dark.css">
 </head>
 <body>
 <div id="root"></div>
@@ -325,9 +327,10 @@ let SECTIONS = [];
 const sectionOf = (t) => SECTIONS.find((s) => s.tabs.some(([k]) => k === t)) || SECTIONS[0];
 function shell() {
   root.innerHTML = `<header><b><span class="lg">Serenity Society Management</span><span class="smt">Serenity Admin</span></b>${MYROLE?.is_super ? ' <span class="chip" style="margin-left:8px">Super admin</span>' : ""}<span class="sp"></span><a href="events.html" target="_blank" style="color:#bae6fd;text-decoration:none">🏠 <span class="lg">Residents' app </span><span class="smt">Residents </span>↗</a>
-      <span class="clk" id="clk"></span><span class="muted" style="color:#94a3b8">${esc(me.email)}</span><button onclick="logout()">Log out</button></header>
+      <span class="clk" id="clk"></span><span class="muted" style="color:#94a3b8">${esc(me.email)}</span><button class="thm" onclick="UITheme.toggle()" aria-label="Dark theme">🌙</button><button onclick="logout()">Log out</button></header>
     <div class="tabbar"><div class="secs" id="secs"></div><nav id="nav"></nav></div><main id="main"></main><div id="toast"></div>
     <button id="toTop" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆</button>`;
+  UITheme.sync();
   addEventListener("scroll", () => document.getElementById("toTop")?.classList.toggle("show", scrollY > 900), { passive: true });
   setInterval(() => { const c = document.getElementById("clk"); if (c) c.textContent = "Server time " + fmtDateTime(SSP.serverNow()); }, 1000);
   go(tab);

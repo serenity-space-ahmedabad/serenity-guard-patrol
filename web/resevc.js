@@ -55,7 +55,7 @@ const Evc = (() => {
     if (VIEWN === "form") return renderForm();
     const c = D.cfg, full = used() >= c.points_per_flat;
     app.innerHTML = `<div class="rise">
-      <div class="card" style="background:linear-gradient(135deg,#065f46,#0f766e);color:#fff"><div style="font-size:22px;font-weight:800">🔌 ${t("tEvc")}</div>
+      <div class="card" data-keep style="background:linear-gradient(135deg,#065f46,#0f766e);color:#fff"><div style="font-size:22px;font-weight:800">🔌 ${t("tEvc")}</div>
         <div style="opacity:.85;font-size:13.5px;margin-top:4px">${esc((D.units || []).join(", "))} · ${t("vPoints", { n: c.points_per_flat })} ${c.points_confirmed ? "" : t("vPointsTbc")}</div>
         <div style="margin:10px 0 6px;display:flex;align-items:center;gap:10px"><span class="dig md">${used()}/${c.points_per_flat}</span><div style="flex:1">${UIX.segs(used(), c.points_per_flat, Math.max(4, c.points_per_flat * 2))}</div></div>
         <div style="opacity:.85;font-size:13.5px">${t("vFee", { f: Number(c.inspection_fee).toFixed(0) })} ${Number(c.inspection_fee) ? "" : t("vFeeLater")}</div></div>

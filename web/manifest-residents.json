@@ -7,8 +7,8 @@
   "scope": "./events.html",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0b0a1f",
-  "theme_color": "#0b0a1f",
+  "background_color": "#f5f3fc",
+  "theme_color": "#f5f3fc",
   "lang": "en",
   "icons": [
     {

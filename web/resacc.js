@@ -24,7 +24,7 @@ const AccRes = (() => {
     const parts = exp.filter((r) => r.budget > 0).map((r) => ({ n: r.d.name, v: r.budget, c: r.d.color }));
     const al = ACC.alerts(M).filter((a) => a.lvl !== "green").slice(0, 3), mt = M.maint;
     app.innerHTML = `<div class="rise">
-      <div class="card" style="background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff"><div style="opacity:.8;font-size:13px">FY ${esc(Y.fy)} · ${t("aStatus")}: ${st[Y.budget.status] || ""} · ${t("aGone", { p: Math.round((M.e / 12) * 100) })}</div>
+      <div class="card" data-keep style="background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff"><div style="opacity:.8;font-size:13px">FY ${esc(Y.fy)} · ${t("aStatus")}: ${st[Y.budget.status] || ""} · ${t("aGone", { p: Math.round((M.e / 12) * 100) })}</div>
         <div class="g2" style="margin-top:10px">${UIX.gauge({ title: t("aSpent"), value: T.expB ? (T.expA / T.expB) * 100 : 0, max: 100, text: K(T.expA), sub: t("aOf", { b: K(T.expB) }), size: 150, ticks: 42 })}${UIX.gauge({ title: t("aInc"), value: T.incB ? (T.incA / T.incB) * 100 : 0, max: 100, text: K(T.incA), sub: t("aExp", { b: K(T.incB) }), tone: "good", size: 150, ticks: 42 })}</div>
         <div style="margin-top:12px;font-size:15px">${t("aYear")}: <b style="color:${T.surplusP < 0 ? "#fca5a5" : "#86efac"}">${K(Math.abs(T.surplusP))} ${T.surplusP < 0 ? t("aDef") : t("aSur")}</b></div></div>
       ${myCard}

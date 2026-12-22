@@ -16,9 +16,9 @@ const UIX = (() => {
       const a = ((start + (sweep * i) / n) * Math.PI) / 180, on = i <= lit && frac > 0, long = i % 7 === 0;
       const ra = on ? r1 - (long ? 4 : 0) : r1 + 4, rb = r2;
       ticks += `<line x1="${(cx + ra * Math.cos(a)).toFixed(1)}" y1="${(cy + ra * Math.sin(a)).toFixed(1)}" x2="${(cx + rb * Math.cos(a)).toFixed(1)}" y2="${(cy + rb * Math.sin(a)).toFixed(1)}"
-        stroke="${on ? col(i / n, o.tone) : "rgba(255,255,255,.16)"}" stroke-width="${on ? 3.2 : 2}" stroke-linecap="round"${on ? ` filter="url(#${id})"` : ""}/>`;
+        ${on ? `stroke="${col(i / n, o.tone)}"` : `style="stroke:var(--uix-off,rgba(255,255,255,.16))"`} stroke-width="${on ? 3.2 : 2}" stroke-linecap="round"${on ? ` filter="url(#${id})"` : ""}/>`;
     }
-    const ea = ((start + sweep * frac) * Math.PI) / 180, kn = frac > 0 ? `<circle cx="${(cx + (r2 + 6) * Math.cos(ea)).toFixed(1)}" cy="${(cy + (r2 + 6) * Math.sin(ea)).toFixed(1)}" r="4.5" fill="#fff" filter="url(#${id})"/>` : "";
+    const ea = ((start + sweep * frac) * Math.PI) / 180, kn = frac > 0 ? `<circle cx="${(cx + (r2 + 6) * Math.cos(ea)).toFixed(1)}" cy="${(cy + (r2 + 6) * Math.sin(ea)).toFixed(1)}" r="4.5" style="fill:var(--uix-knob,#fff)" filter="url(#${id})"/>` : "";
     return `<div class="uix-g">${o.title ? `<div class="t">${o.icon || ""} ${esc(o.title)}</div>` : ""}
       <svg viewBox="0 0 ${size} ${size}" width="100%" style="max-width:${size}px;display:block" role="img" aria-label="${esc(o.title || "")}: ${esc(o.text ?? o.value)}">
         <defs><filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${ticks}${kn}</svg>

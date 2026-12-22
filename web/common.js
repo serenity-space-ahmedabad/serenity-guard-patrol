@@ -164,3 +164,22 @@ if (window.top !== window.self) { try { window.top.location = window.self.locati
   // iPhone never fires the prompt – show the button with instructions instead
   if (ios) addEventListener("load", show);
 })();
+
+// ---------- light / dark theme (light is the default; the choice is kept on this phone / computer) ----------
+const UITheme = {
+  get: () => (document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light"),
+  set(t) {
+    t = t === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+    try { localStorage.setItem("ui_theme", t); } catch (_) {}
+    UITheme.sync();
+  },
+  toggle() { UITheme.set(UITheme.get() === "dark" ? "light" : "dark"); },
+  // button icon shows what you switch TO; the browser bar colour follows the theme
+  sync() {
+    const dark = UITheme.get() === "dark";
+    document.querySelectorAll(".thm").forEach((b) => { b.textContent = dark ? "☀️" : "🌙"; b.title = b.ariaLabel = dark ? "Light theme" : "Dark theme"; });
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", dark ? "#0b0a1f" : "#f5f3fc");
+  },
+};
+UITheme.sync();

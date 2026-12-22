@@ -1,0 +1,55 @@
+/* Serenity Society Management — shared look for both themes (light is the default, dark is chosen with the 🌙 button).
+   Fonts, dot-matrix numbers and the layout of the shared widgets. Colours live in theme-light.css and theme-dark.css. */
+@font-face { font-family:"Doto"; src:url("vendor/fonts/doto-latin-900-normal.woff2") format("woff2"); font-weight:600 900; font-display:swap; }
+@font-face { font-family:"Doto"; src:url("vendor/fonts/doto-latin-700-normal.woff2") format("woff2"); font-weight:100 599; font-display:swap; }
+@font-face { font-family:"Outfit"; src:url("vendor/fonts/outfit-latin-wght-normal.woff2") format("woff2"); font-weight:100 900; font-display:swap; }
+body { font-family:"Outfit",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Gujarati",sans-serif !important; letter-spacing:.1px; }
+.dig, .kpi .v, .cd b, .tile .tb, .num, .acglass .acv, .acbig, .acslide b, .rateBox, .amtBox { font-family:"Doto","Outfit",monospace !important; font-weight:900 !important; letter-spacing:.5px; font-variant-numeric:tabular-nums; }
+.acbig small, .acbig small * { font-family:"Outfit",system-ui,sans-serif !important; font-weight:400 !important; letter-spacing:0; }
+.dig.xl { font-size:56px; line-height:1; } .dig.lg { font-size:38px; line-height:1.05; } .dig.md { font-size:28px; line-height:1.1; }
+.card { border-radius:22px !important; }
+.kpi { border-radius:20px !important; padding:14px 16px !important; position:relative; overflow:hidden; } .kpi .v { font-size:30px !important; }
+
+:root { --sk1:rgba(255,255,255,.6); --sk2:rgba(255,255,255,.95); --sk3:rgba(124,58,237,.08); --uix-off:rgba(91,33,182,.14); --uix-knob:#7c3aed; }
+/* loading placeholders: soft glass shimmer, never bright white bars */
+.sk { background:linear-gradient(100deg, var(--sk1) 30%, var(--sk2) 50%, var(--sk1) 70%) !important; background-size:220% 100% !important; border:1px solid var(--sk3);
+  border-radius:20px !important; animation:sk 1.3s ease-in-out infinite !important; }
+@media (prefers-reduced-motion:reduce) { .sk { animation:none !important; } }
+
+/* widgets (ui-viz.js) */
+.uix-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; margin-bottom:16px; }
+.uix-g { position:relative; display:flex; flex-direction:column; align-items:center; padding:14px 12px 12px; border-radius:22px; }
+.uix-g .t { align-self:flex-start; font-size:13px; color:var(--muted); display:flex; gap:6px; align-items:center; }
+.uix-g .c { position:absolute; left:0; right:0; top:52%; transform:translateY(-50%); text-align:center; pointer-events:none; }
+.uix-g .c .dig { display:block; } .uix-g .c small { color:var(--muted); font-size:12px; }
+.uix-g .f { font-size:12.5px; color:var(--muted); margin-top:2px; text-align:center; }
+.uix-pill { display:inline-flex; align-items:center; gap:6px; padding:4px 11px; border-radius:99px; font-size:12px; font-weight:600; }
+.uix-segs { display:flex; gap:5px; } .uix-segs i { flex:1; height:8px; border-radius:99px; }
+.uix-days { display:flex; gap:8px; } .uix-days span { width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-size:12px; }
+.uix-rings { display:flex; align-items:center; gap:22px; flex-wrap:wrap; } .uix-rings svg { flex:none; }
+.uix-rings .lg { display:grid; gap:12px; flex:1; min-width:200px; } .uix-rings .lg div { display:flex; align-items:center; gap:10px; }
+.uix-rings .lg i { width:10px; height:10px; border-radius:50%; flex:none; }
+.uix-rings .lg span { color:var(--muted); font-size:13px; flex:1; } .uix-rings .lg b { font-size:13px; color:var(--muted); font-weight:500; }
+.uix-rings .lg .dig { font-size:26px; line-height:1; min-width:68px; text-align:right; }
+.ringhero, .achero.ringhero { display:grid !important; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) !important; gap:18px !important; align-items:center; padding:18px !important; }
+@media (max-width:760px) { .ringhero, .achero.ringhero { grid-template-columns:minmax(0,1fr) !important; } }
+.rhbig .dig.xl { display:block; margin:8px 0 6px; font-size:clamp(40px,7vw,60px); }
+
+/* one big number (residents' dues) */
+.bignum { display:block; width:100%; text-align:left; font-family:inherit; cursor:pointer; padding:18px 18px 16px !important; margin-bottom:14px; border-radius:24px !important; }
+.bignum .l { font-size:13px; font-weight:600; }
+.bignum .v { display:block; font-family:"Doto","Outfit",monospace; font-weight:900; font-size:46px; line-height:1.05; margin:6px 0 4px; }
+.bignum .r { display:flex; justify-content:space-between; align-items:center; gap:10px; color:var(--muted); font-size:13px; }
+.bignum .go { background:linear-gradient(135deg,#f59e0b,#f43f5e); color:#fff; border-radius:99px; padding:8px 16px; font-weight:700; font-size:14px; white-space:nowrap; box-shadow:0 6px 18px rgba(244,63,94,.3); }
+
+/* floating tab bar (residents' app) */
+nav.bn { left:12px !important; right:12px !important; bottom:calc(10px + env(safe-area-inset-bottom)) !important; padding:6px !important; max-width:560px; margin:0 auto;
+  border-radius:28px !important; -webkit-backdrop-filter:saturate(1.9) blur(28px); backdrop-filter:saturate(1.9) blur(28px); }
+nav.bn button { border-radius:22px !important; }
+main { padding-bottom:calc(var(--nav, 64px) + 46px + env(safe-area-inset-bottom)) !important; } main.noNav { padding-bottom:40px !important; }
+
+/* theme switch button */
+.thm { font-size:16px !important; line-height:1; }
+/* residents' header: three round buttons on the right, title stays on at most two lines */
+@media (max-width:440px) { header .t { font-size:14.5px !important; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  header .acts { gap:5px !important; } header .acts .ib { min-width:34px; padding:0 9px; } }

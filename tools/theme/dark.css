@@ -1,8 +1,5 @@
-/* Serenity Society Management — "glass night" theme for the residents' app and the admin dashboard.
+/* Serenity Society Management — dark "glass night" theme (source; tools/theme/build_theme.py scopes it to html[data-theme=dark] → web/theme-dark.css) for the residents' app and the admin dashboard.
    Dark violet glass surfaces, glowing accents, dot-matrix numbers (Doto), rounded geometric text (Outfit). Loaded after each page's own styles. */
-@font-face { font-family:"Doto"; src:url("vendor/fonts/doto-latin-900-normal.woff2") format("woff2"); font-weight:600 900; font-display:swap; }
-@font-face { font-family:"Doto"; src:url("vendor/fonts/doto-latin-700-normal.woff2") format("woff2"); font-weight:100 599; font-display:swap; }
-@font-face { font-family:"Outfit"; src:url("vendor/fonts/outfit-latin-wght-normal.woff2") format("woff2"); font-weight:100 900; font-display:swap; }
 
 :root {
   --bg:#0b0a1f; --card:rgba(255,255,255,.055); --card2:rgba(255,255,255,.085); --text:#eeebff; --muted:#a7a2cc; --line:rgba(255,255,255,.11);
@@ -10,6 +7,7 @@
   --green:#34d399; --gbg:rgba(52,211,153,.15); --amber:#fbbf24; --abg:rgba(251,191,36,.15); --red:#fb7185; --rbg:rgba(251,113,133,.15);
   --cyan:#22d3ee; --pink:#e879f9; --glass-blur:saturate(1.4) blur(18px);
   --sh:0 1px 0 rgba(255,255,255,.06) inset, 0 10px 30px rgba(5,3,20,.45); --sh2:0 1px 0 rgba(255,255,255,.08) inset, 0 18px 44px rgba(5,3,20,.6);
+  --sk1:rgba(255,255,255,.035); --sk2:rgba(255,255,255,.10); --sk3:rgba(255,255,255,.08); --uix-off:rgba(255,255,255,.16); --uix-knob:#fff;
   color-scheme:dark;
 }
 html { background:#0b0a1f; }
@@ -28,7 +26,7 @@ a { color:#c4b5fd; }
 .dig.xl { font-size:56px; line-height:1; } .dig.lg { font-size:38px; line-height:1.05; } .dig.md { font-size:28px; line-height:1.1; }
 
 /* ---------- glass surfaces ---------- */
-.card, .kpi, .item, .mtile, .rcard, .bline, .person, .modal .box, .btable tr, .gtable tr {
+.card:not([data-keep]), .kpi, .item, .mtile, .rcard, .bline, .person, .modal .box, .btable tr, .gtable tr {
   background:linear-gradient(160deg, rgba(255,255,255,.085), rgba(255,255,255,.03)) !important; border:1px solid var(--line) !important;
   -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur); box-shadow:var(--sh) !important; color:var(--text); }
 .card { border-radius:22px !important; }
@@ -157,7 +155,7 @@ body::before { content:""; position:fixed; inset:-10vmax; z-index:-1; pointer-ev
     radial-gradient(32vmax 28vmax at 8% 38%, rgba(34,211,238,.30), transparent 62%),
     radial-gradient(36vmax 30vmax at 70% 78%, rgba(232,121,249,.32), transparent 62%),
     radial-gradient(28vmax 22vmax at 22% 92%, rgba(59,130,246,.28), transparent 62%), #0a0920; }
-.card, .kpi, .item, .mtile, .rcard, .bline, .person, .btable tr, .gtable tr, .uix-g {
+.card:not([data-keep]), .kpi, .item, .mtile, .rcard, .bline, .person, .btable tr, .gtable tr, .uix-g {
   background:var(--gl-fill) !important; border:1px solid var(--line) !important; box-shadow:var(--sh) !important; }
 .modal .box { background:linear-gradient(160deg, rgba(30,26,66,.78), rgba(18,16,44,.72)) !important; box-shadow:var(--sh2) !important; }
 header { background:rgba(10,9,32,.42) !important; }

@@ -6,8 +6,8 @@
   "start_url": "./admin.html?app=admin",
   "scope": "./admin.html",
   "display": "standalone",
-  "background_color": "#0b0a1f",
-  "theme_color": "#0b0a1f",
+  "background_color": "#f5f3fc",
+  "theme_color": "#f5f3fc",
   "icons": [
     {
       "src": "icons/admin-192.png",

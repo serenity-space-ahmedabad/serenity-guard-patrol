@@ -209,7 +209,7 @@ async function mpScan(code) {
 function mpShow(r) {
   const [label, fg, bg] = MP_RES[r.result] || MP_RES.not_found, n = (r.adults || 0) + (r.children || 0), given = (r.given || []).map((g) => g.person_no);
   const el = document.getElementById("mpRes"); if (!el) return;
-  el.innerHTML = `<div class="card" style="border:3px solid ${fg};background:${bg}"><div style="font-size:30px;font-weight:800;color:${fg}">${label}</div>
+  el.innerHTML = `<div class="card" data-keep style="border:3px solid ${fg};background:${bg}"><div style="font-size:30px;font-weight:800;color:${fg}">${label}</div>
     ${r.pass_no ? `<div style="font-size:18px;margin-top:4px"><b>${esc(r.flat)}</b> · ${esc(r.name)} · <span style="font-family:monospace">${esc(r.pass_no)}</span></div>
       <div class="muted">${esc(r.event || "")} · ${r.adults} adults${r.children ? ` + ${r.children} children` : ""}${r.person ? ` · person ${r.person}` : ""}</div>` : ""}
     ${r.status === "paid" && r.result !== "wrong_session" && n ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${Array.from({ length: n }, (_, k) => { const i = k + 1, g = given.includes(i);
