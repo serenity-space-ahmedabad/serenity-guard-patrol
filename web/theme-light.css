@@ -75,3 +75,7 @@ html[data-theme="light"] .bignum { color:var(--text); background:linear-gradient
 html[data-theme="light"] .bignum .l { color:#b45309; } html[data-theme="light"] .bignum .v { color:#7c2d12; }
 /* neon colours made for the dark theme are deepened on white so numbers stay readable */
 html[data-theme="light"] .uix-rings .lg .dig, html[data-theme="light"] .rhbig .dig { filter:brightness(.62) saturate(1.5); }
+/* admin: sticky section + tab strip is solid frosted glass, so scrolled content never shows through it */
+html[data-theme="light"] .tabbar { background:rgba(246,244,253,.94) !important; -webkit-backdrop-filter:saturate(1.6) blur(18px); backdrop-filter:saturate(1.6) blur(18px);
+  box-shadow:0 1px 0 rgba(124,58,237,.12), 0 8px 20px rgba(91,33,182,.08) !important; }
+html[data-theme="light"] .tabbar .secs, html[data-theme="light"] .tabbar nav { background:transparent !important; -webkit-backdrop-filter:none; backdrop-filter:none; }

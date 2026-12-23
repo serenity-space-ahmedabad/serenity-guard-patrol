@@ -277,8 +277,8 @@ function adminLogin(msg) {
 
 // ---------------- Shell ----------------
 // Three sections, each with its own tabs
-const ALL_MODS = ["patrol", "solar", "plant", "housekeeping", "billing", "events", "scoring", "mealpass"];
-const MOD_LABEL = { gate: "🚪 Gate & visitors", patrol: "🛡️ Guard Patrol", solar: "☀️ Solar", plant: "🔧 Water Plant", housekeeping: "🧹 Housekeeping", billing: "🧾 Billing", events: "🏆 Events", scoring: "🥇 Scoring", mealpass: "🍽️ Meal Pass" };
+const ALL_MODS = ["patrol", "solar", "plant", "housekeeping", "billing", "events", "scoring", "mealpass", "venue"];
+const MOD_LABEL = { gate: "🚪 Gate & visitors", patrol: "🛡️ Guard Patrol", solar: "☀️ Solar", plant: "🔧 Water Plant", housekeeping: "🧹 Housekeeping", billing: "🧾 Billing", events: "🏆 Events", scoring: "🥇 Scoring", mealpass: "🍽️ Meal Pass", venue: "🏛️ Hall booking" };
 let MYROLE = null;
 // see = edit or view-only access; edit = may change things
 const canMod = (m) => !m || (m === "super" ? MYROLE?.is_super : (MYROLE?.is_super || String(m).split("|").some((x) => (MYROLE?.modules || []).includes(x) || (MYROLE?.view_modules || []).includes(x))));
@@ -309,6 +309,7 @@ new MutationObserver((ms) => { if (RO) ms.forEach((m) => m.addedNodes.forEach((n
 const SECTIONS_ALL = [
   { k: "acc", mod: "super", label: "📊 Accounts", tabs: [["accDash","✨ Dashboard"],["accBudget","🧮 Budget"],["accIncome","🔮 Income & what-if"],["accActuals","✍️ Actuals"],["accVouchers","🧾 Vouchers"],["accBank","🏦 Bank"],["accBooks","📒 Books"],["accMembers","👥 Member dues"],["accFunds","💎 FDs & funds"],["accAsk","🤖 Ask AI"],["accSettings","⚙️ Settings"]] },
   { k: "evc", mod: "super", label: "🔌 EV charging", tabs: [["evcDash","📊 Dashboard"],["evcApps","📋 Applications"],["evcSettings","⚙️ Settings & policy"]] },
+  { k: "venue", mod: "venue", label: "🏛️ Hall booking", tabs: [["vbDash","📊 Dashboard"],["vbApps","📋 Applications"],["vbSettings","⚙️ Settings & rules"]] },
   { k: "gate", mod: "super", label: "🚪 Gate", tabs: [["gateBoard","🟢 Live board"],["gateLog","📜 Entry-exit register"],["gateStaff","🧹 Daily help"],["gateMembers","👨‍👩‍👧 Flat members"],["gateSettings","⚙️ Gate rules"]] },
   { k: "patrol", mod: "patrol", label: "🛡️ Guard Patrol", tabs: [["today","Today"],["duties","📋 Daily duties"],["review","Review"],["checkpoints","Checkpoints & QR"],["routes","Routes & times"],["reports","Reports"]] },
   { k: "solar", mod: "solar", label: "☀️ Solar Panels", tabs: [["solar","Today & summary"],["solarCharts","📈 Analysis"],["solarReading","Meter Reading"],["solarGen","Daily Generation"],["solarPanels","Panel details"]] },
@@ -1021,6 +1022,7 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 <script src="admin-gate.js"></script>
 <script src="evc-common.js"></script>
 <script src="admin-evc.js"></script>
+<script src="admin-vb.js"></script>
 <script src="acc-calc.js"></script>
 <script src="admin-accounts.js"></script>
 <script src="admin-books.js"></script>
