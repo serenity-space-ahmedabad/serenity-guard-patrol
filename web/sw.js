@@ -1,11 +1,25 @@
 // Serenity Space Patrol service worker: installable app + phone alerts. Always uses the network for pages and data.
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
-// Network first; if the phone is offline, show the last copy of the app screens (never cached: data, photos, login)
-const SHELL = "ssp-shell-v1";
+// Loading: files of this release (their links carry ?v=<release>), libraries, fonts and icons come from the phone's
+// cache at once – no network wait – and are fetched only once per release. Pages, settings and anything else:
+// network first, the last copy if the phone is offline. Data, photos and login never pass through here.
+const REL = "__RELEASE__", SHELL = "ssp-shell-v2", FIXED = "ssp-fixed-" + REL;
+self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("ssp-fixed-") && k !== FIXED || k === "ssp-shell-v1").map((k) => caches.delete(k))))));
+const fixed = (u) => u.searchParams.has("v") || /\/(vendor|icons)\//.test(u.pathname) || /\.(woff2|png|svg)$/.test(u.pathname);
 self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== self.location.origin) return;
+  if (fixed(u)) {
+    e.respondWith((async () => {
+      const c = await caches.open(FIXED), hit = await c.match(e.request);
+      if (hit) return hit;
+      const r = await fetch(e.request);
+      if (r.ok) c.put(e.request, r.clone());
+      return r;
+    })());
+    return;
+  }
   e.respondWith((async () => {
     try {
       const r = await fetch(e.request);

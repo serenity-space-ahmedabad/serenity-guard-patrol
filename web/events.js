@@ -193,10 +193,10 @@ async function logout() { await sb.auth.signOut(); CAT = null; clearInterval(TIC
 // ---------------- Data ----------------
 async function loadAll() {
   const [c, m, d, pc] = await Promise.all([sb.rpc("ev_catalog"), sb.rpc("ev_my"), sb.from("ev_dates").select("*").order("on_date").order("sort"),
-    sb.from("pay_config").select("pay_upi, pay_name, pay_note").maybeSingle(), typeof Meal !== "undefined" ? Meal.load() : null, typeof Gate !== "undefined" ? Gate.load() : null, typeof AccRes !== "undefined" ? AccRes.load() : null, typeof Evc !== "undefined" ? Evc.load() : null, typeof Vb !== "undefined" ? Vb.load() : null, typeof Noc !== "undefined" ? Noc.load() : null]);
+    sb.from("pay_config").select("pay_upi, pay_name, pay_note").maybeSingle(), typeof Meal !== "undefined" ? Meal.load() : null, typeof Gate !== "undefined" ? Gate.load() : null, typeof AccRes !== "undefined" ? AccRes.load() : null, typeof Evc !== "undefined" ? Evc.load() : null, typeof Vb !== "undefined" ? Vb.load() : null, typeof Noc !== "undefined" ? Noc.load() : null,
+    FLATS ? null : sb.from("society_flats").select("block, flat").limit(5000).then((f) => { FLATS = f.data || []; }, () => { FLATS = []; })]);   // all at once: one round trip
   if (c.error) toast(E(c.error), "err");
   CAT = c.data || { seasons: [] }; MY = m.data || []; DATES = d.data || []; PAYC = pc?.data || null;
-  if (!FLATS) { const f = await sb.from("society_flats").select("block, flat").limit(5000); FLATS = f.data || []; }
 }
 const allItems = () => CAT.seasons.flatMap((s) => s.items.map((i) => ({ ...i, season: s })));
 const itemById = (id) => allItems().find((i) => i.id === id);

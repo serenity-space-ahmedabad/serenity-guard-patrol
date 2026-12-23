@@ -215,7 +215,6 @@
 <div id="root"></div>
 <script src="vendor/supabase.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="vendor/jsQR.js"></script>
 <script src="config.js"></script>
 <script src="errors.js"></script>
 <script src="common.js"></script>
@@ -243,12 +242,13 @@ async function boot() {
   if (!sb) { root.innerHTML = `<div class="empty">Setup pending: Supabase keys are not configured in config.js.</div>`; return; }
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return adminLogin();
-  const ok = await sb.rpc("is_admin");
+  // the three start-up checks go out together (one round trip instead of three)
+  const [ok, role, t] = await Promise.all([sb.rpc("is_admin"), sb.rpc("my_role").catch(() => ({})), sb.rpc("server_now").catch(() => ({}))]);
   if (!ok.data) { await sb.auth.signOut(); return adminLogin("This login is not a committee login. Guards use the guard app."); }
   me = session.user;
-  try { const r = await sb.rpc("my_role"); MYROLE = r.data?.admin || null; } catch (e) {}
+  MYROLE = role?.data?.admin || null;
   if (!MYROLE) MYROLE = { is_super: true, modules: ALL_MODS };   // database not yet upgraded: behave as before
-  const t = await sb.rpc("server_now"); if (t.data) SSP.syncServer(t.data);
+  if (t?.data) SSP.syncServer(t.data);
   shell();
 }
 function renderLogin(msg) {
@@ -337,6 +337,13 @@ function shell() {
   setInterval(() => { const c = document.getElementById("clk"); if (c) c.textContent = "Server time " + fmtDateTime(SSP.serverNow()); }, 1000);
   go(tab);
 }
+let PENDING_SCANS = 0, PENDING_AT = 0;
+function drawBadges() {   // the patrol "to review" badge on the Guard Patrol section button and its Review tab
+  for (const b of document.querySelectorAll('#secs button[data-pk="patrol"], #nav button[data-pk="review"]')) {
+    let bd = b.querySelector(".badge"); if (!PENDING_SCANS) { bd?.remove(); continue; }
+    if (!bd) { bd = document.createElement("span"); bd.className = "badge"; b.appendChild(bd); } bd.textContent = PENDING_SCANS;
+  }
+}
 async function go(t) {
   if (t === "routes" && typeof RT !== "undefined") RT = { id: null, step: "details" };
   SECTIONS = SECTIONS_FOR();
@@ -345,12 +352,16 @@ async function go(t) {
   tab = t; try { localStorage.setItem("ssp_admin_tab", t); } catch (e) {}
   const sec = sectionOf(t), tmod = sec.tabs.find(([k]) => k === t)?.[2] || sec.mod;
   RO = !!tmod && !canEditMod(tmod); installReadOnlyGuard(); document.body.classList.toggle("ro", RO);
-  const pending = canMod("patrol") ? await sb.from("scans").select("id", { count:"exact", head:true }).is("reviewed_at", null)
-    .or("status.eq.review,flags.ov.{OLD_QR,UNKNOWN_QR}").gte("scanned_at", new Date(Date.now() - 14 * 864e5).toISOString()) : { count: 0 };
+  // patrol review count: drawn from the last known value at once, refreshed in the background (never holds up the page)
+  const pending = { count: PENDING_SCANS };
+  if (canMod("patrol") && Date.now() - PENDING_AT > 30000) { PENDING_AT = Date.now();
+    sb.from("scans").select("id", { count:"exact", head:true }).is("reviewed_at", null).or("status.eq.review,flags.ov.{OLD_QR,UNKNOWN_QR}").gte("scanned_at", new Date(Date.now() - 14 * 864e5).toISOString())
+      .then((r) => { if (r && typeof r.count === "number" && r.count !== PENDING_SCANS) { PENDING_SCANS = r.count; drawBadges(); } }, () => {}); }
   document.getElementById("secs").innerHTML = SECTIONS.map((x) =>
-    `<button class="${x.k === sec.k ? "on" : ""}" onclick="go('${x.tabs[0][0]}')">${x.label}${x.k === "patrol" && pending.count ? `<span class="badge">${pending.count}</span>` : ""}</button>`).join("");
+    `<button class="${x.k === sec.k ? "on" : ""}" data-pk="${x.k}" onclick="go('${x.tabs[0][0]}')">${x.label}</button>`).join("");
   document.getElementById("nav").innerHTML = sec.tabs.map(([k, l]) =>
-    `<button class="${k === t ? "on" : ""}" onclick="go('${k}')">${l}${k === "review" && pending.count ? `<span class="badge">${pending.count}</span>` : ""}</button>`).join("");
+    `<button class="${k === t ? "on" : ""}" data-pk="${k}" onclick="go('${k}')">${l}</button>`).join("");
+  drawBadges();
   const m = document.getElementById("main"); m.innerHTML = `<div class="empty">Loading…</div>`;
   try { await VIEWS[t](m); } catch (e) { m.innerHTML = `<div class="empty">Could not load this page: ${esc(friendly(e))}</div>`; }
   tidy(m);
