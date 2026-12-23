@@ -89,3 +89,25 @@ main { padding-bottom:calc(var(--nav, 64px) + 46px + env(safe-area-inset-bottom)
 html[data-theme="dark"] .ferr, html[data-theme="dark"] .req { color:#fb7185; }
 .inv, input.inv, select.inv, textarea.inv { border-color:#dc2626 !important; box-shadow:0 0 0 3px rgba(220,38,38,.16) !important; }
 input[type=checkbox].inv { outline:2px solid #dc2626; outline-offset:2px; }
+.vbplace { border:1px solid var(--line,#e7e5e4); border-radius:16px; padding:10px 12px 4px; margin:8px 0; background:rgba(139,92,246,.04); }
+.vbplace > div > div[style*="margin:14px"] { margin:10px 0 !important; }
+/* sent back by the committee: hard to miss */
+.vbsent { border-radius:16px; padding:12px 14px; margin:0 0 14px; background:rgba(249,115,22,.14); border:2px solid #f97316; font-size:14.5px; }
+.vbback { border:2px solid #f97316 !important; background:rgba(249,115,22,.08); box-shadow:0 0 0 4px rgba(249,115,22,.12); }
+.vbact { display:inline-block; background:#f97316; color:#fff; font-weight:800; font-size:12.5px; border-radius:99px; padding:4px 11px; margin-bottom:8px; animation:vbpulse 1.6s ease-in-out infinite; }
+@keyframes vbpulse { 50% { box-shadow:0 0 0 6px rgba(249,115,22,.18); } }
+@media (prefers-reduced-motion:reduce) { .vbact { animation:none; } }
+/* ---------- Applications (NOC, hall, EV): numbers, print button, NOC form ---------- */
+.apnos { margin-top:5px; font-size:12.5px; opacity:.85; font-variant-numeric:tabular-nums; word-break:break-word; }
+.apnos b { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; letter-spacing:-.2px; }
+.btn.apprint { margin-top:8px; width:100%; }
+.aptiles .tile { min-height:132px; }
+.nocsec { margin:22px 0 4px; padding-top:12px; border-top:1px solid var(--line,#e7e5e4); font-size:16px; }
+.nocdoc { border:1px dashed var(--line,#cbd5e1); border-radius:12px; padding:9px 11px; margin:8px 0; }
+.nocdoc.inv { border:2px solid #ef4444; background:rgba(239,68,68,.06); }
+.nocf { display:flex; gap:8px; align-items:center; margin-top:6px; font-size:13.5px; }
+.nocf span { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.nocf button { border:0; border-radius:50%; width:24px; height:24px; background:#ef4444; color:#fff; font-weight:800; flex:none; }
+.nocdecl { background:var(--sbg,rgba(148,163,184,.1)); border-radius:12px; padding:10px 12px; font-size:13.5px; }
+.nocdecl ol { margin:6px 0 0 18px; padding:0; } .nocdecl li { margin:4px 0; }
+.mono { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; letter-spacing:-.2px; }

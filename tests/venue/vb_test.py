@@ -50,7 +50,7 @@ as_(COMM, "select vb_settings(%s::jsonb)", json.dumps({"venues": vs}))
 check("committee switched the hall on: residents see it", any(v["k"] == "hall" for v in one(BIREN, "select vb_res_home()")["cfg"]["venues"]))
 
 def form(**k):
-    f = dict(block="E", flat="903", occupant="owner", venue_key="hall", on_date=D(10), slot="night", occasion="birthday", guests="80", food="caterer", sound="speaker",
+    f = dict(block="E", flat="903", occupant="owner", venue_key="hall", on_date=D(10), slot="night", occasion="birthday", guests="80", food="caterer", sound="speaker", sound_from="19:00",
              sound_until="22:00", tent=False, extra_power=False, area_block="G", cook_area="", pay_mode="upi", pay_ref="412345678901", undertaking=True, policy_version=pv)
     f.update(k); return json.dumps(f)
 sub = lambda u, **k: one(u, "select vb_submit(%s::jsonb)", form(**k))
@@ -65,6 +65,8 @@ e = esub(BIREN, on_date=D(-1)); check("past date refused", e and e[1] == "vbDate
 e = esub(BIREN, on_date=D(200)); check("too far ahead refused", e and e[1] == "vbDate", e)
 e = esub(BIREN, sound_until="22:30"); check("sound after 10 pm refused (police notification)", e and e[1] == "vbSound" and "10:00 pm" in e[0], e)
 e = esub(BIREN, sound="dj", sound_until=""); check("sound time required", e and e[1] == "vbSound", e)
+e = esub(BIREN, sound="dj", sound_from=""); check("sound start time required", e and e[1] == "vbSound" and "start and end" in e[0], e)
+e = esub(BIREN, sound="dj", sound_from="21:00", sound_until="20:00"); check("sound end must be after start", e and e[1] == "vbSound" and "after the start" in e[0], e)
 e = esub(BIREN, guests="300"); check("more than 250 guests refused", e and e[1] == "vbGuests", e)
 e = esub(BIREN, pay_ref="12345"); check("UPI reference must be 12 digits", e and e[1] == "vbPay", e)
 e = esub(BIREN, pay_mode="none"); check("payment required with application", e and e[1] == "vbPay", e)
@@ -77,6 +79,11 @@ e = esub(BIREN, occasion="other", occasion_note=""); check("'other' program need
 e = esub(BIREN, venue_key="road_3bhk", area_block=""); check("block area: block must be chosen", e and e[1] == "vbBlock" and "A, G, H, I" in e[0], e)
 e = esub(BIREN, venue_key="road_3bhk", area_block="E"); check("block area: a 2 BHK block cannot be chosen for a 3 BHK road", e and e[1] == "vbBlock", e)
 e = esub(BIREN, food="cook", cook_area=""); check("cooking on site: kitchen area required", e and e[1] == "vbCook", e)
+# ---- more than one place in one application ----
+pl = lambda *x: [dict(venue_key=k, area_block=b) for k, b in x]
+e = esub(BIREN, places=pl(("back_2bhk","E"),("back_2bhk","E"))); check("same place twice refused", e and e[1] == "vbVenue" and "twice" in e[0], e)
+e = esub(BIREN, places=pl(("back_2bhk","E"),("h_i",None),("i_a",None),("fpark_2bhk","E"),("bpark_2bhk","E"))); check("at most 4 places", e and e[1] == "vbVenue" and "at most 4" in e[0], e)
+e = esub(BIREN, places=pl(("back_2bhk","E"),("fpark_2bhk",None))); check("block needed for each block area", e and e[1] == "vbBlock" and e[0].startswith("Place 2"), e)
 # ---- pricing ----
 b1 = sub(BIREN)
 r = o1("select to_jsonb(b) from vb_bookings b where id = %s", b1["id"])
@@ -151,6 +158,18 @@ e = err(COMM, "select vb_refund(%s,3500,'again')", b1["id"]); check("refund cann
 lg = [x["action"] for x in one(BIREN, "select vb_res_home()")["mine"] if x["id"] == b1["id"]][0] if False else [l["action"] for x in one(BIREN, "select vb_res_home()")["mine"] if x["id"] == b1["id"] for l in x["log"]]
 check("resident sees the full history", lg == ["submitted", "approved", "completed", "refunded"], lg)
 
+# ---- multi-place application ----
+as_(COMM, "select vb_settings('{\"extra_place_rate\":\"500\"}'::jsonb)")
+mp = sub(A101, block="A", flat="101", pay_ref="512345678930", slot="full", on_date=D(25), venue_key="", places=pl(("h_i",None),("fpark_3bhk","A")))
+r = o1("select to_jsonb(b) from vb_bookings b where id=%s", mp["id"])
+check("two places: charge = full ₹3,500 + ₹500 extra place, names joined", float(r["charge"]) == 4000 and r["places_n"] == 2 and r["venue_name"] == "Space between H and I blocks + Front parking of 3 BHK block – A block", r)
+hh = one(A101, "select vb_res_home()")
+check("resident sees both places on the application", [x["venue_key"] for x in [m for m in hh["mine"] if m["id"] == mp["id"]][0]["places"]] == ["h_i", "fpark_3bhk"])
+check("calendar shows both places as held", sum(1 for b in hh["busy"] if b["on_date"] == D(25)) == 2)
+owner("update vb_config set pilot_flats = array['E-903','A-101','B-202']")
+e = esub(OTHER, block="B", flat="202", pay_ref="612345678931", slot="night", on_date=D(25), venue_key="fpark_3bhk", area_block="A"); check("second place of a multi-place application is held too", e and e[1] == "vbTaken", e)
+ok2 = sub(OTHER, block="B", flat="202", pay_ref="612345678932", slot="night", on_date=D(25), venue_key="fpark_3bhk", area_block="G"); check("other block's parking still free", ok2["status"] == "submitted")
+as_(OTHER, "select vb_withdraw(%s)", ok2["id"]); owner("update vb_config set pilot_flats = array['E-903','A-101']")
 # ---- settings ----
 e = err(VIEW, "select vb_settings('{\"deposit\":\"6000\"}'::jsonb)"); check("view-only admin cannot change settings", e and e[1] == "denied", e)
 e = err(COMM, "select vb_settings('{\"venues\":[{\"k\":\"hall\",\"name\":\"Hall\",\"kind\":\"hall\"},{\"k\":\"hall\",\"name\":\"Dup\",\"kind\":\"open\"}]}'::jsonb)"); check("duplicate place codes refused", e and e[1] == "vbSet", e)

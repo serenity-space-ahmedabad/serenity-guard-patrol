@@ -81,7 +81,7 @@ VIEWS.evcApps = async (m) => {
   m.innerHTML = `${evaFilters("evcApps")}
     <div class="card"><div class="ghead" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>📋 Applications (${rows.length})</h3><button class="btn s xs" data-ro="ok" onclick="evaCsv()">⬇ CSV</button></div>
     ${rows.length ? `<table class="btable"><thead><tr><th>#</th><th>Flat</th><th>Applicant</th><th>Type</th><th>Vehicle</th><th>Charger</th><th>Supply</th><th>RCCB · Earth · Circuit</th><th>Est. units</th><th>Submitted</th><th>Status</th><th></th></tr></thead><tbody>
-      ${rows.map((r) => `<tr><td>${r.app_no}</td><td><b>${esc(r.block)}-${esc(r.flat)}</b></td><td>${esc(r.applicant_name || "")}<div class="muted">${esc(EVCH.OCC[r.occupant])}</div></td><td>${esc(EVCH.REQ[r.request_type])}${r.installed_on ? `<div class="muted">since ${fmtDate(r.installed_on)}</div>` : ""}</td>
+      ${rows.map((r) => `<tr><td>${r.app_no}<div class="muted mono">${esc(r.inward_no || "")}</div>${r.outward_no ? `<div class="muted mono">${esc(r.outward_no)}</div>` : ""}</td><td><b>${esc(r.block)}-${esc(r.flat)}</b></td><td>${esc(r.applicant_name || "")}<div class="muted">${esc(EVCH.OCC[r.occupant])}</div></td><td>${esc(EVCH.REQ[r.request_type])}${r.installed_on ? `<div class="muted">since ${fmtDate(r.installed_on)}</div>` : ""}</td>
         <td>${esc(EVCH.VT[r.vehicle_type])}<div class="muted">${esc(r.vehicle_model)}${r.vehicle_no ? ` · ${esc(r.vehicle_no)}` : ""}</div></td><td>${Number(r.kw)} kW<div class="muted">${esc(EVCH.CT[r.charger_type])}</div></td>
         <td>${r.supply === "common" ? '<span class="chip rejected">Common</span>' : esc(EVCH.SUP[r.supply])}</td><td>${safe(r)}</td><td>${evaU(r.est_kwh)}</td><td>${fmtDate(r.created_at)}</td>
         <td><span class="chip ${EVCH.ST[r.status][1]}">${EVCH.ST[r.status][0]}</span></td><td><button class="btn s xs" data-ro="ok" onclick="evaOpen('${r.id}')">Open</button></td></tr>`).join("")}</tbody></table>` : `<div class="empty">No forms match these filters.</div>`}</div>`;
@@ -89,9 +89,9 @@ VIEWS.evcApps = async (m) => {
 };
 function evaCsv() {
   const rows = evaFiltered(EVA.data.chargers);
-  csv(`ev-chargers-${evaKey()}.csv`, [["Form", "Block", "Flat", "Applicant", "Mobile", "Owner/Tenant", "Request", "Vehicle type", "Vehicle", "Reg no", "Charger type", "kW", "Supply", "Installer", "Installed on",
+  csv(`ev-chargers-${evaKey()}.csv`, [["Form", "Inward No.", "Outward No.", "Block", "Flat", "Applicant", "Mobile", "Owner/Tenant", "Request", "Vehicle type", "Vehicle", "Reg no", "Charger type", "kW", "Supply", "Installer", "Installed on",
     "Charging from", "to", "Monthly units (resident)", "Est units/month", "RCCB", "Earthing", "Dedicated circuit", "Inspection charge", "Status", "Committee note", "Submitted", "Decided"],
-    ...rows.map((r) => [r.app_no, r.block, r.flat, r.applicant_name, r.mobile, EVCH.OCC[r.occupant], EVCH.REQ[r.request_type], EVCH.VT[r.vehicle_type], r.vehicle_model, r.vehicle_no, EVCH.CT[r.charger_type], r.kw,
+    ...rows.map((r) => [r.app_no, r.inward_no || "", r.outward_no || "", r.block, r.flat, r.applicant_name, r.mobile, EVCH.OCC[r.occupant], EVCH.REQ[r.request_type], EVCH.VT[r.vehicle_type], r.vehicle_model, r.vehicle_no, EVCH.CT[r.charger_type], r.kw,
       EVCH.SUP[r.supply], r.installer, r.installed_on, r.charge_from, r.charge_to, r.monthly_units, r.est_kwh, r.rccb ? "Yes" : "No", r.earthing ? "Yes" : "No", r.dedicated_circuit ? "Yes" : "No",
       r.inspection_fee, EVCH.ST[r.status][0], r.committee_note, fmtDateTime(r.created_at), r.decided_at ? fmtDateTime(r.decided_at) : ""])]);
 }
@@ -100,7 +100,8 @@ async function evaOpen(id) {
   const row = (l, v) => `<tr><td class="muted" style="width:42%">${l}</td><td>${v}</td></tr>`;
   const ed = canEditMod("evc") && r.status === "submitted";
   const el = modal(`<h3 style="margin-top:0">🔌 Form #${r.app_no} · ${esc(r.block)}-${esc(r.flat)} <span class="chip ${EVCH.ST[r.status][1]}">${EVCH.ST[r.status][0]}</span></h3>
-    <table>${row("Applicant", `${esc(r.applicant_name || "")} ${r.mobile ? `· <a href="tel:${esc(r.mobile)}">${esc(r.mobile)}</a>` : ""} (${esc(EVCH.OCC[r.occupant])})`)}
+    <table>${row("Inward / outward", `<span class="mono">${esc(r.inward_no || "–")}</span>${r.outward_no ? ` · <span class="mono">${esc(r.outward_no)}</span>` : ""}`)}
+      ${row("Applicant", `${esc(r.applicant_name || "")} ${r.mobile ? `· <a href="tel:${esc(r.mobile)}">${esc(r.mobile)}</a>` : ""} (${esc(EVCH.OCC[r.occupant])})`)}
       ${row("Form type", esc(EVCH.REQ[r.request_type]) + (r.installed_on ? ` – installed ${fmtDate(r.installed_on)}` : ""))}
       ${row("Vehicle", `${esc(EVCH.VT[r.vehicle_type])} · ${esc(r.vehicle_model)}${r.vehicle_no ? ` · ${esc(r.vehicle_no)}` : ""}`)}
       ${row("Charger", `${esc(EVCH.CT[r.charger_type])} · <b>${Number(r.kw)} kW</b>`)}
@@ -115,13 +116,14 @@ async function evaOpen(id) {
     <div id="evaPh" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${r.photos.map((p) => `<span data-eph="${esc(p)}" style="width:96px;height:96px;border-radius:10px;background:#f1f5f9;display:inline-block"></span>`).join("")}</div>
     <details><summary class="muted">History</summary>${(r.log || []).map((l) => `<div class="muted" style="font-size:13px">${fmtDateTime(l.at)} · ${esc(l.action)} · ${esc(l.by_name || "")}${l.note ? ` – ${esc(l.note)}` : ""}</div>`).join("")}</details>
     ${ed ? `<label style="margin-top:12px">Note to the resident (needed to send back or reject)</label><textarea id="evaNote" rows="3" style="width:100%"></textarea>
-      <div class="row" style="margin-top:10px"><button class="btn g" onclick="evaDecide('${r.id}','approved',this)">✅ Approve</button><button class="btn s" onclick="evaDecide('${r.id}','changes',this)">↩ Send back for changes</button><button class="btn d" onclick="evaDecide('${r.id}','rejected',this)">✖ Reject</button><span class="sp" style="flex:1"></span><button class="btn s" data-ro="ok" onclick="this.closest('.modal').remove()">Close</button></div>`
-      : `<div class="row" style="margin-top:12px"><button class="btn s" data-ro="ok" onclick="this.closest('.modal').remove()">Close</button></div>`}`);
+      <div class="row" style="margin-top:10px"><button class="btn g" onclick="evaDecide('${r.id}','approved',this)">✅ Approve</button><button class="btn s" onclick="evaDecide('${r.id}','changes',this)">↩ Send back for changes</button><button class="btn d" onclick="evaDecide('${r.id}','rejected',this)">✖ Reject</button><span class="sp" style="flex:1"></span><button class="btn s" data-ro="ok" onclick="evaPrint('${r.id}')">🖨️ Print / PDF</button><button class="btn s" data-ro="ok" onclick="this.closest('.modal').remove()">Close</button></div>`
+      : `<div class="row" style="margin-top:12px"><button class="btn s" data-ro="ok" onclick="evaPrint('${r.id}')">🖨️ Print / PDF</button><button class="btn s" data-ro="ok" onclick="this.closest('.modal').remove()">Close</button></div>`}`);
   for (const s of el.querySelectorAll("[data-eph]")) {
     const { data } = await sb.storage.from("evc").createSignedUrl(s.dataset.eph, 3600);
     if (data?.signedUrl) s.outerHTML = `<a href="${data.signedUrl}" target="_blank" rel="noopener"><img src="${data.signedUrl}" style="width:96px;height:96px;object-fit:cover;border-radius:10px"></a>`;
   }
 }
+function evaPrint(id) { const r = EVA.data?.chargers.find((x) => x.id === id); if (r) AppPrint.ev(r); }
 async function evaDecide(id, d, btn) {
   const note = document.getElementById("evaNote")?.value.trim() || "";
   if (d !== "approved" && !note) return toast("Please write a note for the resident.", "err");

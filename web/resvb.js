@@ -44,6 +44,12 @@ const Vb = (() => {
     fFood: "Please choose the food arrangement.", fCook: "Please write where the caterer will cook (at least 3 letters).", fSound: "Please choose whether you will use sound.", fTill: "Please choose until what time the sound will be used.",
     fTillLate: "Sound must stop by {t} as per the police notification.", fTillEarly: "Please check the time – sound can be used from 6:00 am.", fPayMode: "Please choose how you paid.", fUtr: "Please enter the 12-digit UPI reference (numbers only).",
     fUnd: "Please tick to accept the undertaking.",
+    vbPlaces: "Place(s)", vbPlaceN: "Place {n}", vbAddPlace: "➕ Add another place", vbRemove: "✕ Remove", vbMulti: "You can add up to {n} places for the same program (e.g. parking for dining + back side for the stage). Each place must be free.",
+    vbBlockArea: "Block of this area", vbBlockHint: "The block where this area is – not necessarily your own flat's block.", fTwice: "This place is already chosen above.",
+    vbExtraPlace: "Extra place(s): {n} × ₹{r}", vbSoundFrom: "Sound starts at", vbSoundTo: "Sound ends at", fFrom: "Please choose when the sound starts.", fOrder: "The end time must be after the start time.",
+    vbSoundNote: "⚠ Sound is not allowed after 10:00 pm (police notification). Give the time you will start and stop it.",
+    vbRulesErr: "Please read the booking rules first – the application can be sent only after you have read them.",
+    vbSentBanner: "{n} application(s) sent back by the committee – please make the changes and resubmit.", vbAction: "Action needed: make the changes and resubmit", vbFixNow: "✏️ Edit and resubmit now",
   });
   Object.assign(TX.gu, {
     tVb: "હોલ અને જગ્યા બુકિંગ", tVbSub: "હોલ કે કોમન જગ્યા બુક કરો", vbFcfs: "જગ્યા પહેલા આવો, પહેલા પામો ધોરણે ફાળવાશે (ચુકવણી સાથેની પૂરી અરજી). મંજૂરી ફક્ત કમિટી જ આપશે.",
@@ -88,6 +94,12 @@ const Vb = (() => {
     fFood: "કૃપા કરીને જમણની વ્યવસ્થા પસંદ કરો.", fCook: "કૃપા કરીને કેટરર ક્યાં રસોઈ કરશે તે લખો (ઓછામાં ઓછા 3 અક્ષર).", fSound: "કૃપા કરીને સાઉન્ડ વાપરશો કે નહીં તે પસંદ કરો.", fTill: "કૃપા કરીને સાઉન્ડ ક્યાં સુધી વાપરશો તે પસંદ કરો.",
     fTillLate: "પોલીસ જાહેરનામા મુજબ સાઉન્ડ {t} સુધીમાં બંધ કરવો પડશે.", fTillEarly: "કૃપા કરીને સમય તપાસો – સાઉન્ડ સવારે 6:00 પછી વાપરી શકાય.", fPayMode: "કૃપા કરીને ચુકવણી કેવી રીતે કરી તે પસંદ કરો.", fUtr: "કૃપા કરીને 12 અંકનો UPI રેફરન્સ લખો (ફક્ત આંકડા).",
     fUnd: "બાંહેધરી સ્વીકારવા ટિક કરો.",
+    vbPlaces: "જગ્યા", vbPlaceN: "જગ્યા {n}", vbAddPlace: "➕ બીજી જગ્યા ઉમેરો", vbRemove: "✕ દૂર કરો", vbMulti: "એક જ પ્રસંગ માટે {n} જગ્યા સુધી ઉમેરી શકો છો (દા.ત. જમણ માટે પાર્કિંગ + સ્ટેજ માટે પાછળની જગ્યા). દરેક જગ્યા ખાલી હોવી જોઈએ.",
+    vbBlockArea: "આ જગ્યા કયા બ્લોકની છે", vbBlockHint: "જે બ્લોકમાં આ જગ્યા આવેલી છે તે બ્લોક – જરૂરી નથી કે તમારા ફ્લેટનો બ્લોક હોય.", fTwice: "આ જગ્યા ઉપર પહેલેથી પસંદ કરેલ છે.",
+    vbExtraPlace: "વધારાની જગ્યા: {n} × ₹{r}", vbSoundFrom: "સાઉન્ડ શરૂ થવાનો સમય", vbSoundTo: "સાઉન્ડ બંધ થવાનો સમય", fFrom: "કૃપા કરીને સાઉન્ડ ક્યારે શરૂ થશે તે પસંદ કરો.", fOrder: "બંધ થવાનો સમય શરૂ થવાના સમય પછીનો હોવો જોઈએ.",
+    vbSoundNote: "⚠ રાત્રે 10:00 પછી સાઉન્ડની મંજૂરી નથી (પોલીસ જાહેરનામું). સાઉન્ડ ક્યારે શરૂ અને ક્યારે બંધ કરશો તે સમય લખો.",
+    vbRulesErr: "કૃપા કરીને પહેલાં બુકિંગના નિયમો વાંચો – નિયમો વાંચ્યા પછી જ અરજી મોકલી શકાશે.",
+    vbSentBanner: "કમિટીએ {n} અરજી સુધારા માટે પાછી મોકલી છે – કૃપા કરીને સુધારો કરીને ફરી મોકલો.", vbAction: "તમારે કરવાનું: સુધારો કરીને ફરી મોકલો", vbFixNow: "✏️ હમણાં સુધારો અને ફરી મોકલો",
   });
   const OCC = ["birthday", "anniversary", "wedding", "religious", "gettogether", "besnu", "besnu_food", "meeting", "other"], FOOD = ["none", "packed", "caterer", "cook"], SOUND = ["none", "speaker", "dj"];
   let D = null, VIEWN = "home", F = null, CAL = { venue: "", block: "", month: "" }, ERR = {};
@@ -103,7 +115,9 @@ const Vb = (() => {
   const defBlock = (k) => { const b = vblocks(k); return b.includes(myBlock()) ? myBlock() : ""; };
   const vname = (k, other, blk) => k === "other" ? (other || t("vbOtherPlace")) : `${(L === "gu" && venue(k)?.gu) || venue(k)?.name || k}${blk ? ` – ${t("vbBlockOf", { b: blk })}` : ""}`;
   const slotTime = (s) => D.cfg["slot_" + s];
-  const price = (slot, occ) => occ === "besnu" && D.cfg.besnu_free ? [0, 0] : [Number(D.cfg["rate_" + slot]), Number(D.cfg.deposit)];
+  const price = (slot, occ, n = 1) => occ === "besnu" && D.cfg.besnu_free ? [0, 0] : [Number(D.cfg["rate_" + slot]) + Number(D.cfg.extra_place_rate || 0) * Math.max(0, n - 1), Number(D.cfg.deposit)];
+  const maxPlaces = () => Number(D.cfg.max_places || 4);
+  const sentBack = () => (D?.mine || []).filter((r) => r.status === "changes");
   const addDays = (iso, n) => { const d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   const dt = (d) => new Date(String(d).length === 10 ? d + "T00:00:00Z" : d).toLocaleDateString(L === "gu" ? "gu-IN" : "en-IN", { weekday: String(d).length === 10 ? "short" : undefined, day: "numeric", month: "short", year: "numeric", timeZone: String(d).length === 10 ? "UTC" : "Asia/Kolkata" });
   const busyAt = (vk, blk, date, slot, skipMine) => (D.busy || []).filter((b) => b.venue_key === vk && (b.area_block || "") === (blk || "") && b.on_date === date && (!slot || clash(b.slot, slot)) && !(skipMine && b.mine));
@@ -130,6 +144,7 @@ const Vb = (() => {
         <div style="opacity:.85;font-size:13px;margin-top:8px">${t("vbRates", { d: Number(c.rate_day).toLocaleString("en-IN"), n: Number(c.rate_night).toLocaleString("en-IN"), f: Number(c.rate_full).toLocaleString("en-IN"), dep: Number(c.deposit).toLocaleString("en-IN") })}</div></div>
       <div class="card"><h2>📖 ${t("vbRules")}</h2><p class="muted" style="margin:0 0 10px">${t("vbRulesFirst")}</p>
         <button class="btn ${seen() ? "s" : ""}" onclick="Vb.go('rules')">${t("vbRulesRead")}</button>${seen() ? ` <span class="muted">✓ ${t("vbRulesOk")}</span>` : ""}</div>
+      ${sentBack().length ? `<div class="vbsent" role="alert"><b>↩️ ${t("vbSentBanner", { n: sentBack().length })}</b>${sentBack().map((r) => `<button class="btn" style="margin-top:8px" onclick="Vb.edit('${r.id}')">${t("vbFixNow")} · ${t("vbApp", { n: r.app_no })}</button>`).join("")}</div>` : ""}
       <button class="btn" style="width:100%;margin:0 0 14px" onclick="Vb.edit()">${t("vbBook")}</button>
       <div class="card" id="vbCal">${calHtml()}</div>
       <div class="card"><h2>🗓️ ${t("vbMine")}</h2>${(D.mine || []).length ? D.mine.map(card).join("") : `<p class="muted">${t("vbNone")}</p>`}</div></div>`;
@@ -164,7 +179,7 @@ const Vb = (() => {
     else { const [y, m] = CAL.month.split("-").map(Number), d = new Date(Date.UTC(y, m - 1 + v, 1)); CAL.month = d.toISOString().slice(0, 7); }
     const el = document.getElementById("vbCal"); if (el) el.innerHTML = calHtml();
   }
-  function pick(iso) { const blk = vblocks(CAL.venue).length ? CAL.block : "", free = ["night", "day", "full"].find((s) => !busyAt(CAL.venue, blk, iso, s).length) || "night"; edit(null, { venue_key: CAL.venue, area_block: blk, on_date: iso, slot: free }); }
+  function pick(iso) { const blk = vblocks(CAL.venue).length ? CAL.block : "", free = ["night", "day", "full"].find((s) => !busyAt(CAL.venue, blk, iso, s).length) || "night"; edit(null, { places: [{ venue_key: CAL.venue, area_block: blk, venue_other: "" }], on_date: iso, slot: free }); }
 
   function card(r) {
     const tot = Number(r.total), money = [];
@@ -172,18 +187,22 @@ const Vb = (() => {
     if (r.status === "completed") money.push(Number(r.dep_deduct) > 0 ? t("vbDeduct", { a: Number(r.dep_deduct).toLocaleString("en-IN"), n: esc(r.dep_note || "") }) : t("vbDepBack", { a: Number(r.deposit).toLocaleString("en-IN") }));
     if (["withdrawn", "rejected", "cancelled", "completed"].includes(r.status) && Number(r.refund_due) > 0) money.push(r.refund_done ? t("vbRefunded", { a: Number(r.refund_due).toLocaleString("en-IN") }) : t("vbRefund", { a: Number(r.refund_due).toLocaleString("en-IN") }));
     const future = r.on_date >= D.today;
-    return `<div style="border:1px solid var(--line,#e7e5e4);border-radius:14px;padding:12px;margin:10px 0">
+    const back = r.status === "changes", names = (r.places && r.places.length ? r.places : [r]).map((x) => vname(x.venue_key, x.venue_other, x.area_block));
+    return `<div class="${back ? "vbback" : ""}" style="border:1px solid var(--line,#e7e5e4);border-radius:14px;padding:12px;margin:10px 0">
+      ${back ? `<div class="vbact">⚠ ${t("vbAction")}</div>` : ""}
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${t("vbApp", { n: r.app_no })} · ${esc(r.block)}-${esc(r.flat)}</b>${chip(r.status)}</div>
-      <div style="margin-top:6px;font-size:15px;font-weight:700">${esc(vname(r.venue_key, r.venue_other, r.area_block))}</div>
+      ${r.inward_no ? `<div class="apnos">📥 ${t("apIn")} <b>${esc(r.inward_no)}</b>${r.outward_no ? ` · 📤 ${t("apOut")} <b>${esc(r.outward_no)}</b>` : ""}</div>` : ""}
+      <div style="margin-top:6px;font-size:15px;font-weight:700">${names.map((n) => esc(n)).join("<br>+ ")}</div>
       <div style="font-size:14px">${dt(r.on_date)} · ${t("vbS" + r.slot)} <span class="muted">(${esc(slotTime(r.slot))})</span></div>
-      <div class="muted" style="font-size:13.5px">${t("oc_" + r.occasion)}${r.occasion_note ? ` – ${esc(r.occasion_note)}` : ""} · ${r.guests} 👥${r.food === "cook" && r.cook_area ? ` · 🍳 ${esc(r.cook_area)}` : ""}${r.sound !== "none" ? ` · 🔊 ${t("sd_" + r.sound)} → ${String(r.sound_until).slice(0, 5)}` : ""}</div>
+      <div class="muted" style="font-size:13.5px">${t("oc_" + r.occasion)}${r.occasion_note ? ` – ${esc(r.occasion_note)}` : ""} · ${r.guests} 👥${r.food === "cook" && r.cook_area ? ` · 🍳 ${esc(r.cook_area)}` : ""}${r.sound !== "none" ? ` · 🔊 ${t("sd_" + r.sound)} ${r.sound_from ? String(r.sound_from).slice(0, 5) + "–" : "→ "}${String(r.sound_until).slice(0, 5)}` : ""}</div>
       <div style="font-size:13.5px;margin-top:4px">${tot > 0 ? `${t("vbCharge")} ${rs(r.charge)} + ${t("vbDep")} ${rs(r.deposit)} = <b>${rs(tot)}</b>` : t("vbFreeBesnu")}</div>
       ${money.length ? `<div style="font-size:13.5px;margin-top:4px">${money.join(" · ")}</div>` : ""}
       ${["submitted", "changes"].includes(r.status) && future ? `<div class="vbav ${r.taken ? "bad" : "ok"}">${r.taken ? t("vbTaken") : r.ahead ? t("vbAhead", { n: r.ahead }) : t("vbHeld")}</div>` : ""}
       ${r.committee_note ? `<div style="margin-top:8px;background:#fff7ed;border-radius:10px;padding:8px 10px;font-size:14px"><b>${t("vbNote")}:</b> ${esc(r.committee_note)}</div>` : ""}
       <details style="margin-top:6px"><summary class="muted" style="font-size:13px">${t("vbHist")}</summary>${(r.log || []).map((l) => `<div class="muted" style="font-size:12.5px">${dt(l.at)} · ${esc(TX[L]["vbAc" + l.action] || t("vbSt" + l.action) || l.action)}${l.note ? ` – ${esc(l.note)}` : ""}</div>`).join("")}</details>
-      ${["submitted", "changes"].includes(r.status) ? `<div style="display:flex;gap:8px;margin-top:8px"><button class="btn s" onclick="Vb.edit('${r.id}')">${t("vbEdit")}</button><button class="btn s" onclick="Vb.withdraw('${r.id}')">${t("vbWithdraw")}</button></div>` : ""}
-      ${r.status === "approved" && future ? `<div style="margin-top:8px"><button class="btn s" onclick="Vb.withdraw('${r.id}',1)">${t("vbCancel")}</button></div>` : ""}</div>`;
+      ${["submitted", "changes"].includes(r.status) ? `<div style="display:flex;gap:8px;margin-top:8px"><button class="btn ${back ? "" : "s"}" onclick="Vb.edit('${r.id}')">${back ? t("vbFixNow") : t("vbEdit")}</button><button class="btn s" onclick="Vb.withdraw('${r.id}')">${t("vbWithdraw")}</button></div>` : ""}
+      ${r.status === "approved" && future ? `<div style="margin-top:8px"><button class="btn s" onclick="Vb.withdraw('${r.id}',1)">${t("vbCancel")}</button></div>` : ""}
+      ${r.status !== "withdrawn" ? `<button class="btn s apprint" data-nobusy onclick="Vb.print('${r.id}')">🖨️ ${t(r.outward_no ? "apPrintL" : "apPrint")}</button>` : ""}</div>`;
   }
   function renderRules() {
     const c = D.cfg, toc = EVCH.toc(c.policy_md);
@@ -198,48 +217,65 @@ const Vb = (() => {
 
   function edit(id, pre) {
     const r = id ? D.mine.find((x) => x.id === id) : null, u = D.units || [];
-    F = r ? { id: r.id, unit: `${r.block}-${r.flat}`, occupant: r.occupant, venue_key: r.venue_key, venue_other: r.venue_other || "", on_date: r.on_date, slot: r.slot, occasion: r.occasion,
-              occasion_note: r.occasion_note || "", guests: String(r.guests), food: r.food, area_block: r.area_block || "", cook_area: r.cook_area || "", sound: r.sound, sound_until: (r.sound_until || "").slice(0, 5), tent: r.tent, extra_power: r.extra_power,
-              pay_mode: r.pay_mode === "none" ? "upi" : r.pay_mode, pay_ref: r.pay_ref || "", und: false, note: r.committee_note }
-          : { unit: u[0] || "", occupant: "owner", venue_key: D.cfg.venues[0]?.k || "", venue_other: "", on_date: "", slot: "night", occasion: "birthday", occasion_note: "", guests: "",
-              food: "caterer", cook_area: "", area_block: "", sound: "none", sound_until: "", tent: false, extra_power: false, pay_mode: "upi", pay_ref: "", und: false, ...(pre || {}) };
-    if (!r && !pre?.area_block) F.area_block = defBlock(F.venue_key);
+    F = r ? { id: r.id, unit: `${r.block}-${r.flat}`, occupant: r.occupant, on_date: r.on_date, slot: r.slot, occasion: r.occasion,
+              places: (r.places && r.places.length ? r.places : [r]).map((x) => ({ venue_key: x.venue_key, area_block: x.area_block || "", venue_other: x.venue_other || "" })),
+              occasion_note: r.occasion_note || "", guests: String(r.guests), food: r.food, cook_area: r.cook_area || "", sound: r.sound, sound_from: (r.sound_from || "").slice(0, 5), sound_until: (r.sound_until || "").slice(0, 5),
+              tent: r.tent, extra_power: r.extra_power, pay_mode: r.pay_mode === "none" ? "upi" : r.pay_mode, pay_ref: r.pay_ref || "", und: false, note: r.committee_note }
+          : { unit: u[0] || "", occupant: "owner", on_date: "", slot: "night", occasion: "birthday", occasion_note: "", guests: "", places: [],
+              food: "caterer", cook_area: "", sound: "none", sound_from: "", sound_until: "", tent: false, extra_power: false, pay_mode: "upi", pay_ref: "", und: false, ...(pre || {}) };
+    if (!F.places.length) { const k = D.cfg.venues[0]?.k || ""; F.places = [{ venue_key: k, area_block: "", venue_other: "" }]; }
+    F.places.forEach((x) => { if (!x.area_block && vblocks(x.venue_key).length) x.area_block = defBlock(x.venue_key); });
     ERR = {}; F.tried = false;
     VIEWN = "form"; APP = "vb"; render(); window.scrollTo({ top: 0 });
   }
   const val = (id) => document.getElementById(id);
   function grab() {
     if (!F || !val("vbfOcc")) return;
-    for (const [k, id] of [["unit", "vbfUnit"], ["venue_key", "vbfVenue"], ["venue_other", "vbfOther"], ["area_block", "vbfBlock"], ["cook_area", "vbfCook"], ["on_date", "vbfDate"], ["occasion", "vbfOcc"], ["occasion_note", "vbfNote"], ["guests", "vbfGuests"],
-                           ["food", "vbfFood"], ["sound", "vbfSound"], ["sound_until", "vbfTill"], ["pay_ref", "vbfRef"]]) if (val(id)) F[k] = val(id).value;
+    for (const [k, id] of [["unit", "vbfUnit"], ["cook_area", "vbfCook"], ["on_date", "vbfDate"], ["occasion", "vbfOcc"], ["occasion_note", "vbfNote"], ["guests", "vbfGuests"],
+                           ["food", "vbfFood"], ["sound", "vbfSound"], ["sound_from", "vbfFrom"], ["sound_until", "vbfTill"], ["pay_ref", "vbfRef"]]) if (val(id)) F[k] = val(id).value;
+    F.places.forEach((x, i) => { for (const [k, id] of [["venue_key", "vbfVenue" + i], ["area_block", "vbfBlock" + i], ["venue_other", "vbfOther" + i]]) if (val(id)) x[k] = val(id).value; });
     for (const [k, id] of [["tent", "vbfTent"], ["extra_power", "vbfPower"], ["und", "vbfUnd"]]) if (val(id)) F[k] = val(id).checked;
     F.occupant = document.querySelector("input[name=vbfOccu]:checked")?.value || F.occupant;
     F.slot = document.querySelector("input[name=vbfSlot]:checked")?.value || F.slot;
     F.pay_mode = document.querySelector("input[name=vbfPay]:checked")?.value || F.pay_mode;
   }
-  function set(k, v) { grab(); F[k] = v; if (k === "occasion" && v === "besnu") { F.food = "none"; F.sound = "none"; F.slot = "day"; } if (k === "venue_key") F.area_block = defBlock(v); renderForm(); }
+  function set(k, v) { grab(); F[k] = v; if (k === "occasion" && v === "besnu") { F.food = "none"; F.sound = "none"; F.slot = "day"; } if (k === "sound" && v !== "none" && !F.sound_until) F.sound_until = D.cfg.sound_end; renderForm(); }
+  function setPlace(i, k, v) { grab(); const x = F.places[i]; if (!x) return; x[k] = v; if (k === "venue_key") { x.area_block = defBlock(v); x.venue_other = ""; } renderForm(); }
+  function addPlace() { grab(); if (F.places.length >= maxPlaces()) return; const used = F.places.map((x) => x.venue_key + "|" + x.area_block);
+    const nx = D.cfg.venues.find((v) => !used.includes(v.k + "|" + defBlock(v.k))) || D.cfg.venues[0]; F.places.push({ venue_key: nx.k, area_block: defBlock(nx.k), venue_other: "" }); renderForm(); }
+  function dropPlace(i) { grab(); if (F.places.length > 1) F.places.splice(i, 1); renderForm(); }
+  const pHeld = (x) => held(x.venue_key, x.area_block, F.on_date, F.slot);
   // every rule the server checks, field by field, with a message the resident can act on
   function validate() {
-    const c = D.cfg, e = {}, [chg, dep] = price(F.slot, F.occasion), tot = chg + dep, vmax = Math.min(c.max_guests, Number(venue(F.venue_key)?.max_guests) || c.max_guests);
+    const c = D.cfg, e = {}, n = F.places.length, [chg, dep] = price(F.slot, F.occasion, n), tot = chg + dep;
+    const vmax = Math.min(c.max_guests, ...F.places.map((x) => Number(venue(x.venue_key)?.max_guests) || c.max_guests));
     const minD = F.occasion === "besnu" ? D.today : addDays(D.today, c.min_days), maxD = addDays(D.today, c.max_days);
+    if (!(F.rules || seen())) e.rules = t("vbRulesErr");
     if (F.occasion === "other" && (F.occasion_note || "").trim().length < 3) e.occasion_note = t("fOccNote");
-    if (!F.venue_key) e.venue_key = t("fVenue");
-    if (F.venue_key === "other" && (F.venue_other || "").trim().length < 3) e.venue_other = t("fOther");
-    if (vblocks(F.venue_key).length && !vblocks(F.venue_key).includes(F.area_block)) e.area_block = t("fBlock");
+    const seenP = [];
+    F.places.forEach((x, i) => {
+      if (!x.venue_key) e["venue_key" + i] = t("fVenue");
+      else if (x.venue_key === "other" && (x.venue_other || "").trim().length < 3) e["venue_other" + i] = t("fOther");
+      else if (vblocks(x.venue_key).length && !vblocks(x.venue_key).includes(x.area_block)) e["area_block" + i] = t("fBlock");
+      else if (x.venue_key !== "other" && seenP.includes(x.venue_key + "|" + x.area_block)) e["venue_key" + i] = t("fTwice");
+      seenP.push(x.venue_key + "|" + x.area_block);
+    });
     if (!F.on_date) e.on_date = t("fDate");
     else if (F.on_date < D.today) e.on_date = t("fDatePast");
     else if (F.on_date < minD) e.on_date = t("fDateSoon", { n: c.min_days, d: dt(minD) });
     else if (F.on_date > maxD) e.on_date = t("fDateFar", { n: c.max_days, d: dt(maxD) });
-    if (!F.slot) e.slot = t("fSlot"); else if (!e.on_date && !e.area_block && held(F.venue_key, F.area_block, F.on_date, F.slot)) e.slot = t("fSlotHeld");
+    if (!F.slot) e.slot = t("fSlot");
+    else if (!e.on_date) F.places.forEach((x, i) => { if (!e["area_block" + i] && pHeld(x)) { e["held" + i] = t("fSlotHeld"); e.slot = t("fSlotHeld"); } });
     const g = String(F.guests || "").trim();
     if (!/^[0-9]+$/.test(g) || Number(g) < 1) e.guests = t("fGuests"); else if (Number(g) > vmax) e.guests = t("fGuestsMax", { n: vmax });
     if (F.occasion !== "besnu" && !FOOD.includes(F.food)) e.food = t("fFood");
     if (F.occasion !== "besnu" && F.food === "cook" && (F.cook_area || "").trim().length < 3) e.cook_area = t("fCook");
     if (!SOUND.includes(F.sound)) e.sound = t("fSound");
     else if (F.sound !== "none") {
-      if (!F.sound_until) e.sound_until = t("fTill");
-      else if (F.sound_until > c.sound_end) e.sound_until = t("fTillLate", { t: c.sound_end === "22:00" ? "10:00 pm" : c.sound_end });
-      else if (F.sound_until < "06:00") e.sound_until = t("fTillEarly");
+      const late = t("fTillLate", { t: c.sound_end === "22:00" ? "10:00 pm" : c.sound_end });
+      if (!F.sound_from) e.sound_from = t("fFrom"); else if (F.sound_from < "06:00") e.sound_from = t("fTillEarly"); else if (F.sound_from >= c.sound_end) e.sound_from = late;
+      if (!F.sound_until) e.sound_until = t("fTill"); else if (F.sound_until > c.sound_end) e.sound_until = late;
+      else if (F.sound_from && !e.sound_from && F.sound_until <= F.sound_from) e.sound_until = t("fOrder");
     }
     if (tot > 0) {
       if (!["upi", "office"].includes(F.pay_mode)) e.pay_mode = t("fPayMode");
@@ -253,92 +289,109 @@ const Vb = (() => {
     const c = D.cfg, u = D.units || [], rules = F.rules || seen();
     if (F.tried) ERR = validate();
     const bad = (k) => (ERR[k] ? ` class="inv" aria-invalid="true" aria-describedby="err_${k}"` : "");
-    const sel = (id, k, opts, on = "", ph = "") => `<select id="${id}"${bad(k)} ${on}>${ph ? `<option value="" ${F[k] ? "" : "selected"} disabled>${esc(ph)}</option>` : ""}${opts.map(([v, l]) => `<option value="${esc(v)}" ${String(F[k]) === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+    const sel = (id, k, cur, opts, on = "", ph = "") => `<select id="${id}"${bad(k)} ${on}>${ph ? `<option value="" ${cur ? "" : "selected"} disabled>${esc(ph)}</option>` : ""}${opts.map(([v, l]) => `<option value="${esc(v)}" ${String(cur) === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
     const box = (id, k, l) => `<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:15px"><input type="checkbox" id="${id}" ${F[k] ? "checked" : ""}${bad(k)} style="width:20px;height:20px;margin-top:2px;flex:none" onchange="Vb.set('${k}',this.checked)"> <span>${l}</span></label>`;
-    const fld = (l, h, k, req) => `<div style="margin:14px 0" id="f_${k || ""}"><label style="display:block;font-weight:700;font-size:14px;margin-bottom:5px">${l}${req ? ` <span class="req" title="${t("vbReqd")}" aria-label="${t("vbReqd")}">*</span>` : ""}</label>${h}${k && ERR[k] ? `<div class="ferr" id="err_${k}" role="alert">⚠ ${ERR[k]}</div>` : ""}</div>`;
+    const errL = (k) => (k && ERR[k] ? `<div class="ferr" id="err_${k}" role="alert">⚠ ${ERR[k]}</div>` : "");
+    const fld = (l, h, k, req, hint = "") => `<div style="margin:14px 0" id="f_${k || ""}"><label style="display:block;font-weight:700;font-size:14px;margin-bottom:5px">${l}${req ? ` <span class="req" title="${t("vbReqd")}" aria-label="${t("vbReqd")}">*</span>` : ""}</label>${h}${hint ? `<div class="muted" style="font-size:12.5px;margin-top:4px">${hint}</div>` : ""}${errL(k)}</div>`;
     const radio = (n, k, opts) => `<div style="display:grid;gap:8px">${opts.map(([v, l, sub]) => `<label style="display:flex;gap:10px;align-items:center;border:1.5px solid ${F[k] === v ? "#7c3aed" : "var(--line,#e7e5e4)"};border-radius:14px;padding:10px 12px;font-size:15px;${F[k] === v ? "background:rgba(139,92,246,.08)" : ""}">
       <input type="radio" name="${n}" value="${v}" ${F[k] === v ? "checked" : ""} onchange="Vb.set('${k}','${v}')" style="width:18px;height:18px;flex:none"><span style="flex:1">${l}${sub ? `<br><small class="muted">${sub}</small>` : ""}</span></label>`).join("")}</div>`;
-    const minD = F.occasion === "besnu" ? D.today : addDays(D.today, c.min_days), maxD = addDays(D.today, c.max_days);
-    const [chg, dep] = price(F.slot, F.occasion), tot = chg + dep, vmax = Math.min(c.max_guests, Number(venue(F.venue_key)?.max_guests) || c.max_guests), blks = vblocks(F.venue_key);
-    const blocked = held(F.venue_key, F.area_block, F.on_date, F.slot);
-    const avail = F.venue_key === "other" || !F.on_date || (blks.length && !F.area_block) ? "" : blocked ? noBox() : `<div class="vbav ok">✅ ${t("vbAvailNow")}</div>`;
+    const minD = F.occasion === "besnu" ? D.today : addDays(D.today, c.min_days), maxD = addDays(D.today, c.max_days), n = F.places.length;
+    const [chg, dep] = price(F.slot, F.occasion, n), tot = chg + dep, base = price(F.slot, F.occasion, 1)[0];
+    const vmax = Math.min(c.max_guests, ...F.places.map((x) => Number(venue(x.venue_key)?.max_guests) || c.max_guests));
+    const blocked = F.places.some(pHeld);
+    // one card per place: place, block of that area (if any), description for "other", and its own availability
+    const placeCard = (x, i) => {
+      const blks = vblocks(x.venue_key), ready = x.venue_key && F.on_date && x.venue_key !== "other" && !(blks.length && !x.area_block);
+      return `<div class="vbplace" id="f_place${i}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>📍 ${t("vbPlaceN", { n: i + 1 })}${n === 1 ? "" : ""}</b>
+          ${n > 1 ? `<button type="button" class="btn s" style="width:auto;padding:5px 10px;font-size:13px" onclick="Vb.dropPlace(${i})">${t("vbRemove")}</button>` : ""}</div>
+        ${fld(t("vbPlace"), sel("vbfVenue" + i, "venue_key" + i, x.venue_key, [...c.venues.map((v) => [v.k, L === "gu" && v.gu ? v.gu : v.name]), ["other", t("vbOtherPlace")]], `onchange="Vb.setPlace(${i},'venue_key',this.value)"`), "venue_key" + i, true)}
+        ${x.venue_key === "other" ? fld(t("vbOtherPlace"), `<input id="vbfOther${i}" maxlength="120"${bad("venue_other" + i)} placeholder="${esc(t("vbOtherPh"))}" value="${esc(x.venue_other)}">`, "venue_other" + i, true) : ""}
+        ${blks.length ? fld(`${t("vbBlockArea")}`, sel("vbfBlock" + i, "area_block" + i, x.area_block, blks.map((b) => [b, t("vbBlockOf", { b })]), `onchange="Vb.setPlace(${i},'area_block',this.value)"`, t("vbBlockPick")), "area_block" + i, true, t("vbBlockHint")) : ""}
+        ${ready ? (pHeld(x) ? noBox(i) : `<div class="vbav ok">✅ ${esc(vname(x.venue_key, "", x.area_block))} – ${t("vbAvailNow")}</div>`) : ""}</div>`;
+    };
     const pc = PAYCFG(), upi = UPI_OK(pc.pay_upi) && tot > 0 ? `upi://pay?pa=${pc.pay_upi}&pn=${encodeURIComponent(pc.pay_name || "")}&am=${tot.toFixed(2)}&cu=INR&tn=${encodeURIComponent(`Booking ${F.unit} ${F.on_date}`.slice(0, 40))}` : "";
     let qr = ""; if (upi) { try { const q = qrcode(0, "M"); q.addData(upi); q.make(); qr = q.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); } catch (_) {} }
-    const nErr = Object.keys(ERR).length;
+    const nErr = Object.keys(ERR).filter((k) => !k.startsWith("held")).length;
     app.innerHTML = `<div class="rise"><button class="btn s" onclick="Vb.go('home')">${t("vbBack")}</button>
       <div class="card" style="margin-top:10px"><h2>🏛️ ${t("vbForm")}</h2>
         <p style="margin:0 0 8px;font-size:13.5px;font-weight:600">${t("vbFcfs")}</p>
         <p class="muted" style="margin:0 0 8px;font-size:12.5px"><span class="req">*</span> = ${t("vbReqd")}</p>
         ${nErr ? `<div class="vbav bad" role="alert" style="font-weight:700">⚠ ${t("vbFix", { n: nErr })}</div>` : ""}
-        ${F.note ? `<div style="background:#fff7ed;border-radius:10px;padding:8px 10px;font-size:14px;margin-bottom:8px"><b>${t("vbNote")}:</b> ${esc(F.note)}</div>` : ""}
-        ${rules ? "" : `<div style="background:#fef3c7;border-radius:10px;padding:10px;font-size:14px">${t("vbRulesFirst")} <button class="btn s" onclick="Vb.readFromForm()">${t("vbRulesRead")}</button></div>`}
-        ${u.length > 1 ? fld(t("vbFlat"), sel("vbfUnit", "unit", u.map((x) => [x, x])), "unit", true) : `<input type="hidden" id="vbfUnit" value="${esc(F.unit)}">`}
+        ${F.note ? `<div class="vbsent" style="margin:8px 0"><b>↩️ ${t("vbNote")}:</b> ${esc(F.note)}</div>` : ""}
+        ${rules ? "" : `<div id="f_rules" class="vbav ${ERR.rules ? "bad" : "mid"}" role="${ERR.rules ? "alert" : "note"}" style="padding:12px"><b>📖 ${ERR.rules ? "⚠ " + ERR.rules : t("vbRulesFirst")}</b><br>
+          <button class="btn" style="margin-top:8px" onclick="Vb.readFromForm()">${t("vbRulesRead")}</button></div>`}
+        ${u.length > 1 ? fld(t("vbFlat"), sel("vbfUnit", "unit", F.unit, u.map((x) => [x, x])), "unit", true) : `<input type="hidden" id="vbfUnit" value="${esc(F.unit)}">`}
         ${fld(t("vbOcc"), `<div style="display:flex;gap:16px">${[["owner", t("vbOwner")], ["tenant", t("vbTenant")]].map(([v, l]) => `<label style="display:flex;gap:6px;align-items:center;font-size:15px"><input type="radio" name="vbfOccu" value="${v}" ${F.occupant === v ? "checked" : ""} style="width:18px;height:18px;flex:none"> ${l}</label>`).join("")}</div>`, "occupant", true)}
-        ${fld(t("vbProg"), sel("vbfOcc", "occasion", OCC.map((o) => [o, t("oc_" + o)]), `onchange="Vb.set('occasion',this.value)"`), "occasion", true)}
+        ${fld(t("vbProg"), sel("vbfOcc", "occasion", F.occasion, OCC.map((o) => [o, t("oc_" + o)]), `onchange="Vb.set('occasion',this.value)"`), "occasion", true)}
         ${["other", "religious", "wedding", "gettogether", "meeting"].includes(F.occasion) || F.occasion_note ? fld(t("vbProgNote"), `<input id="vbfNote" maxlength="300"${bad("occasion_note")} placeholder="${esc(t("vbProgNotePh"))}" value="${esc(F.occasion_note)}">`, "occasion_note", F.occasion === "other") : ""}
-        ${fld(t("vbPlace"), sel("vbfVenue", "venue_key", [...c.venues.map((v) => [v.k, L === "gu" && v.gu ? v.gu : v.name]), ["other", t("vbOtherPlace")]], `onchange="Vb.set('venue_key',this.value)"`), "venue_key", true)}
-        ${F.venue_key === "other" ? fld(t("vbOtherPlace"), `<input id="vbfOther" maxlength="120"${bad("venue_other")} placeholder="${esc(t("vbOtherPh"))}" value="${esc(F.venue_other)}">`, "venue_other", true) : ""}
-        ${blks.length ? fld(t("vbBlock"), sel("vbfBlock", "area_block", blks.map((b) => [b, t("vbBlockOf", { b })]), `onchange="Vb.set('area_block',this.value)"`, t("vbBlockPick")), "area_block", true) : ""}
-        ${fld(t("vbDate"), `<input id="vbfDate" type="date"${bad("on_date")} min="${minD}" max="${maxD}" value="${esc(F.on_date)}" onchange="Vb.set('on_date',this.value)"><div class="muted" style="font-size:12.5px;margin-top:4px">${t("vbDateHint", { n: c.min_days })}</div>`, "on_date", true)}
-        ${fld(t("vbSlot"), radio("vbfSlot", "slot", ["day", "night", "full"].map((x) => { const [a, b] = price(x, F.occasion), h = held(F.venue_key, F.area_block, F.on_date, x); return [x, `<b>${t("vbS" + x)}</b> · ${a + b ? rs(a) : t("vbFree")}${h ? ` · <span style="color:#dc2626;font-weight:700">⛔ ${t("vbSlotTaken")}</span>` : ""}`, esc(slotTime(x))]; })) + avail, "slot", true)}
-        ${fld(t("vbGuests"), `<input id="vbfGuests" type="number" inputmode="numeric"${bad("guests")} min="1" max="${vmax}" step="1" value="${esc(F.guests)}"><div class="muted" style="font-size:12.5px;margin-top:4px">${t("vbGuestsMax", { n: vmax })}</div>`, "guests", true)}
-        ${F.occasion === "besnu" ? "" : fld(t("vbFood"), sel("vbfFood", "food", FOOD.map((o) => [o, t("fd_" + o)]), `onchange="Vb.set('food',this.value)"`), "food", true)}
-        ${F.occasion !== "besnu" && F.food === "cook" ? fld(`🍳 ${t("vbCook")}`, `<textarea id="vbfCook" rows="2" maxlength="200"${bad("cook_area")} placeholder="${esc(t("vbCookPh"))}">${esc(F.cook_area)}</textarea><div class="muted" style="font-size:12.5px;margin-top:4px">${t("vbCookHint")}</div>`, "cook_area", true) : ""}
-        ${fld(t("vbSound"), sel("vbfSound", "sound", SOUND.map((o) => [o, t("sd_" + o)]), `onchange="Vb.set('sound',this.value)"`), "sound", true)}
-        ${F.sound !== "none" ? fld(t("vbSoundTill"), `<input id="vbfTill" type="time"${bad("sound_until")} min="06:00" max="${c.sound_end}" value="${esc(F.sound_until || c.sound_end)}" style="width:auto">`, "sound_until", true) : ""}
-        <div class="vbav mid" style="margin-top:-4px">🔊 ${t("vbSoundRule")}</div>
+        ${fld(t("vbDate"), `<input id="vbfDate" type="date"${bad("on_date")} min="${minD}" max="${maxD}" value="${esc(F.on_date)}" onchange="Vb.set('on_date',this.value)">`, "on_date", true, t("vbDateHint", { n: c.min_days }))}
+        ${fld(t("vbSlot"), radio("vbfSlot", "slot", ["day", "night", "full"].map((x) => { const [a, b] = price(x, F.occasion, n), h = F.on_date && F.places.some((pl) => held(pl.venue_key, pl.area_block, F.on_date, x)); return [x, `<b>${t("vbS" + x)}</b> · ${a + b ? rs(a) : t("vbFree")}${h ? ` · <span style="color:#dc2626;font-weight:700">⛔ ${t("vbSlotTaken")}</span>` : ""}`, esc(slotTime(x))]; })), "slot", true)}
+        <div style="margin:14px 0 6px"><label style="display:block;font-weight:700;font-size:14px">${t("vbPlaces")} <span class="req">*</span></label><div class="muted" style="font-size:12.5px">${t("vbMulti", { n: maxPlaces() })}</div></div>
+        ${F.places.map(placeCard).join("")}
+        ${n < maxPlaces() ? `<button type="button" class="btn s" style="margin:4px 0 6px" onclick="Vb.addPlace()">${t("vbAddPlace")}</button>` : ""}
+        ${fld(t("vbGuests"), `<input id="vbfGuests" type="number" inputmode="numeric"${bad("guests")} min="1" max="${vmax}" step="1" value="${esc(F.guests)}">`, "guests", true, t("vbGuestsMax", { n: vmax }))}
+        ${F.occasion === "besnu" ? "" : fld(t("vbFood"), sel("vbfFood", "food", F.food, FOOD.map((o) => [o, t("fd_" + o)]), `onchange="Vb.set('food',this.value)"`), "food", true)}
+        ${F.occasion !== "besnu" && F.food === "cook" ? fld(`🍳 ${t("vbCook")}`, `<textarea id="vbfCook" rows="2" maxlength="200"${bad("cook_area")} placeholder="${esc(t("vbCookPh"))}">${esc(F.cook_area)}</textarea>`, "cook_area", true, t("vbCookHint")) : ""}
+        ${fld(t("vbSound"), sel("vbfSound", "sound", F.sound, SOUND.map((o) => [o, t("sd_" + o)]), `onchange="Vb.set('sound',this.value)"`), "sound", true)}
+        ${F.sound !== "none" ? `<div class="vbav mid" style="font-weight:600">${t("vbSoundNote")}</div>
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px">
+          ${fld(t("vbSoundFrom"), `<input id="vbfFrom" type="time"${bad("sound_from")} min="06:00" max="${c.sound_end}" value="${esc(F.sound_from)}">`, "sound_from", true)}
+          ${fld(t("vbSoundTo"), `<input id="vbfTill" type="time"${bad("sound_until")} min="06:00" max="${c.sound_end}" value="${esc(F.sound_until)}">`, "sound_until", true)}</div>`
+          : `<div class="vbav mid" style="margin-top:-4px">🔊 ${t("vbSoundRule")}</div>`}
         ${fld(t("vbExtra"), `<div class="vbav mid" style="margin:0 0 8px">${t("vbExtraNote")}</div>` + box("vbfTent", "tent", t("vbTent")) + box("vbfPower", "extra_power", t("vbPower")), "extra", false)}
-        <div class="vbsum">${tot > 0 ? `<div><span>${t("vbCharge")} · ${t("vbS" + F.slot)}</span><b>${rs(chg)}</b></div><div><span>${t("vbDeposit")}</span><b>${rs(dep)}</b></div>
+        <div class="vbsum">${tot > 0 ? `<div><span>${t("vbCharge")} · ${t("vbS" + F.slot)}</span><b>${rs(base)}</b></div>${n > 1 && chg > base ? `<div><span>${t("vbExtraPlace", { n: n - 1, r: Number(c.extra_place_rate).toLocaleString("en-IN") })}</span><b>${rs(chg - base)}</b></div>` : ""}<div><span>${t("vbDeposit")}</span><b>${rs(dep)}</b></div>
           <div class="tot"><span>${t("vbTotal")}</span><b class="dig">${rs(tot)}</b></div>` : `<div><span>${t("vbFreeBesnu")}</span><b>₹0</b></div>`}</div>
         ${tot > 0 ? fld(t("vbPay"), `<div style="display:grid;gap:8px">${[["upi", t("vbPayUpi")], ["office", t("vbPayOffice")]].map(([v, l]) => `<label style="display:flex;gap:8px;align-items:center;font-size:15px"><input type="radio" name="vbfPay" value="${v}" ${F.pay_mode === v ? "checked" : ""} onchange="Vb.set('pay_mode','${v}')" style="width:18px;height:18px;flex:none"> <span style="flex:1">${l}</span></label>`).join("")}</div>
           ${F.pay_mode === "upi" ? `${qr ? `<div class="qrbox" style="margin-top:10px"><div class="qr">${qr}</div><div class="payee"><b>${esc(pc.pay_name || "")}</b><span>${esc(pc.pay_upi)}</span><b class="dig" style="font-size:22px">${rs(tot)}</b></div></div>
               <p class="info" style="margin:10px 0 0;font-size:13.5px">🛡️ ${t("checkName", { n: esc(pc.pay_name || pc.pay_upi) })}</p>
               <a class="btn g" href="${esc(upi)}" rel="noopener" style="text-align:center;text-decoration:none;margin-top:8px">📲 ${t("payApp", { a: tot })}</a>
               <button class="btn s" data-nobusy data-upi="${esc(pc.pay_upi)}" onclick="copyUpi(this.dataset.upi)">📋 ${t("copyUpi")}</button>` : ""}` : `<div class="vbav mid" style="margin-top:8px">${t("vbPayOfficeNote")}</div>`}`, "pay_mode", true) : ""}
-        ${tot > 0 && F.pay_mode === "upi" ? fld(t("vbUtr"), `<input id="vbfRef" inputmode="numeric" maxlength="12"${bad("pay_ref")} autocomplete="off" placeholder="e.g. 412345678901" value="${esc(F.pay_ref)}"><div class="muted" style="font-size:12.5px;margin-top:4px">${t("vbUtrHelp")}</div>`, "pay_ref", true) : ""}
+        ${tot > 0 && F.pay_mode === "upi" ? fld(t("vbUtr"), `<input id="vbfRef" inputmode="numeric" maxlength="12"${bad("pay_ref")} autocomplete="off" placeholder="e.g. 412345678901" value="${esc(F.pay_ref)}">`, "pay_ref", true, t("vbUtrHelp")) : ""}
         ${fld(t("vbUnd"), `<div style="background:var(--sbg,#f8fafc);border-radius:10px;padding:10px;font-size:13.5px">${t("vbUndText")}</div>${box("vbfUnd", "und", t("vbUndOk"))}`, "und", true)}
-        <button class="btn" id="vbfGo" style="width:100%" onclick="Vb.submit()" ${rules && !blocked ? "" : "disabled"}>${F.id ? t("vbResubmit") : t("vbSubmit")}</button></div></div>`;
+        <button class="btn" id="vbfGo" style="width:100%" onclick="Vb.submit()" ${blocked ? "disabled" : ""}>${F.id ? t("vbResubmit") : t("vbSubmit")}</button></div></div>`;
   }
-  // detailed "not available" box: what is taken, why, and the free choices on the same date
-  function noBox() {
-    const b = busyAt(F.venue_key, F.area_block, F.on_date, F.slot, !!F.id), booked = b.some((x) => x.state === "booked"), sl = b[0]?.slot || F.slot;
-    const msg = t(booked ? "vbNoBooked" : "vbNoReq", { p: `<b>${esc(vname(F.venue_key, "", F.area_block))}</b>`, s: `<b>${t("vbS" + sl).toLowerCase()}</b>`, d: `<b>${dt(F.on_date)}</b>` });
-    const slots = ["day", "night", "full"].filter((x) => x !== F.slot && !held(F.venue_key, F.area_block, F.on_date, x));
-    const places = [];
+  // detailed "not available" box for one place: what is taken, why, and the free choices on the same date
+  function noBox(i) {
+    const x = F.places[i], b = busyAt(x.venue_key, x.area_block, F.on_date, F.slot, !!F.id), booked = b.some((y) => y.state === "booked"), sl = b[0]?.slot || F.slot;
+    const msg = t(booked ? "vbNoBooked" : "vbNoReq", { p: `<b>${esc(vname(x.venue_key, "", x.area_block))}</b>`, s: `<b>${t("vbS" + sl).toLowerCase()}</b>`, d: `<b>${dt(F.on_date)}</b>` });
+    const slots = ["day", "night", "full"].filter((s) => s !== F.slot && !F.places.some((pl) => held(pl.venue_key, pl.area_block, F.on_date, s)));
+    const used = F.places.map((y) => y.venue_key + "|" + (y.area_block || "")), places = [];
     for (const v of D.cfg.venues) {
       const bl = vblocks(v.k);
-      if (!bl.length) { if (v.k !== F.venue_key && !held(v.k, "", F.on_date, F.slot)) places.push([v.k, "", vname(v.k)]); continue; }
-      const order = [F.area_block, myBlock(), ...bl].filter((x, i, a) => x && bl.includes(x) && a.indexOf(x) === i);
-      for (const x of order) if (!(v.k === F.venue_key && x === F.area_block) && !held(v.k, x, F.on_date, F.slot)) places.push([v.k, x, vname(v.k, "", x)]);
+      if (!bl.length) { if (!used.includes(v.k + "|") && !held(v.k, "", F.on_date, F.slot)) places.push([v.k, "", vname(v.k)]); continue; }
+      const order = [x.area_block, myBlock(), ...bl].filter((y, j, a) => y && bl.includes(y) && a.indexOf(y) === j);
+      for (const y of order) if (!used.includes(v.k + "|" + y) && !held(v.k, y, F.on_date, F.slot)) places.push([v.k, y, vname(v.k, "", y)]);
     }
     const chipB = (on, l) => `<button type="button" class="btn s" style="width:auto;display:inline-block;margin:4px 6px 0 0;padding:7px 12px;font-size:13.5px" onclick="${on}">${l}</button>`;
     return `<div class="vbav bad" role="alert" style="padding:12px 13px"><div style="font-weight:800;font-size:15px;margin-bottom:4px">⛔ ${t("vbNoTitle")}</div>
       <div>${msg}</div><div class="muted" style="font-size:12.5px;margin-top:4px">${t("vbNoWhy")}</div>
       <div style="font-weight:700;margin-top:10px">${t("vbNoDo")}</div>
-      ${slots.length ? `<div style="margin-top:4px">${t("vbNoSlot")}<br>${slots.map((x) => chipB(`Vb.set('slot','${x}')`, `🕒 ${t("vbS" + x)}`)).join("")}</div>` : ""}
-      ${places.length ? `<div style="margin-top:8px">${t("vbNoPlace")}<br>${places.slice(0, 10).map(([k, bl, l]) => chipB(`Vb.place('${esc(k)}','${bl}')`, `📍 ${esc(l)}`)).join("")}</div>` : ""}
+      ${slots.length ? `<div style="margin-top:4px">${t("vbNoSlot")}<br>${slots.map((s) => chipB(`Vb.set('slot','${s}')`, `🕒 ${t("vbS" + s)}`)).join("")}</div>` : ""}
+      ${places.length ? `<div style="margin-top:8px">${t("vbNoPlace")}<br>${places.slice(0, 10).map(([k, bl, l]) => chipB(`Vb.place(${i},'${esc(k)}','${bl}')`, `📍 ${esc(l)}`)).join("")}</div>` : ""}
       ${!slots.length && !places.length ? `<div style="margin-top:4px">${t("vbNoNone")}</div>` : ""}
       <div style="margin-top:8px">${t("vbNoDate")}</div></div>`;
   }
-  function place(k, bl) { grab(); F.venue_key = k; F.area_block = bl; renderForm(); }
+  function place(i, k, bl) { grab(); const x = F.places[i]; if (!x) return; x.venue_key = k; x.area_block = bl; x.venue_other = ""; renderForm(); }
   function readFromForm() { grab(); VIEWN = "rules"; render(); window.scrollTo({ top: 0 }); }
   async function submit() {
     grab();
-    const c = D.cfg, [chg, dep] = price(F.slot, F.occasion), tot = chg + dep;
-    if (!(F.rules || seen())) return toast(t("eVbRules"), "err");
+    const c = D.cfg, [chg, dep] = price(F.slot, F.occasion, F.places.length), tot = chg + dep;
     F.tried = true; ERR = validate();
     if (Object.keys(ERR).length) {
-      renderForm(); toast(t("vbFix", { n: Object.keys(ERR).length }), "err");
-      const first = document.querySelector(".ferr")?.closest("[id^=f_]"); first?.scrollIntoView({ behavior: "smooth", block: "center" });
-      setTimeout(() => first?.querySelector("input:not([type=radio]),select,textarea")?.focus({ preventScroll: true }), 350);
+      renderForm(); toast(ERR.rules ? t("vbRulesErr") : t("vbFix", { n: Object.keys(ERR).filter((k) => !k.startsWith("held")).length }), "err");
+      const first = document.getElementById("f_rules") && ERR.rules ? document.getElementById("f_rules") : (document.querySelector(".ferr")?.closest("[id^=f_]") || document.querySelector(".vbav.bad[role=alert]"));
+      first?.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => first?.querySelector("input:not([type=radio]),select,textarea,button")?.focus({ preventScroll: true }), 350);
       return;
     }
     const btn = val("vbfGo"); if (btn) btn.disabled = true;
     try {
       const [block, flat] = String(F.unit).split("-");
-      const { error } = await sb.rpc("vb_submit", { p: { id: F.id || null, block, flat, occupant: F.occupant, venue_key: F.venue_key, venue_other: F.venue_key === "other" ? F.venue_other.trim() : "",
-        area_block: vblocks(F.venue_key).length ? F.area_block : "", on_date: F.on_date, slot: F.slot, occasion: F.occasion, occasion_note: (F.occasion_note || "").trim(), guests: String(Number(F.guests)),
-        food: F.occasion === "besnu" ? "none" : F.food, cook_area: F.occasion !== "besnu" && F.food === "cook" ? F.cook_area.trim() : "", sound: F.sound, sound_until: F.sound === "none" ? "" : F.sound_until,
+      const places = F.places.map((x) => ({ venue_key: x.venue_key, area_block: vblocks(x.venue_key).length ? x.area_block : "", venue_other: x.venue_key === "other" ? x.venue_other.trim() : "" }));
+      const { error } = await sb.rpc("vb_submit", { p: { id: F.id || null, block, flat, occupant: F.occupant, places, venue_key: places[0].venue_key, area_block: places[0].area_block, venue_other: places[0].venue_other,
+        on_date: F.on_date, slot: F.slot, occasion: F.occasion, occasion_note: (F.occasion_note || "").trim(), guests: String(Number(F.guests)),
+        food: F.occasion === "besnu" ? "none" : F.food, cook_area: F.occasion !== "besnu" && F.food === "cook" ? F.cook_area.trim() : "", sound: F.sound,
+        sound_from: F.sound === "none" ? "" : F.sound_from, sound_until: F.sound === "none" ? "" : F.sound_until,
         tent: F.tent, extra_power: F.extra_power, pay_mode: tot > 0 ? F.pay_mode : "none", pay_ref: tot > 0 && F.pay_mode === "upi" ? String(F.pay_ref || "").replace(/\s/g, "") : "", undertaking: F.und, policy_version: c.policy_version } });
       if (error) throw error;
       F = null; ERR = {}; await load(); toast(t("vbSent")); go("home");
@@ -351,5 +404,7 @@ const Vb = (() => {
     if (!confirm(t(cancel ? "vbSureC" : "vbSureW"))) return;
     const { error } = await sb.rpc("vb_withdraw", { p_id: id }); if (error) return toast(E(error), "err"); await load(); render();
   }
-  return { load, open, go, render, edit, set, submit, withdraw, rulesDone, readFromForm, back, cal, pick, place };
+  const print = (id) => { const r = (D?.mine || []).find((x) => x.id === id); if (r) AppPrint.hall(r); };
+  const openCount = () => (D?.mine || []).filter((r) => ["submitted", "changes"].includes(r.status)).length;
+  return { load, open, go, render, edit, set, setPlace, addPlace, dropPlace, submit, withdraw, rulesDone, readFromForm, back, cal, pick, place, sentBack, print, openCount };
 })();

@@ -71,9 +71,9 @@ with sync_playwright() as p:
             pr.reload(); time.sleep(2.5); check(f"{THEME} {tag} res: choice kept after reload", pr.evaluate("document.documentElement.dataset.theme") == flip[0])
             pr.click("#thmBtn"); time.sleep(0.3)
             check(f"{THEME} {tag} res home: big number shows total due", pr.evaluate("(()=>{const v=document.querySelector('.bignum .v');return !!v && v.textContent.replace(/[^0-9]/g,'')===String(dueTotal())})()"))
-            check(f"{THEME} {tag} res home: pilot tiles visible (incl. hall booking)", pr.evaluate("['openApp(\\'acc\\')','openApp(\\'evc\\')','openApp(\\'gate\\')','openApp(\\'vb\\')'].every(s=>[...document.querySelectorAll('.tile')].some(t=>(t.getAttribute('onclick')||'').includes(s)))"))
+            check(f"{THEME} {tag} res home: pilot tiles visible (incl. Applications)", pr.evaluate("['openApp(\\'acc\\')','openApp(\\'apps\\')','openApp(\\'gate\\')'].every(s=>[...document.querySelectorAll('.tile')].some(t=>(t.getAttribute('onclick')||'').includes(s)))"))
             pr.evaluate("toggleLang()"); time.sleep(0.8); check(f"{THEME} {tag} res home gu: Gujarati big number label", "ભરવાનું બાકી" in pr.inner_text("body")); scan(pr, f"{THEME} {tag} res home gu"); pr.evaluate("toggleLang()")
-            for a, tb in [("events", "sports"), ("events", "culture"), ("events", "mine"), ("events", "sched"), ("events", "dates"), ("meal", None), ("gate", None), ("acc", None), ("evc", None), ("vb", None), ("score", None)]:
+            for a, tb in [("events", "sports"), ("events", "culture"), ("events", "mine"), ("events", "sched"), ("events", "dates"), ("meal", None), ("gate", None), ("acc", None), ("apps", None), ("noc", None), ("evc", None), ("vb", None), ("score", None)]:
                 pr.evaluate(f"openApp('{a}'{',' + repr(tb) if tb else ''})"); time.sleep(0.5)
                 if tb: pr.evaluate(f"go('{tb}')")
                 scan(pr, f"{THEME} {tag} res {a}{'-'+tb if tb else ''}", shot=(tag == 'm'))
@@ -82,6 +82,7 @@ with sync_playwright() as p:
                     check(f"{THEME} {tag} res {tb}: floating tab bar", nb and nb["l"] >= 10 and nb["b"] >= 8 and nb["rad"] != "0px", nb)
                     # last item not hidden behind the bar
                     check(f"{THEME} {tag} res {tb}: page bottom clears tab bar", pr.evaluate("(()=>{document.documentElement.style.scrollBehavior='auto';scrollTo({top:1e6,behavior:'instant'});const n=document.querySelector('nav.bn').getBoundingClientRect();const m=document.querySelector('main');const kids=[...m.querySelectorAll(':scope > *')].filter(e=>e.getBoundingClientRect().height>0);const last=kids[kids.length-1];return !last||last.getBoundingClientRect().bottom<=n.top+2})()"))
+            pr.evaluate("openApp('noc')"); time.sleep(0.4); pr.evaluate("Noc.edit()"); scan(pr, f"{THEME} {tag} res noc-form", shot=(tag == 'm'))
             pr.evaluate("openApp('vb')"); time.sleep(0.4); pr.evaluate("Vb.edit()"); scan(pr, f"{THEME} {tag} res vb-form", shot=(tag == 'm'))
             check(f"{THEME} {tag} res vb-form: amount box shows night ₹3,500 + ₹5,000", pr.evaluate("(()=>{const t=document.querySelector('.vbsum')?.innerText||'';return /3,500/.test(t)&&/5,000/.test(t)&&/8,500/.test(t)})()"))
             pr.evaluate("Vb.set('occasion','besnu')"); time.sleep(0.3)
@@ -93,7 +94,7 @@ with sync_playwright() as p:
             pr.evaluate("openApp('home')"); pr.context.close()
             pr = page(b, "res2", vw); pr.goto(f"http://localhost:{PORT}/events.html"); time.sleep(3)
             scan(pr, f"{THEME} {tag} res2 home")
-            check(f"{THEME} {tag} res2: Budget / EV / Gate / Hall tiles hidden", pr.evaluate("!['openApp(\\'acc\\')','openApp(\\'evc\\')','openApp(\\'gate\\')','openApp(\\'vb\\')'].some(s=>[...document.querySelectorAll('.tile')].some(t=>(t.getAttribute('onclick')||'').includes(s)))"))
+            check(f"{THEME} {tag} res2: Budget / Applications / Gate tiles hidden", pr.evaluate("!['openApp(\\'acc\\')','openApp(\\'apps\\')','openApp(\\'evc\\')','openApp(\\'gate\\')','openApp(\\'vb\\')'].some(s=>[...document.querySelectorAll('.tile')].some(t=>(t.getAttribute('onclick')||'').includes(s)))"))
             pr.context.close()
 
     b.close()

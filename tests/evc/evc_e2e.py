@@ -21,7 +21,9 @@ try:
     # ---------- resident in the pilot (verified) flat ----------
     pr = page(b, "res", (390, 844)); pr.goto(f"http://localhost:{PORT}/events.html"); time.sleep(2.5); pr.evaluate(REC)
     txt = pr.inner_text("body"); pr.screenshot(path=f"{OUT}/r_home.png", full_page=True)
-    check("pilot resident: EV, Gate and Budget tiles shown", all(w in txt for w in ["EV charging", "Gate", "Society budget"]), txt[:300])
+    check("pilot resident: Applications, Gate and Budget tiles shown", all(w in txt for w in ["Applications", "Gate", "Society budget"]), txt[:300])
+    pr.evaluate("openApp('apps')"); time.sleep(.6)
+    check("Applications hub lists EV charging", "EV charging" in pr.inner_text("body"))
     pr.evaluate("openApp('evc')"); time.sleep(1); txt = pr.inner_text("body"); pr.screenshot(path=f"{OUT}/r_evc.png", full_page=True)
     check("EV home: form status and committee note visible", "Sent back for changes" in txt and "distribution board" in txt, txt[:400])
     check("EV home: 1 point per flat, inspection ₹0 (may be charged later)", "Charging points per flat: 1" in txt and "₹0" in txt and "actual cost" in txt)

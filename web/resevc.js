@@ -67,11 +67,13 @@ const Evc = (() => {
   function card(r) {
     return `<div style="border:1px solid var(--line,#e7e5e4);border-radius:14px;padding:12px;margin:10px 0">
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${t("vApp", { n: r.app_no })} · ${esc(r.block)}-${esc(r.flat)}</b>${chip(r.status)}</div>
+      ${r.inward_no ? `<div class="apnos">📥 ${t("apIn")} <b>${esc(r.inward_no)}</b>${r.outward_no ? ` · 📤 ${t("apOut")} <b>${esc(r.outward_no)}</b>` : ""}</div>` : ""}
       <div style="margin-top:6px;font-size:14.5px">${esc(EVCH.VT[r.vehicle_type] || "")} · ${esc(r.vehicle_model)}${r.vehicle_no ? ` · ${esc(r.vehicle_no)}` : ""}</div>
       <div class="muted" style="font-size:13.5px">${esc(EVCH.CT[r.charger_type] || "")} · ${Number(r.kw)} kW · ${esc(EVCH.SUP[r.supply] || "")} · ${t("vEst", { u: Math.round(r.est_kwh) })}</div>
       ${r.committee_note ? `<div style="margin-top:8px;background:#fff7ed;border-radius:10px;padding:8px 10px;font-size:14px"><b>${t("vNote")}:</b> ${esc(r.committee_note)}</div>` : ""}
       <details style="margin-top:6px"><summary class="muted" style="font-size:13px">${t("vHist")}</summary>${(r.log || []).map((l) => `<div class="muted" style="font-size:12.5px">${dt(l.at)} · ${esc(t("vSt" + (l.action === "resubmitted" ? "submitted" : l.action)) || l.action)}${l.note ? ` – ${esc(l.note)}` : ""}</div>`).join("")}</details>
-      ${["submitted", "changes"].includes(r.status) ? `<div style="display:flex;gap:8px;margin-top:8px"><button class="btn s" onclick="Evc.edit('${r.id}')">${t("vEdit")}</button><button class="btn s" onclick="Evc.withdraw('${r.id}')">${t("vWithdraw")}</button></div>` : ""}</div>`;
+      ${["submitted", "changes"].includes(r.status) ? `<div style="display:flex;gap:8px;margin-top:8px"><button class="btn s" onclick="Evc.edit('${r.id}')">${t("vEdit")}</button><button class="btn s" onclick="Evc.withdraw('${r.id}')">${t("vWithdraw")}</button></div>` : ""}
+      ${r.status !== "withdrawn" ? `<button class="btn s apprint" data-nobusy onclick="Evc.print('${r.id}')">🖨️ ${t(r.outward_no ? "apPrintL" : "apPrint")}</button>` : ""}</div>`;
   }
   function renderPolicy() {
     const c = D.cfg, toc = EVCH.toc(c.policy_md);
@@ -171,5 +173,8 @@ const Evc = (() => {
     } catch (e) { if (btn) btn.disabled = false; toast(E(e), "err"); }
   }
   async function withdraw(id) { if (!confirm(t("vSureW"))) return; const { error } = await sb.rpc("evc_withdraw", { p_id: id }); if (error) return toast(E(error), "err"); await load(); render(); }
-  return { load, open, go, render, edit, set, submit, withdraw, addPhoto, dropPhoto, policyDone, readFromForm };
+  const print = (id) => { const r = (D?.mine || []).find((x) => x.id === id); if (r) AppPrint.ev(r); };
+  const sentBack = () => (D?.mine || []).filter((r) => r.status === "changes");
+  const openCount = () => (D?.mine || []).filter((r) => ["submitted", "changes"].includes(r.status)).length;
+  return { load, open, go, render, edit, set, submit, withdraw, addPhoto, dropPhoto, policyDone, readFromForm, print, sentBack, openCount };
 })();
