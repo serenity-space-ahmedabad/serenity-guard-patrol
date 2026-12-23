@@ -243,7 +243,7 @@ async function boot() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return adminLogin();
   // the three start-up checks go out together (one round trip instead of three)
-  const [ok, role, t] = await Promise.all([sb.rpc("is_admin"), sb.rpc("my_role").catch(() => ({})), sb.rpc("server_now").catch(() => ({}))]);
+  const [ok, role, t] = await Promise.all([sb.rpc("is_admin"), Promise.resolve(sb.rpc("my_role")).catch(() => ({})), Promise.resolve(sb.rpc("server_now")).catch(() => ({}))]);   // Supabase requests have .then but no .catch
   if (!ok.data) { await sb.auth.signOut(); return adminLogin("This login is not a committee login. Guards use the guard app."); }
   me = session.user;
   MYROLE = role?.data?.admin || null;
