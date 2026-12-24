@@ -70,9 +70,9 @@ try:
     pa.evaluate(f"rsVehDel('{vid}','X')"); time.sleep(.5)
     check("remove vehicle asks reason", calls(pa, "res_admin_vehicle_remove") and calls(pa, "res_admin_vehicle_remove")[-1][1]["p_reason"] == "Sold")
     # emergency
-    pa.evaluate("RS.tabp='emergency';rsDraw()"); time.sleep(.3); pa.fill("#reN2", "Dr Mehta"); pa.evaluate("rsEmSave(document.querySelector('#rsBody .btn'))"); time.sleep(.3)
+    pa.evaluate("RS.tabp='emergency';rsDraw()"); time.sleep(.3); pa.fill("#reN2", "Dr Mehta"); pa.evaluate("rsEmSave(document.querySelector('#rsBody button[onclick^=rsEmSave]'))"); time.sleep(.3)
     check("emergency: incomplete line explained", "Contact 2: please give the name, the relation and a 10-digit mobile" in pa.inner_text("#rsBody") and not calls(pa, "res_admin_emergency_save"))
-    pa.fill("#reR2", "Doctor"); pa.fill("#reM2", "9824000002"); pa.evaluate("rsEmSave(document.querySelector('#rsBody .btn'))"); time.sleep(.5)
+    pa.fill("#reR2", "Doctor"); pa.fill("#reM2", "9824000002"); pa.evaluate("rsEmSave(document.querySelector('#rsBody button[onclick^=rsEmSave]'))"); time.sleep(.5)
     c = calls(pa, "res_admin_emergency_save"); check("emergency saved (2 contacts)", c and len(c[-1][1]["p_list"]) == 2, c)
     # move out + status with undo
     pa.evaluate("RS.tabp='people';rsDraw()"); time.sleep(.3); pid = pa.evaluate("RS.cur.people.find(p=>p.role==='family').id")

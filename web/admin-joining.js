@@ -9,14 +9,15 @@ const jnFd = (d) => (d ? new Date(String(d).length === 10 ? d + "T00:00:00" : d)
 const jnToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 const jnRs = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
 async function jnLoad(force) { if (force || !JN.d || Date.now() - JN.at > 15000) { JN.d = await q(sb.rpc("res_admin_requests")); JN.at = Date.now(); } return JN.d; }
-const jnOff = (d) => (d.module_on ? "" : `<div class="vbav bad" role="status">⏸ The Flats & residents module is switched off – residents do not see joining or moves yet. Super admin: Settings → Modules on / off.</div>`);
+const jnBlk = () => (MYROLE?.block && !MYROLE?.is_super ? `<div class="vbav" role="status">🏢 You represent block ${esc(MYROLE.block)}: you can approve and change things there, and view all blocks.</div>` : "");
+const jnOff = (d) => jnBlk() + (d.module_on ? "" : `<div class="vbav bad" role="status">⏸ The Flats & residents module is switched off – residents do not see joining or moves yet. Super admin: Settings → Modules on / off.</div>`);
 
 // ---------- member requests ----------
 VIEWS.rsJoin = async (m) => {
   const d = await jnLoad(), t = JN.q.trim().toLowerCase(), all = d.requests || [];
   const cnt = (f) => all.filter((r) => f === "open" ? ["owner", "committee"].includes(r.stage) : f === "all" ? true : r.stage === f).length;
   const rows = all.filter((r) => (JN.f === "open" ? ["owner", "committee"].includes(r.stage) : JN.f === "all" || r.stage === JN.f) && (!t || `${r.unit} ${r.name} ${r.mobile || ""}`.toLowerCase().includes(t)));
-  const can = canEditMod("residents");
+  const can = canApprove("residents");
   m.innerHTML = `${jnOff(d)}<div class="card"><h3>👤 Member requests ${rsI("Owners are approved by the committee. Tenants and family are approved first by an owner of the flat in the app, then here (setting: owner + committee). Requests marked “role to confirm” come from people already using the app; they keep their access while you decide.")}</h3>
       <div class="row" style="gap:8px;flex-wrap:wrap"><input id="jnQ" placeholder="Search flat, name or mobile" value="${esc(JN.q)}" oninput="JN.q=this.value;clearTimeout(JN.t);JN.t=setTimeout(()=>go('rsJoin'),250)" style="flex:1;min-width:200px">
         <button class="btn s" data-ro="ok" onclick="csv('member-requests.csv',[['Flat','Name','Mobile','Role','Relation','Type','Stage','Owner approval','Decided by','Reason','Asked on'],...JN.rows.map(r=>[r.unit,r.name,r.mobile||'',r.role,r.relation,r.kind==='role'?'Role to confirm':'New member',JN_STAGE[r.stage][0],r.owner_by_name||'',r.decided_by_name||'',r.reason||'',r.created_at.slice(0,10)])])">📊 Excel</button></div>
@@ -24,12 +25,12 @@ VIEWS.rsJoin = async (m) => {
       <p class="muted" style="margin:6px 0 0">${rows.length} request(s)</p></div>
     <div class="card">${rows.length ? `<table class="btable"><thead><tr><th>Flat</th><th>Person</th><th>Asks to be</th><th>Stage</th><th>Checks</th><th></th></tr></thead><tbody>
       ${rows.map((r) => `<tr><td><b>${esc(r.unit)}</b><div class="muted" style="font-size:12px">${jnFd(r.created_at)}</div></td>
-        <td>${esc(r.name)}<div class="muted" style="font-size:12px">📱 ${rsMask(r.mobile)}${r.kind === "role" ? ' · <span class="st info">already in the app</span>' : ""}</div>${r.note ? `<div class="muted" style="font-size:12px">“${esc(r.note)}”</div>` : ""}</td>
+        <td>${esc(r.name)}<div class="muted" style="font-size:12px">📱 ${rsMask(r.mobile)}${r.mobile ? rsShow("request", r.id, r.name, r.block) : ""}${r.kind === "role" ? ' · <span class="st info">already in the app</span>' : ""}</div>${r.note ? `<div class="muted" style="font-size:12px">“${esc(r.note)}”</div>` : ""}</td>
         <td>${jnR[r.role]} · ${esc(r.relation)}</td>
         <td>${jnSt(JN_STAGE, r.stage)}${r.owner_by_name ? `<div class="muted" style="font-size:12px">✓ owner ${esc(r.owner_by_name)}</div>` : ""}${r.decided_by_name && ["approved", "rejected", "cancelled"].includes(r.stage) ? `<div class="muted" style="font-size:12px">${esc(r.decided_by_name)} · ${jnFd(r.decided_at)}</div>` : ""}${r.reason ? `<div class="muted" style="font-size:12px">“${esc(r.reason)}”</div>` : ""}</td>
         <td style="font-size:13px">${r.role === "owner" ? (r.statement_owner ? `✅ Statement owner: ${esc(r.statement_owner)}` : `⚠ No owner of this name in the statement${r.owner_names ? ` (owner: ${esc(r.owner_names)})` : ""}`) : r.owner_names ? `Owner: ${esc(r.owner_names)}` : "No owner recorded"}
           ${Number(r.dues) > 0 ? `<div class="red">Dues ${jnRs(r.dues)}</div>` : ""}</td>
-        <td class="row" style="gap:4px">${can && ["owner", "committee"].includes(r.stage) ? `<button class="btn xs" onclick="jnDecide('${r.id}',true)">✓ Approve</button><button class="btn s xs" onclick="jnDecide('${r.id}',false)">✗ Reject</button>` : ""}
+        <td class="row" style="gap:4px">${can && rsInBlock(r.block) && ["owner", "committee"].includes(r.stage) ? `<button class="btn xs" onclick="jnDecide('${r.id}',true)">✓ Approve</button><button class="btn s xs" onclick="jnDecide('${r.id}',false)">✗ Reject</button>` : ""}
           <button class="btn s xs" data-ro="ok" onclick="rsOpen('${esc(r.unit)}','people')">Open flat</button></td></tr>`).join("")}</tbody></table>`
       : `<div class="empty">${JN.f === "open" ? "No requests waiting. 🎉 New ones appear here and as a notification." : "Nothing here."}</div>`}</div>`;
   JN.rows = rows;
@@ -55,7 +56,7 @@ VIEWS.rsMoves = async (m) => {
   const d = await jnLoad(), td = jnToday(), t = JN.mq.trim().toLowerCase(), all = d.moves || [];
   const fit = (x, f) => f === "pending" ? x.status === "pending" : f === "today" ? x.on_date === td && ["approved", "done"].includes(x.status) : f === "upcoming" ? x.on_date > td && x.status === "approved" : f === "past" ? x.on_date < td || ["rejected", "cancelled"].includes(x.status) : true;
   const rows = all.filter((x) => fit(x, JN.mf) && (!t || `${x.unit} ${x.names || ""} ${x.by_name || ""} ${x.vehicle || ""}`.toLowerCase().includes(t)));
-  const can = canEditMod("residents");
+  const can = canApprove("residents");
   m.innerHTML = `${jnOff(d)}<div class="card"><h3>🚚 Move-in / move-out ${rsI("Residents book a date and slot for shifting. Move-out needs dues cleared (you can approve anyway with a written reason). A tenant's move-in needs the owner's NOC for rent or a rent agreement in Flats & residents. The guard sees approved moves on the gate screen. On the move-out date, the tenants / family marked as leaving lose that flat's app access; their login stays.")}</h3>
       <div class="row" style="gap:8px;flex-wrap:wrap"><input placeholder="Search flat, name or vehicle" value="${esc(JN.mq)}" oninput="JN.mq=this.value;clearTimeout(JN.t);JN.t=setTimeout(()=>go('rsMoves'),250)" style="flex:1;min-width:200px">
         <button class="btn s" data-ro="ok" onclick="csv('moves.csv',[['Date','Slot','Flat','Type','Who','Labourers','Vehicle','Dues','NOC / agreement','Status','Decided by','Reason / override'],...JN.mrows.map(x=>[x.on_date,x.slot_txt||x.slot,x.unit,x.kind==='in'?'Move-in':'Move-out',x.kind==='in'?(x.names||''):(x.leaving||[]).map(p=>p.name).join(', '),x.labourers,x.vehicle||'',x.checks.dues,x.checks.noc===null?'':x.checks.noc?'yes':'no',JN_MS[x.status][0],x.decided_by_name||'',x.reason||x.override_reason||''])])">📊 Excel</button></div>
@@ -67,7 +68,7 @@ VIEWS.rsMoves = async (m) => {
         <td style="font-size:13px">${x.kind === "in" ? esc(x.names || "") : (x.leaving || []).length ? "Leaving: " + x.leaving.map((p) => esc(p.name) + (p.status === "left" ? " (left)" : "")).join(", ") : "Goods only – nobody leaves for good"}${x.labourers ? ` · 👷 ${x.labourers}` : ""}${x.vehicle ? ` · 🚚 ${esc(x.vehicle)}` : ""}${x.note ? `<div class="muted">“${esc(x.note)}”</div>` : ""}</td>
         <td style="font-size:13px">${x.kind === "out" ? (Number(x.checks.dues) > 0 ? `<span class="st bad">Dues ${jnRs(x.checks.dues)}</span>` : '<span class="st ok">No dues</span>') : ""}${x.kind === "in" && x.as_tenant ? (x.checks.noc ? '<span class="st ok">NOC / agreement ✓</span>' : '<span class="st bad">No NOC / agreement</span>') : ""}</td>
         <td>${jnSt(JN_MS, x.status)}${x.override_reason ? `<div class="muted" style="font-size:12px">Dues override: “${esc(x.override_reason)}”</div>` : ""}${x.reason ? `<div class="muted" style="font-size:12px">“${esc(x.reason)}”</div>` : ""}${x.done_by_name ? `<div class="muted" style="font-size:12px">✓ ${esc(x.done_by_name)}</div>` : ""}${x.access_ended_at ? '<div class="muted" style="font-size:12px">Access ended</div>' : ""}</td>
-        <td class="row" style="gap:4px">${can && x.status === "pending" ? `<button class="btn xs" onclick="jnMove('${x.id}',true)">✓ Approve</button><button class="btn s xs" onclick="jnMove('${x.id}',false)">✗ Reject</button>` : ""}<button class="btn s xs" data-ro="ok" onclick="rsOpen('${esc(x.unit)}','people')">Open flat</button></td></tr>`).join("")}</tbody></table>`
+        <td class="row" style="gap:4px">${can && rsInBlock(x.block) && x.status === "pending" ? `<button class="btn xs" onclick="jnMove('${x.id}',true)">✓ Approve</button><button class="btn s xs" onclick="jnMove('${x.id}',false)">✗ Reject</button>` : ""}<button class="btn s xs" data-ro="ok" onclick="rsOpen('${esc(x.unit)}','people')">Open flat</button></td></tr>`).join("")}</tbody></table>`
       : `<div class="empty">${JN.mf === "pending" ? "No moves waiting for approval. 🎉" : "Nothing here."}</div>`}</div>`;
   JN.mrows = rows;
 };

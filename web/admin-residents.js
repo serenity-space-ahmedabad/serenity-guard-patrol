@@ -8,7 +8,11 @@ const RS_LINK = { login: "📱 App login", dues: "📊 Dues", gate: "🚪 Gate",
 const rsI = (t) => (typeof UIInfo !== "undefined" ? UIInfo.i(t) : "");
 const rsR = '<span class="req" title="Required">*</span>';
 const rsChip = (txt, k) => `<span class="chip ${k || ""}">${txt}</span>`;
-const rsMask = (m) => (m ? (canEditMod("residents") ? esc(m) : "xxxxxx" + esc(String(m).slice(-4))) : "–");
+// numbers arrive hidden (xxxxxx1234); admins who can change Flats & residents may show one with a reason (logged)
+const rsMask = (m) => (m ? esc(/^x/.test(String(m)) ? m : "xxxxxx" + String(m).slice(-4)) : "–");
+// a block representative changes things only in their own block (views all)
+const rsInBlock = (b) => !MYROLE?.block || MYROLE?.is_super || String(b || "").toUpperCase() === MYROLE.block;
+const rsShow = (kind, id, label, blk) => (canEditMod("residents") && rsInBlock(blk ?? RS.cur?.block) && typeof rlReveal === "function" ? ` <button class="btn s xs" data-ro="ok" aria-label="Show number of ${esc(label)}" onclick="rlReveal('${kind}','${esc(id)}','${esc(String(label).replace(/'/g, ""))}')">👁 Show</button>` : "");
 async function rsLoad(force) { if (force || !RS.d || Date.now() - RS.at > 20000) { RS.d = await q(sb.rpc("res_admin_flats")); RS.at = Date.now(); } return RS.d; }
 function rsErr(id, msg) { const el = document.getElementById(id), box = el?.closest("[data-f]") || el?.parentElement; if (!box) return; box.querySelector(".ferr")?.remove(); el.classList.toggle("inv", !!msg); if (msg) box.insertAdjacentHTML("beforeend", `<div class="ferr" role="alert">⚠ ${msg}</div>`); }
 function rsTop(id, bad) { const t = document.getElementById(id); if (t) t.innerHTML = bad.length ? `<div class="ferr" role="alert" style="font-weight:700">⚠ Please correct the ${bad.length} field(s) marked in red.</div>` : ""; if (bad.length) document.getElementById(bad[0])?.focus(); return !bad.length; }
@@ -75,12 +79,12 @@ async function rsOpen(unit, tabName) {
   document.querySelector(".modal.rsd")?.remove(); const el = modal(`<div id="rsDraw"></div>`); el.classList.add("rsd"); rsDraw();
 }
 function rsDraw() {
-  const f = RS.cur, ed = canEditMod("residents"), P = f.people.filter((p) => p.status !== "left"), left = f.people.filter((p) => p.status === "left");
+  const f = RS.cur, ed = canEditMod("residents") && rsInBlock(f.block), P = f.people.filter((p) => p.status !== "left"), left = f.people.filter((p) => p.status === "left");
   const tabs = [["people", `👥 People (${P.length})`], ["tenancy", `📄 Tenancy (${f.tenancies.filter((t) => t.status === "active").length})`], ["vehicles", `🚗 Vehicles (${f.vehicles.filter((v) => v.active).length})`], ["emergency", `🆘 Emergency (${f.emergency.length})`], ["history", "🕘 History"]];
   const person = (p) => `<div class="rsp ${p.status === "left" ? "left" : ""}"><div class="rspa">${p.photo_path ? "🖼️" : p.role === "tenant" ? "🔑" : p.role === "family" ? "👪" : p.role === "owner" ? "🏠" : "❔"}</div>
     <div style="flex:1;min-width:0"><b>${esc(p.name)}</b> ${p.is_primary ? rsChip("★ Primary", "approved") : ""} ${p.role ? rsChip(p.role === "owner" ? "Owner" : p.role === "tenant" ? "Tenant" : "Family", p.role === "tenant" ? "info" : "") : rsChip("⚠ Role to confirm", "pending")}
       ${p.status === "not_joined" ? rsChip("Not yet joined", "") : p.status === "left" ? rsChip("Left " + fmtDate(p.move_out), "") : rsChip("📱 Joined", "approved")}
-      <div class="muted">${esc(p.relation || "–")} · ${rsMask(p.mobile)}${p.email ? " · " + esc(p.email) : ""}${p.move_in ? " · moved in " + fmtDate(p.move_in) : ""}${p.dob ? " · born " + fmtDate(p.dob) : ""}</div>
+      <div class="muted">${esc(p.relation || "–")} · ${rsMask(p.mobile)}${p.has_mobile ? rsShow("person", p.id, p.name) : ""}${p.email ? " · " + esc(p.email) : ""}${p.move_in ? " · moved in " + fmtDate(p.move_in) : ""}${p.dob ? " · born " + fmtDate(p.dob) : ""}</div>
       ${Object.keys(p.links || {}).length ? `<div class="rslinks" aria-label="Linked modules">${Object.entries(p.links).map(([k, v]) => `<span class="chip info">${RS_LINK[k] || k}${v === true ? "" : ` ${esc(v)}`}</span>`).join("")}</div>` : ""}
       <div class="muted" style="font-size:12px">From: ${esc(String(p.source).replace(/\+/g, " + "))}</div></div>
     ${ed && p.status !== "left" ? `<div class="row" style="flex-direction:column;gap:4px"><button class="btn s xs" onclick="rsPersonForm('${p.id}')">✏️ Edit</button><button class="btn s xs" onclick="rsLeaveForm('${p.id}')">Moved out</button></div>` : ""}</div>`;
@@ -98,7 +102,8 @@ function rsDraw() {
     vehicles: `${f.vehicles.filter((v) => v.active).map((v) => `<div class="rsp"><div class="rspa">${(RS_VT[v.type] || "🚗").split(" ")[0]}</div><div style="flex:1"><b class="mono">${esc(v.number)}</b> · ${RS_VT[v.type] || v.type}<div class="muted">${v.person ? esc(v.person) + " · " : ""}${v.sticker ? "sticker " + esc(v.sticker) + " · " : ""}${v.rfid ? "RFID " + esc(v.rfid) + " · " : ""}${v.slot ? "slot " + esc(v.slot) : ""}</div></div>
         ${ed ? `<div class="row" style="flex-direction:column;gap:4px"><button class="btn s xs" onclick="rsVehForm('${v.id}')">✏️ Edit</button><button class="btn s xs" onclick="rsVehDel('${v.id}','${esc(v.number)}')">Remove</button></div>` : ""}</div>`).join("") || '<div class="empty">No vehicle recorded.</div>'}
       ${ed ? `<button class="btn" onclick="rsVehForm('')">➕ Add vehicle</button>` : ""}`,
-    emergency: `<div id="reTop"></div>${[1, 2, 3].map((i) => { const e = f.emergency.find((x) => x.ord === i) || {}; return `<div class="row" data-f><input id="reN${i}" placeholder="Name" value="${esc(e.name || "")}" ${ed ? "" : "disabled"}><input id="reR${i}" placeholder="Relation" value="${esc(e.relation || "")}" ${ed ? "" : "disabled"}><input id="reM${i}" inputmode="tel" placeholder="Mobile" value="${esc(e.mobile || "")}" ${ed ? "" : "disabled"}></div>`; }).join("")}
+    emergency: `<div id="reTop"></div>${[1, 2, 3].map((i) => { const e = f.emergency.find((x) => x.ord === i) || {}; return `<div class="row" data-f><input id="reN${i}" placeholder="Name" value="${esc(e.name || "")}" ${ed ? "" : "disabled"}><input id="reR${i}" placeholder="Relation" value="${esc(e.relation || "")}" ${ed ? "" : "disabled"}><input id="reM${i}" inputmode="tel" placeholder="Mobile" aria-label="Mobile of contact ${i}" value="${esc(e.mobile || "")}" ${ed ? "" : "disabled"}>${e.ref ? rsShow("emergency", e.ref, e.name) : ""}</div>`; }).join("")}
+      ${f.emergency.length ? `<p class="muted" style="font-size:12.5px">Numbers are hidden. Leave a hidden number as it is to keep it; type a new one to change it.</p>` : ""}
       ${ed ? `<button class="btn" onclick="rsEmSave(this)">Save emergency contacts</button>` : ""}`,
     history: `${f.dues ? `<p class="muted">📊 Dues from the latest statement: ${f.dues.out != null ? "₹" + Number(f.dues.out).toLocaleString("en-IN") : "–"}${f.dues.days ? ` · ${f.dues.days} days overdue` : ""}</p>` : ""}
       ${f.log.map((l) => `<div class="muted" style="font-size:13px;border-top:1px solid var(--line,#e7e5e4);padding:4px 0">${fmtDateTime(l.at)} · ${esc(l.by_name || "")} · <b>${esc(l.action)}</b>${l.note ? " – " + esc(l.note) : ""}</div>`).join("") || '<p class="muted">No history yet.</p>'}`,
@@ -127,7 +132,7 @@ function rsPersonForm(id) {
     <div class="row"><div data-f style="flex:1;min-width:180px"><label>Full name ${rsR}</label><input id="rpN" value="${esc(p.name || "")}" maxlength="80"></div>
       <div data-f><label>Role ${rsR} ${rsI("Owner: owns the flat (one owner is the primary contact). Tenant: lives on rent – add the agreement in Tenancy. Family: lives with the owner or tenant.")}</label><select id="rpRo"><option value="">Choose…</option>${["owner", "tenant", "family"].map((r) => `<option value="${r}" ${p.role === r ? "selected" : ""}>${r[0].toUpperCase() + r.slice(1)}</option>`).join("")}</select></div>
       <div data-f><label>Relation ${rsR}</label><input id="rpRe" list="rpRel" value="${esc(p.relation || "")}"><datalist id="rpRel">${RS_REL.map((r) => `<option>${r}</option>`).join("")}</datalist></div></div>
-    <div class="row"><div data-f><label>Mobile ${p.status === "not_joined" && !p.mobile ? "" : rsR}</label><input id="rpM" inputmode="tel" maxlength="16" value="${esc(p.mobile || "")}"></div><div data-f><label>Email</label><input id="rpE" type="email" value="${esc(p.email || "")}"></div>
+    <div class="row"><div data-f><label>Mobile ${p.status === "not_joined" && !p.mobile || p.has_mobile ? "" : rsR} ${p.has_mobile ? rsI("The number is hidden for privacy. Leave this box empty to keep it, or type a new 10-digit number to change it.") : ""}</label><input id="rpM" inputmode="tel" maxlength="16" value="" placeholder="${p.has_mobile ? "Unchanged (" + esc(p.mobile) + ")" : "10-digit mobile"}"></div><div data-f><label>Email</label><input id="rpE" type="email" value="${esc(p.email || "")}"></div>
       <div data-f><label>Date of birth</label><input id="rpD" type="date" value="${esc(p.dob || "")}"></div><div data-f><label>Move-in date</label><input id="rpMi" type="date" value="${esc(p.move_in || "")}"></div></div>
     <div class="row"><div data-f><label>Photo</label><input id="rpP" type="file" accept="image/jpeg,image/png,image/webp"></div>
       <label style="display:flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" id="rpPr" ${p.is_primary ? "checked" : ""}> Primary contact (owner only) ${rsI("The primary owner gets notices and approves tenant / family sign-ups. Only one per flat.")}</label></div>
@@ -140,7 +145,7 @@ async function rsPersonSave(id, b) {
   if (v("rpN").length < 2) { rsErr("rpN", "Please enter the full name (at least 2 letters)."); bad.push("rpN"); }
   if (!v("rpRo")) { rsErr("rpRo", "Please choose owner, tenant or family member."); bad.push("rpRo"); }
   if (v("rpRe").length < 2) { rsErr("rpRe", "Please choose the relation (e.g. Self, Spouse, Son, Co-owner)."); bad.push("rpRe"); }
-  if (!(p.status === "not_joined" && !mob) && !/^[6-9]\d{9}$/.test(mob)) { rsErr("rpM", "Please enter a 10-digit mobile number starting with 6, 7, 8 or 9."); bad.push("rpM"); }
+  if (!((p.status === "not_joined" || p.has_mobile) && !mob) && !/^[6-9]\d{9}$/.test(mob)) { rsErr("rpM", "Please enter a 10-digit mobile number starting with 6, 7, 8 or 9."); bad.push("rpM"); }
   if (v("rpE") && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v("rpE"))) { rsErr("rpE", "Please check the email address (e.g. name@gmail.com)."); bad.push("rpE"); }
   if (v("rpD") && v("rpD") > new Date().toISOString().slice(0, 10)) { rsErr("rpD", "Date of birth cannot be in the future."); bad.push("rpD"); }
   if (document.getElementById("rpPr").checked && v("rpRo") !== "owner") { rsErr("rpRo", "Only an owner can be the primary contact."); bad.push("rpRo"); }
@@ -231,9 +236,10 @@ async function rsVehDel(id, no) {
 async function rsEmSave(b) {
   const list = [], bad = [];
   for (const i of [1, 2, 3]) {
-    const n = document.getElementById("reN" + i).value.trim(), r = document.getElementById("reR" + i).value.trim(), mo = document.getElementById("reM" + i).value.replace(/^(\+?91)|[^0-9]/g, "");
-    rsErr("reN" + i, ""); if (!n && !r && !mo) continue;
-    if (n.length < 2 || r.length < 2 || !/^[6-9]\d{9}$/.test(mo)) { rsErr("reN" + i, `Contact ${i}: please give the name, the relation and a 10-digit mobile.`); bad.push("reN" + i); continue; }
+    const n = document.getElementById("reN" + i).value.trim(), r = document.getElementById("reR" + i).value.trim(), raw = document.getElementById("reM" + i).value.trim();
+    const hid = /^x+\d{4}$/i.test(raw), mo = hid ? raw.toLowerCase() : raw.replace(/^(\+?91)|[^0-9]/g, "");   // a hidden number left as it is keeps the stored one
+    rsErr("reN" + i, ""); if (!n && !r && !raw) continue;
+    if (n.length < 2 || r.length < 2 || !(hid || /^[6-9]\d{9}$/.test(mo))) { rsErr("reN" + i, `Contact ${i}: please give the name, the relation and a 10-digit mobile.`); bad.push("reN" + i); continue; }
     list.push({ name: n, relation: r, mobile: mo });
   }
   if (!rsTop("reTop", bad)) return;
