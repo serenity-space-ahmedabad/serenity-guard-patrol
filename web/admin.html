@@ -308,7 +308,7 @@ function roHide(root) {
 new MutationObserver((ms) => { if (RO) ms.forEach((m) => m.addedNodes.forEach((n) => n.nodeType === 1 && roHide(n.parentElement || n))); }).observe(document.documentElement, { childList: true, subtree: true });
 const SECTIONS_ALL = [
   { k: "acc", mod: "super", label: "📊 Accounts", tabs: [["accDash","✨ Dashboard"],["accBudget","🧮 Budget"],["accIncome","🔮 Income & what-if"],["accActuals","✍️ Actuals"],["accVouchers","🧾 Vouchers"],["accBank","🏦 Bank"],["accBooks","📒 Books"],["accMembers","👥 Member dues"],["accFunds","💎 FDs & funds"],["accAsk","🤖 Ask AI"],["accSettings","⚙️ Settings"]] },
-  { k: "residents", mod: "residents", label: "🏠 Flats & residents", tabs: [["rsFlats","🏠 Flats"],["rsTen","📄 Rent agreements"],["rsVeh","🚗 Vehicles"],["rsMerge","🔗 Merge report"]] },
+  { k: "residents", mod: "residents", label: "🏠 Flats & residents", tabs: [["rsFlats","🏠 Flats"],["rsJoin","👤 Member requests"],["rsMoves","🚚 Moves"],["rsTen","📄 Rent agreements"],["rsVeh","🚗 Vehicles"],["rsMerge","🔗 Merge report"],["rsJoinSet","⚙️ Joining settings"]] },
   { k: "notices", mod: "notices", label: "📨 Notices", tabs: [["ntcDash","📊 Dashboard"],["ntcNew","➕ New notice"],["ntcList","📤 Outward register"],["ntcIn","📥 Inward register"],["ntcHolds","⛔ On hold"],["ntcFlat","🏠 Flat history"],["ntcSet","⚙️ Settings"]] },
   { k: "staff", mod: "staff", label: "🧹 Daily help & services", tabs: [["stfDir","📋 Directory & approvals"],["stfFlats","🏠 Flats & amounts"],["stfAtt","📅 Attendance"],["stfRev","⭐ Ratings"],["stfSet","⚙️ Settings"]] },
   { k: "apps", mod: "super|venue|noc", label: "📝 Applications", tabs: [["nocApps","📄 NOC","noc"],["vbDash","🏛️ Hall – board","venue"],["vbApps","🏛️ Hall – applications","venue"],
@@ -1049,5 +1049,6 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 <script src="admin-staff.js"></script>
 <script src="admin-notices.js"></script>
 <script src="admin-residents.js"></script>
+<script src="admin-joining.js"></script>
 </body>
 </html>

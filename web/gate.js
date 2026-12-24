@@ -40,11 +40,14 @@ const GT = {
         pickFlat: "બ્લોક અને ફ્લેટ પસંદ કરો", needName: "મુલાકાતીનું નામ લખો", needPhoto: "મુલાકાતીનો ફોટો લો", enterCode: "6 આંકડાનો કોડ લખો",
         today: "આજની એન્ટ્રી", staffK: "ઘરકામ સ્ટાફ", tileWait: "{n} રાહમાં", tileIn: "{n} અંદર", gateNew: "ફ્લેટ તરફથી નવો જવાબ" },
 };
+Object.assign(GT.en, { movesT: "Moves today (lift & gate)", mvIn: "Move-in", mvOut: "Move-out", mvDone: "✓ Done", mvDoneOk: "Marked done ✓", mvLab: "{n} labourers", mvLeaving: "Leaving: {n}", mvFinished: "Completed" });
+Object.assign(GT.hi, { movesT: "आज के मूव (लिफ्ट और गेट)", mvIn: "आना (मूव-इन)", mvOut: "जाना (मूव-आउट)", mvDone: "✓ पूरा", mvDoneOk: "पूरा किया ✓", mvLab: "{n} मज़दूर", mvLeaving: "जा रहे: {n}", mvFinished: "पूरा" });
+Object.assign(GT.gu, { movesT: "આજના સ્થળાંતર (લિફ્ટ અને ગેટ)", mvIn: "રહેવા આવે છે", mvOut: "ખાલી કરે છે", mvDone: "✓ પૂરું", mvDoneOk: "પૂરું નોંધ્યું ✓", mvLab: "{n} મજૂર", mvLeaving: "જાય છે: {n}", mvFinished: "પૂરું" });
 const gt = (k, v) => { let s = (GT[lang] && GT[lang][k]) || GT.en[k] || k; if (v) for (const x in v) s = s.replace(`{${x}}`, v[x]); return s; };
 const G_KIND = { guest: "🧑", delivery: "🛵", cab: "🚕", help: "🔧", staff: "🧹", other: "🚶" };
 const G_KTXT = (k) => ({ guest: gt("visitor"), delivery: gt("delivery"), cab: gt("cab"), help: gt("help"), staff: gt("staffK"), other: gt("visitor") }[k] || k);
 
-let GB = null, GF = null, GTIMER = null, GFLATS = null, gSeen = null;
+let GMOVES = [], GB = null, GF = null, GTIMER = null, GFLATS = null, gSeen = null;
 const gBlocks = () => [...new Set((GFLATS || []).map((f) => f.block))].sort();
 const gFlatsOf = (b) => (GFLATS || []).filter((f) => f.block === b).map((f) => f.flat).sort((a, c) => Number(a) - Number(c));
 const gAgo = (d) => Math.max(0, Math.round((SSP.serverNow() - new Date(d)) / 1000));
@@ -52,7 +55,8 @@ const gErr = (e) => (typeof SSPERR !== "undefined" ? SSPERR.msg(e, lang === "gu"
 
 async function refreshGate() {
   try {
-    const { data, error } = await sb.rpc("gate_board");
+    const [{ data, error }, mv] = await Promise.all([sb.rpc("gate_board"), sb.rpc("res_moves_guard").then((r) => r, () => ({ data: [] }))]);
+    GMOVES = Array.isArray(mv?.data) ? mv.data : [];
     if (error) { GB = null; return; }
     GB = data; SSP.syncServer(data.server_now); gDetect();
   } catch (e) {}
@@ -97,6 +101,9 @@ function drawGate() {
     </div>
     <h3 class="gH">⏳ ${gt("waiting")} (${ask.length})</h3>
     ${ask.length ? ask.map((v) => gCard(v, cfg)).join("") : `<p class="gNone">${gt("none")}</p>`}
+    ${GMOVES.length ? `<h3 class="gH">🚚 ${gt("movesT")} (${GMOVES.length})</h3>${GMOVES.map((m) => `<div class="gCard"><div class="gTop"><span class="gIc">🚚</span>
+        <div class="gTx"><b>${esc(m.unit)} · ${gt(m.kind === "in" ? "mvIn" : "mvOut")}</b><small>⏰ ${esc(m.slot_txt || m.slot)}${m.vehicle ? " · 🚚 " + esc(m.vehicle) : ""}${m.labourers ? " · " + gt("mvLab", { n: m.labourers }) : ""}${m.names ? " · " + esc(m.names) : ""}${m.leaving ? " · " + gt("mvLeaving", { n: esc(m.leaving) }) : ""}</small></div>
+        ${m.status === "done" ? `<span class="gIc" title="${gt("mvFinished")}">✅</span>` : `<button class="gAct out" onclick="gMoveDone('${m.id}')">${gt("mvDone")}</button>`}</div></div>`).join("")}` : ""}
     <h3 class="gH">🏠 ${gt("inside")} (${inside.length})</h3>
     ${inside.length ? inside.map((v) => `<div class="gCard ${v.over ? "over" : ""}"><div class="gTop"><span class="gIc">${G_KIND[v.kind]}</span>
         <div class="gTx"><b>${esc(v.name || v.company || G_KTXT(v.kind))}</b>${v.company && v.name ? ` · ${esc(v.company)}` : ""}<small>${esc(v.block)}-${esc(v.flat)} · ${gt("since", { t: fmtTime(v.in_at) })}${v.over ? ` · <b class="red">⏰ ${gt("over")}</b>` : ""}${v.vehicle ? ` · 🚗 ${esc(v.vehicle)}` : ""}</small></div>
@@ -106,6 +113,7 @@ function drawGate() {
         <button class="gAct out" onclick="gStaffOut('${v.staff_id}')">🚪 ${gt("out")}</button></div></div>`).join("") || `<p class="gNone">${gt("noneIn")}</p>`}`;
   gTicks();
 }
+async function gMoveDone(id) { const { error } = await sb.rpc("res_move_guard_done", { p_id: id }); if (error) return toast(gErr(error), "err"); toast(gt("mvDoneOk")); await refreshGate(); drawGate(); }
 function gCard(v, cfg) {
   const who = esc(v.name || v.company || G_KTXT(v.kind)), sub = `${esc(v.block)}-${esc(v.flat)}${v.company && v.name ? " · " + esc(v.company) : ""}${v.vehicle ? " · 🚗 " + esc(v.vehicle) : ""}`;
   let body = "";

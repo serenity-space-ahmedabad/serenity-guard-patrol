@@ -58,9 +58,10 @@ check("report: same mobile on G-502 listed", any("same mobile" in i for i in iss
 check("report summary", rep["summary"]["joined"] == 5 and rep["summary"]["not_joined"] == 2 and rep["summary"]["units_total"] == 461, rep["summary"])
 n0 = o1("select count(*) from res_people"); r2 = o1("select res_merge_run()")
 check("merge is safe to run again (no duplicates)", o1("select count(*) from res_people") == n0 and r2["statement_owners_added"] == 0, r2)
-# sign-up after the merge links automatically
+# a sign-up after the merge is NOT linked to the statement owner by name alone (the committee confirms it in part b)
 owner("insert into ev_profiles(user_id,name,mobile,block,flat) values (%s,'Asha Patel','9824066666','A','101')", ASHA)
-check("new sign-up with the statement owner's name joins that owner", o1("select status||'|'||coalesce(user_id::text,'') from res_people where block='A' and flat='101'") == f"active|{ASHA}" and o1("select count(*) from res_people where block='A' and flat='101'") == 1)
+check("new sign-up is added with role to confirm; statement owner stays not yet joined",
+      o1("select role is null and status = 'active' from res_people where user_id=%s", ASHA) and o1("select status from res_people where block='A' and flat='101' and user_id is null") == "not_joined")
 lk = [x for x in one(COMM, "select res_admin_flat('E-903')")["people"] if x["user_id"] == BIREN][0]["links"]
 check("linked modules on the profile (login, dues, gate is tenant's)", lk.get("login") and lk.get("dues") == 1, lk)
 # committee screens

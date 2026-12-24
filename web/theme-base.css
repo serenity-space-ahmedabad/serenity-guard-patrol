@@ -174,3 +174,13 @@ html[data-theme="dark"] .chip.info { background:rgba(96,165,250,.18); color:#bfd
 .rslinks { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
 .skel { background:linear-gradient(90deg, rgba(148,163,184,.15), rgba(148,163,184,.3), rgba(148,163,184,.15)); background-size:200% 100%; animation:skel 1.2s infinite; border-radius:10px; height:16px; margin:8px 0; }
 @keyframes skel { to { background-position:-200% 0; } }
+
+/* status chips with fixed colours (app standard): green done/approved · amber pending · red rejected/overdue · grey cancelled · blue info */
+.st { display:inline-block; padding:2px 10px; border-radius:99px; font-size:12.5px; font-weight:700; line-height:1.6; vertical-align:middle; border:1px solid transparent; }
+.st.ok { background:#dcfce7; color:#14532d; border-color:#86efac; } .st.pend { background:#fef3c7; color:#78350f; border-color:#fcd34d; }
+.st.bad { background:#fee2e2; color:#7f1d1d; border-color:#fca5a5; } .st.off { background:#f1f5f9; color:#334155; border-color:#cbd5e1; } .st.info { background:#dbeafe; color:#1e3a8a; border-color:#93c5fd; }
+html[data-theme="dark"] .st.ok { background:rgba(34,197,94,.18); color:#bbf7d0; border-color:rgba(74,222,128,.35); }
+html[data-theme="dark"] .st.pend { background:rgba(245,158,11,.18); color:#fde68a; border-color:rgba(251,191,36,.35); }
+html[data-theme="dark"] .st.bad { background:rgba(239,68,68,.2); color:#fecaca; border-color:rgba(248,113,113,.35); }
+html[data-theme="dark"] .st.off { background:rgba(148,163,184,.16); color:#e2e8f0; border-color:rgba(148,163,184,.35); }
+html[data-theme="dark"] .st.info { background:rgba(59,130,246,.2); color:#bfdbfe; border-color:rgba(96,165,250,.35); }
