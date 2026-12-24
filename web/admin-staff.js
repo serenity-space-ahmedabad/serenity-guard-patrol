@@ -209,7 +209,8 @@ async function staSet(b) {
 // ---------- module switches (super admin) ----------
 const MODS_INFO = { gate: ["🚪 Gate", "Visitors, passes, daily help alerts in the residents' app. The guard app keeps working."], accounts: ["📊 Society budget", "Budget and the member's own dues in the residents' app."],
   evc: ["🔌 EV charging", "EV charger registration in Applications."], venue: ["🏛️ Hall booking", "Hall and common-area booking in Applications."], noc: ["📄 NOC", "NOC for sale / rent in Applications."],
-  residents: ["🏠 Residents core", "Flats & residents records (committee screens now; resident profile, joining and the new app shell come next)."],
+  residents: ["🏠 Residents core", "My flat: joining a flat, approving family / tenants, move-in / move-out (pilot flats)."],
+  shell: ["📱 App layout", "New home for pilot flats: bottom bar (Home · Gate · Pay · Bookings · More), Needs-you card, notification inbox, profile. Other residents keep today's home."],
   notices: ["📨 Notices", "Notices from the committee in the app, replies, and facilities on hold (hall, EV, meal pass, gym)."],
   staff: ["🧹 Daily help & services", "Directory, rates, ratings and attendance of maids, cooks, electricians, plumbers…"] };
 VIEWS.modules = async (m) => {
@@ -218,8 +219,28 @@ VIEWS.modules = async (m) => {
     <table class="btable"><thead><tr><th>Module</th><th>What residents get</th><th>Status</th><th>Last changed</th><th></th></tr></thead><tbody>
     ${list.map((x) => `<tr><td><b>${MODS_INFO[x.key]?.[0] || esc(x.key)}</b></td><td class="muted">${MODS_INFO[x.key]?.[1] || ""}</td><td>${x.enabled ? '<span class="chip approved">On</span>' : '<span class="chip rejected">Off</span>'}</td>
       <td class="muted">${x.updated_by_name ? `${esc(x.updated_by_name)} · ${fmtDateTime(x.updated_at)}` : "–"}</td>
-      <td><button class="btn ${x.enabled ? "s" : "g"} xs" onclick="modSet('${x.key}',${!x.enabled},this)">${x.enabled ? "Turn off" : "Turn on"}</button></td></tr>`).join("")}</tbody></table></div>`;
+      <td><button class="btn ${x.enabled ? "s" : "g"} xs" onclick="modSet('${x.key}',${!x.enabled},this)">${x.enabled ? "Turn off" : "Turn on"}</button></td></tr>`).join("")}</tbody></table></div>
+    <div class="card" id="shCfg"></div>`;
+  shCfgDraw();
 };
+// 📱 App layout: which flats get it, and how long the notification inbox keeps messages
+async function shCfgDraw() {
+  const el = document.getElementById("shCfg"); if (!el) return;
+  let c; try { c = await q(sb.rpc("shell_admin_cfg")); } catch (_) { el.remove(); return; }
+  el.innerHTML = `<h3>📱 App layout – pilot and inbox ${staInfo("Only these flats get the new layout when the App layout switch is on. Everyone else keeps today's home screen.")}</h3><div id="shTop"></div>
+    <div class="row" style="gap:10px;flex-wrap:wrap"><div data-f style="flex:1;min-width:220px"><label for="shPi">Pilot flats <span class="req">*</span></label><input id="shPi" value="${esc((c.pilot_flats || []).join(", "))}" placeholder="E-903, A-101"></div>
+      <div data-f><label for="shDy">Keep notifications (days) <span class="req">*</span> ${staInfo("Messages older than this are deleted from residents' inboxes every night.")}</label><input id="shDy" type="number" min="7" max="730" value="${c.retention_days}" style="max-width:120px"></div></div>
+    <button class="btn" style="margin-top:10px" onclick="shCfgSave()">Save</button>`;
+}
+async function shCfgSave() {
+  const pi = document.getElementById("shPi").value.split(/[,\s]+/).map((x) => x.trim().toUpperCase()).filter(Boolean), dy = Number(document.getElementById("shDy").value), bad = [];
+  ["shPi", "shDy"].forEach((x) => rsErr(x, ""));
+  if (!pi.length || pi.some((x) => !/^[A-Z]+-\d+$/.test(x))) { rsErr("shPi", "Write flats like E-903, A-101 or SHOP-5, separated by commas."); bad.push("shPi"); }
+  if (!Number.isInteger(dy) || dy < 7 || dy > 730) { rsErr("shDy", "Enter a number of days from 7 to 730."); bad.push("shDy"); }
+  if (!rsTop("shTop", bad)) return;
+  try { await q(sb.rpc("shell_settings", { p: { pilot_flats: pi, retention_days: dy } })); } catch (e) { const f = { shPilot: "shPi", shDays: "shDy" }[e?.hint]; if (f) { rsErr(f, e.message); rsTop("shTop", [f]); } return; }
+  toast("Saved ✓"); shCfgDraw();
+}
 async function modSet(k, on, b) {
   if (!on && !confirm(`Turn off ${MODS_INFO[k]?.[0] || k} for residents? Their tile and screens disappear until you turn it on again. Data is kept.`)) return;
   b.disabled = true; try { await q(sb.rpc("app_module_set", { p_key: k, p_on: on })); toast(on ? "Turned on ✓" : "Turned off"); } finally { b.disabled = false; }

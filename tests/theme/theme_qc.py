@@ -70,10 +70,10 @@ with sync_playwright() as p:
             check(f"{THEME} {tag} res: theme button switches and remembers", flip[0] != THEME and flip[1] == flip[0], flip)
             pr.reload(); time.sleep(2.5); check(f"{THEME} {tag} res: choice kept after reload", pr.evaluate("document.documentElement.dataset.theme") == flip[0])
             pr.click("#thmBtn"); time.sleep(0.3)
-            check(f"{THEME} {tag} res home: big number shows total due", pr.evaluate("(()=>{const v=document.querySelector('.bignum .v');return !!v && v.textContent.replace(/[^0-9]/g,'')===String(dueTotal())})()"))
+            check(f"{THEME} {tag} res home: amount due shown (big number, or Needs-you line in the new layout)", pr.evaluate("(()=>{if(typeof Shell!=='undefined'&&Shell.on()){return dueTotal()===0||document.body.innerText.includes(dueTotal().toLocaleString('en-IN'))}const v=document.querySelector('.bignum .v');return !!v && v.textContent.replace(/[^0-9]/g,'')===String(dueTotal())})()"))
             check(f"{THEME} {tag} res home: pilot tiles visible (incl. Applications)", pr.evaluate("['openApp(\\'acc\\')','openApp(\\'apps\\')','openApp(\\'gate\\')'].every(s=>[...document.querySelectorAll('.tile')].some(t=>(t.getAttribute('onclick')||'').includes(s)))"))
-            pr.evaluate("toggleLang()"); time.sleep(0.8); check(f"{THEME} {tag} res home gu: Gujarati big number label", "ભરવાનું બાકી" in pr.inner_text("body")); scan(pr, f"{THEME} {tag} res home gu"); pr.evaluate("toggleLang()")
-            for a, tb in [("events", "sports"), ("events", "culture"), ("events", "mine"), ("events", "sched"), ("events", "dates"), ("meal", None), ("gate", None), ("acc", None), ("apps", None), ("noc", None), ("evc", None), ("vb", None), ("score", None), ("notices", None), ("staff", None), ("myflat", None)]:
+            pr.evaluate("toggleLang()"); time.sleep(0.8); check(f"{THEME} {tag} res home gu: Gujarati amount label", any(w in pr.inner_text("body") for w in ["ભરવાનું બાકી", "ભરવાના બાકી"])); scan(pr, f"{THEME} {tag} res home gu"); pr.evaluate("toggleLang()")
+            for a, tb in [("events", "sports"), ("events", "culture"), ("events", "mine"), ("events", "sched"), ("events", "dates"), ("meal", None), ("gate", None), ("acc", None), ("apps", None), ("noc", None), ("evc", None), ("vb", None), ("score", None), ("notices", None), ("staff", None), ("myflat", None), ("pay", None), ("bookings", None), ("more", None), ("inbox", None), ("profile", None)]:
                 pr.evaluate(f"openApp('{a}'{',' + repr(tb) if tb else ''})"); time.sleep(0.5)
                 if tb: pr.evaluate(f"go('{tb}')")
                 scan(pr, f"{THEME} {tag} res {a}{'-'+tb if tb else ''}", shot=(tag == 'm'))
