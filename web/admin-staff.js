@@ -209,6 +209,8 @@ async function staSet(b) {
 // ---------- module switches (super admin) ----------
 const MODS_INFO = { gate: ["🚪 Gate", "Visitors, passes, daily help alerts in the residents' app. The guard app keeps working."], accounts: ["📊 Society budget", "Budget and the member's own dues in the residents' app."],
   evc: ["🔌 EV charging", "EV charger registration in Applications."], venue: ["🏛️ Hall booking", "Hall and common-area booking in Applications."], noc: ["📄 NOC", "NOC for sale / rent in Applications."],
+  residents: ["🏠 Residents core", "Flats & residents records (committee screens now; resident profile, joining and the new app shell come next)."],
+  notices: ["📨 Notices", "Notices from the committee in the app, replies, and facilities on hold (hall, EV, meal pass, gym)."],
   staff: ["🧹 Daily help & services", "Directory, rates, ratings and attendance of maids, cooks, electricians, plumbers…"] };
 VIEWS.modules = async (m) => {
   const list = await q(sb.rpc("app_modules_list"));

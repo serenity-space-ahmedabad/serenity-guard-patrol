@@ -277,8 +277,8 @@ function adminLogin(msg) {
 
 // ---------------- Shell ----------------
 // Three sections, each with its own tabs
-const ALL_MODS = ["patrol", "solar", "plant", "housekeeping", "billing", "events", "scoring", "mealpass", "venue", "noc", "staff"];
-const MOD_LABEL = { staff: "🧹 Daily help", gate: "🚪 Gate & visitors", patrol: "🛡️ Guard Patrol", solar: "☀️ Solar", plant: "🔧 Water Plant", housekeeping: "🧹 Housekeeping", billing: "🧾 Billing", events: "🏆 Events", scoring: "🥇 Scoring", mealpass: "🍽️ Meal Pass", venue: "🏛️ Hall booking", noc: "📄 NOC" };
+const ALL_MODS = ["patrol", "solar", "plant", "housekeeping", "billing", "events", "scoring", "mealpass", "venue", "noc", "staff", "notices", "residents"];
+const MOD_LABEL = { residents: "🏠 Flats & residents", notices: "📨 Notices", staff: "🧹 Daily help", gate: "🚪 Gate & visitors", patrol: "🛡️ Guard Patrol", solar: "☀️ Solar", plant: "🔧 Water Plant", housekeeping: "🧹 Housekeeping", billing: "🧾 Billing", events: "🏆 Events", scoring: "🥇 Scoring", mealpass: "🍽️ Meal Pass", venue: "🏛️ Hall booking", noc: "📄 NOC" };
 let MYROLE = null;
 // see = edit or view-only access; edit = may change things
 const canMod = (m) => !m || (m === "super" ? MYROLE?.is_super : (MYROLE?.is_super || String(m).split("|").some((x) => (MYROLE?.modules || []).includes(x) || (MYROLE?.view_modules || []).includes(x))));
@@ -308,6 +308,8 @@ function roHide(root) {
 new MutationObserver((ms) => { if (RO) ms.forEach((m) => m.addedNodes.forEach((n) => n.nodeType === 1 && roHide(n.parentElement || n))); }).observe(document.documentElement, { childList: true, subtree: true });
 const SECTIONS_ALL = [
   { k: "acc", mod: "super", label: "📊 Accounts", tabs: [["accDash","✨ Dashboard"],["accBudget","🧮 Budget"],["accIncome","🔮 Income & what-if"],["accActuals","✍️ Actuals"],["accVouchers","🧾 Vouchers"],["accBank","🏦 Bank"],["accBooks","📒 Books"],["accMembers","👥 Member dues"],["accFunds","💎 FDs & funds"],["accAsk","🤖 Ask AI"],["accSettings","⚙️ Settings"]] },
+  { k: "residents", mod: "residents", label: "🏠 Flats & residents", tabs: [["rsFlats","🏠 Flats"],["rsTen","📄 Rent agreements"],["rsVeh","🚗 Vehicles"],["rsMerge","🔗 Merge report"]] },
+  { k: "notices", mod: "notices", label: "📨 Notices", tabs: [["ntcDash","📊 Dashboard"],["ntcNew","➕ New notice"],["ntcList","📤 Outward register"],["ntcIn","📥 Inward register"],["ntcHolds","⛔ On hold"],["ntcFlat","🏠 Flat history"],["ntcSet","⚙️ Settings"]] },
   { k: "staff", mod: "staff", label: "🧹 Daily help & services", tabs: [["stfDir","📋 Directory & approvals"],["stfFlats","🏠 Flats & amounts"],["stfAtt","📅 Attendance"],["stfRev","⭐ Ratings"],["stfSet","⚙️ Settings"]] },
   { k: "apps", mod: "super|venue|noc", label: "📝 Applications", tabs: [["nocApps","📄 NOC","noc"],["vbDash","🏛️ Hall – board","venue"],["vbApps","🏛️ Hall – applications","venue"],
       ["evcDash","🔌 EV – dashboard","super"],["evcApps","🔌 EV – applications","super"],["appReg","📒 Inward / outward register","super|venue|noc"],
@@ -1045,5 +1047,7 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 <script src="scoring.js"></script>
 <script src="admin-score.js"></script>
 <script src="admin-staff.js"></script>
+<script src="admin-notices.js"></script>
+<script src="admin-residents.js"></script>
 </body>
 </html>

@@ -264,6 +264,29 @@ const AppPrint = (() => {
     return pages.map((p) => `<section class="prt-page pcompact">${p}${ft}</section>`);
   }
 
+  // ---------- committee notice (one A4 page with an acknowledgement slip) ----------
+  const NFAC = { hall: ["Hall / common-area booking", "હૉલ / કોમન એરિયા બુકિંગ"], evc: ["EV charger registration", "EV ચાર્જર નોંધણી"], meal: ["Event meal passes", "કાર્યક્રમના મીલ પાસ"], gym: ["Gym access", "જિમ"] };
+  function noticePages(r, lh) {
+    const gu = r.lang === "gu", L = (en, g) => (gu ? g : en), sg = r.signatories || [];
+    const body = e(r.body).split(/\n{2,}/).map((p) => `<p class="pp">${p.replace(/\n/g, "<br>")}</p>`).join("");
+    const unit = `${e(r.block)}-${e(r.flat)}`;
+    return [`<section class="prt-page pnotice">${head(lh, gu ? lh.name_gu || lh.name : lh.name, gu ? lh.name : lh.name_gu, L("Registered under the Gujarat Co-operative Societies Act, 1961", "ગુજરાત સહકારી મંડળી અધિનિયમ, 1961 હેઠળ નોંધાયેલ"), L("Reg. No.", "નોંધણી નં."))}
+      ${nos([[L("Outward No.", "જાવક નં."), r.out_no], [L("Date", "તારીખ"), fd(r.created_at)], [L("Flat", "ફ્લેટ"), unit]])}
+      <div class="pto"><b>${L("To", "પ્રતિ")}:</b> ${e(r.owner_name || "")}${r.to_tenant ? ` <span class="pmut">(${L("and the occupant / tenant", "અને રહેનાર / ભાડૂઆત")})</span>` : ""}<br>${L("Flat", "ફ્લેટ")} ${unit}, ${e(lh.name)}</div>
+      <div class="psubj"><b>${L("Subject", "વિષય")}:</b> ${e(r.subject)}</div>
+      ${body}
+      ${(r.facilities || []).length ? `<div class="pfac"><b>${L("Facilities that may be restricted", "બંધ થઈ શકે તેવી સુવિધાઓ")}:</b> ${r.facilities.map((k) => e((NFAC[k] || [k, k])[gu ? 1 : 0])).join(", ")}.<br><span class="pmut">${L("Essential services – water, electricity, lift, security and garbage collection – are never stopped.", "પાણી, વીજળી, લિફ્ટ, સુરક્ષા અને કચરાનો નિકાલ જેવી આવશ્યક સેવાઓ ક્યારેય બંધ થતી નથી.")}</span></div>` : ""}
+      ${r.reply_by ? `<p class="pp"><b>${L("Reply / pay by", "જવાબ / ચુકવણીની છેલ્લી તારીખ")}: ${fd(r.reply_by)}</b></p>` : ""}
+      <p class="pp">${L("For the Managing Committee", "મેનેજિંગ કમિટી વતી")}</p>
+      ${sigs(sg.map((x) => `${e(x.name)}<br><span class="pmut">${e(gu ? x.role_gu || x.role : x.role)}</span>`))}<div class="pseal">(${L("Society seal", "સોસાયટીની સીલ")})</div>
+      <div class="pcut">✂ ${L("cut here and return to the society office", "અહીંથી કાપીને સોસાયટી ઑફિસમાં પરત આપવું")}</div>
+      <div class="pack"><div class="packt">${L("ACKNOWLEDGEMENT", "પહોંચ")}</div>
+        <p class="pp">${L(`I have received notice <b>${e(r.out_no)}</b> dated ${fd(r.created_at)} for Flat <b>${unit}</b>.`, `ફ્લેટ <b>${unit}</b> માટે તારીખ ${fd(r.created_at)} ની નોટિસ <b>${e(r.out_no)}</b> મને મળી છે.`)}</p>
+        ${tbl([row(L("Name", "નામ"), ""), row(L("Relation to the flat (owner / tenant / family)", "ફ્લેટ સાથેનો સંબંધ (માલિક / ભાડૂઆત / પરિવાર)"), ""), row(L("Date & time received", "મળ્યાની તારીખ અને સમય"), ""), row(L("Signature", "સહી"), "")])}
+        <div class="pmut">${L("Delivered by", "પહોંચાડનાર")}: <span class="pline" style="min-width:40%"></span></div></div>
+      ${foot(`${L("Notice", "નોટિસ")} ${e(r.out_no)} · ${L("Printed on", "છાપ્યા તારીખ")} ${fd(new Date().toISOString())}`)}</section>`];
+  }
+
   // ---------- preview & print ----------
   const CSS = `#prtOv{position:fixed;inset:0;z-index:9999;background:#e5e7eb;overflow:auto;-webkit-overflow-scrolling:touch;color:#111}
   #prtOv .prt-bar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:#0f172a;color:#fff;font:600 14px system-ui,sans-serif}
@@ -293,6 +316,9 @@ const AppPrint = (() => {
   #prtOv .psigs{display:flex;gap:18px;margin-top:30px}#prtOv .psigs>div{flex:1;text-align:center;font-weight:700;font-size:9.5pt}#prtOv .psl{border-top:1.3px solid #374151;margin-bottom:3px}
   #prtOv .pseal{text-align:center;color:#6b7280!important;font-size:9pt;margin-top:12px}#prtOv .pcomm{text-align:center;font-weight:800;color:#1f3864!important;margin-top:4px;border-top:2px solid #1f3864;padding-top:4px}
   #prtOv .prej{margin:14px 0;text-align:center;font-size:15pt;font-weight:900;color:#b91c1c!important;border:2.5px solid #b91c1c;padding:8px}
+  #prtOv .pnotice{font-size:10.4pt}#prtOv .pto{margin:8px 0 4px}#prtOv .psubj{margin:6px 0 8px;padding:5px 8px;border-left:3px solid #1f3864;background:#f3f4f6!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #prtOv .pfac{margin:6px 0;padding:6px 8px;border:1px dashed #9ca3af}#prtOv .pcut{margin:16px 0 6px;border-top:1.5px dashed #6b7280;padding-top:3px;text-align:center;font-size:8.5pt;color:#6b7280!important}
+  #prtOv .pack{font-size:9.6pt}#prtOv .packt{font-weight:800;text-align:center;color:#1f3864!important;letter-spacing:.5px}#prtOv .pack table.pt td{height:15px}
   #prtOv .pft{position:absolute;left:14mm;right:14mm;bottom:7mm;border-top:1px solid #d1d5db;padding-top:3px;font-size:8pt;color:#6b7280!important;text-align:center}
   #prtOv .pcompact{font-size:9.6pt;line-height:1.32;padding-top:10mm}#prtOv .pcompact table.pt th,#prtOv .pcompact table.pt td{padding:2.5px 6px;font-size:9.3pt}
   #prtOv .pcompact .pband{margin:7px 0 4px;padding:3px 8px;font-size:9.8pt}#prtOv .pcompact .pp{margin:3px 0}#prtOv .pcompact .psigs{margin-top:22px}
@@ -303,21 +329,22 @@ const AppPrint = (() => {
   function fit() { const d = document.querySelector("#prtOv .prt-doc"); if (!d) return; const w = Math.min(1, (innerWidth - 12) / 794); d.style.zoom = w < 1 ? String(w) : ""; }
   function draw() {
     const s = state; if (!s) return;
-    const pages = s.kind === "noc" ? ["en", "hi", "gu"].filter((l) => s.langs[l]).flatMap((l) => nocPages(s.r, s.lh, l, s.validity)) : s.kind === "hall" ? hallPages(s.r, s.lh) : evPages(s.r, s.lh);
+    const pages = s.kind === "noc" ? ["en", "hi", "gu"].filter((l) => s.langs[l]).flatMap((l) => nocPages(s.r, s.lh, l, s.validity)) : s.kind === "hall" ? hallPages(s.r, s.lh) : s.kind === "notice" ? (Array.isArray(s.r) ? s.r : [s.r]).flatMap((x) => noticePages(x, s.lh)) : evPages(s.r, s.lh);
     document.querySelector("#prtOv .prt-doc").innerHTML = pages.join("") || `<p style="text-align:center;padding:40px;font:600 15px system-ui">Choose at least one language.</p>`;
     fit();
   }
   function open(kind, r, lh, extra = {}) {
     close();
     if (!document.getElementById("prtCss")) { const st = document.createElement("style"); st.id = "prtCss"; st.textContent = CSS; document.head.appendChild(st); }
-    state = { kind, r, lh, langs: extra.langs || { en: true, hi: true, gu: true }, validity: extra.validity };
+    state = { kind, r: kind === "notice" && r.list ? r.list : r, lh, langs: extra.langs || { en: true, hi: true, gu: true }, validity: extra.validity };
     const ov = document.createElement("div"); ov.id = "prtOv"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Print preview");
-    const name = kind === "noc" ? "NOC" : kind === "hall" ? "Hall booking" : "EV charging";
-    ov.innerHTML = `<div class="prt-bar"><b>🖨️ ${name} · ${e(r.outward_no || r.inward_no || "")}</b>
+    const name = kind === "noc" ? "NOC" : kind === "hall" ? "Hall booking" : kind === "notice" ? "Notice" : "EV charging";
+    if (kind === "notice" && Array.isArray(r)) r = { outward_no: r.length === 1 ? r[0].out_no : `${r.length} notices`, list: r };
+    ov.innerHTML = `<div class="prt-bar"><b>🖨️ ${name} · ${e(r.outward_no || r.out_no || r.inward_no || "")}</b>
       ${kind === "noc" ? ["en", "hi", "gu"].map((l) => `<label><input type="checkbox" ${state.langs[l] ? "checked" : ""} onchange="AppPrint.lang('${l}',this.checked)"> ${{ en: "English", hi: "हिंदी", gu: "ગુજરાતી" }[l]}</label>`).join("") : ""}
       <button class="go" onclick="AppPrint.print()">🖨️ Print / Save as PDF</button><button onclick="AppPrint.close()">✕ Close</button></div><div class="prt-doc"></div>`;
     document.body.appendChild(ov); document.body.style.overflow = "hidden";
-    oldTitle = document.title; document.title = `${name} ${String(r.outward_no || r.inward_no || "").replace(/\//g, "-")}`.trim();
+    oldTitle = document.title; document.title = `${name} ${String(r.outward_no || r.out_no || r.inward_no || "").replace(/\//g, "-")}`.trim();
     addEventListener("resize", fit); draw();
   }
   function close() { const o = document.getElementById("prtOv"); if (o) { o.remove(); document.body.style.overflow = ""; if (oldTitle) document.title = oldTitle; } removeEventListener("resize", fit); state = null; }
@@ -325,8 +352,9 @@ const AppPrint = (() => {
     noc: async (r, extra = {}) => open("noc", r, await letterhead(extra.letterhead), extra),
     hall: async (r, extra = {}) => open("hall", r, await letterhead(extra.letterhead), extra),
     ev: async (r, extra = {}) => open("ev", r, await letterhead(extra.letterhead), extra),
+    notice: async (r, extra = {}) => open("notice", r, await letterhead(extra.letterhead), extra),
     lang: (l, on) => { if (state) { state.langs[l] = on; draw(); } },
     print: () => { const d = document.querySelector("#prtOv .prt-doc"); if (d) d.style.zoom = ""; setTimeout(() => { window.print(); fit(); }, 50); },
-    close, pagesFor: { noc: nocPages, hall: hallPages, ev: evPages },
+    close, pagesFor: { noc: nocPages, hall: hallPages, ev: evPages, notice: noticePages },
   };
 })();

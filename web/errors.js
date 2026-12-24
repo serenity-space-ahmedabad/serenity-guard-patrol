@@ -4,6 +4,7 @@
 (function () {
   const X = {
     en: {
+      facBlocked: "{0} is on hold for flat {1} by the managing committee under notice {2} (since {3}). Please see the notice in 📨 Notices or contact the committee; it is restored once the matter is resolved.",
       login: "Please log in again to register.",
       notAvail: "This event is not open for registration any more.",
       closed: "Registration for this event is closed.",
@@ -48,6 +49,7 @@
       generic: "Something went wrong: {0}",
     },
     gu: {
+      facBlocked: "મેનેજિંગ કમિટીએ નોટિસ {2} હેઠળ ફ્લેટ {1} માટે {4} {3} થી બંધ રાખેલ છે. કૃપા કરીને 📨 નોટિસમાં જુઓ અથવા કમિટીનો સંપર્ક કરો; બાબત ઉકેલાય ત્યારે ફરી શરૂ થશે.",
       login: "રજીસ્ટર કરવા ફરી લૉગ ઇન કરો.",
       notAvail: "આ કાર્યક્રમનું રજીસ્ટ્રેશન હવે ખુલ્લું નથી.",
       closed: "આ કાર્યક્રમનું રજીસ્ટ્રેશન બંધ થઈ ગયું છે.",
