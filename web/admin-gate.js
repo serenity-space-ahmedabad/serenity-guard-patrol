@@ -8,7 +8,7 @@ const gaSince = (d) => { const m = Math.round((Date.now() - new Date(d)) / 60000
 let GA_PH = {};
 async function gaPhotos(root) {
   for (const el of root.querySelectorAll("[data-gph]")) {
-    const p = el.dataset.gph; if (!GA_PH[p]) { const { data } = await sb.storage.from("gate").createSignedUrl(p, 3600); GA_PH[p] = data?.signedUrl || ""; }
+    const p = el.dataset.gph; if (!GA_PH[p]) { GA_PH[p] = await UICam.sign(p); }
     if (GA_PH[p]) el.innerHTML = `<a href="${GA_PH[p]}" target="_blank" rel="noopener"><img src="${GA_PH[p]}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:8px"></a>`;
   }
 }

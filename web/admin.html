@@ -277,8 +277,8 @@ function adminLogin(msg) {
 
 // ---------------- Shell ----------------
 // Three sections, each with its own tabs
-const ALL_MODS = ["patrol", "solar", "plant", "housekeeping", "billing", "events", "scoring", "mealpass", "venue", "noc"];
-const MOD_LABEL = { gate: "🚪 Gate & visitors", patrol: "🛡️ Guard Patrol", solar: "☀️ Solar", plant: "🔧 Water Plant", housekeeping: "🧹 Housekeeping", billing: "🧾 Billing", events: "🏆 Events", scoring: "🥇 Scoring", mealpass: "🍽️ Meal Pass", venue: "🏛️ Hall booking", noc: "📄 NOC" };
+const ALL_MODS = ["patrol", "solar", "plant", "housekeeping", "billing", "events", "scoring", "mealpass", "venue", "noc", "staff"];
+const MOD_LABEL = { staff: "🧹 Daily help", gate: "🚪 Gate & visitors", patrol: "🛡️ Guard Patrol", solar: "☀️ Solar", plant: "🔧 Water Plant", housekeeping: "🧹 Housekeeping", billing: "🧾 Billing", events: "🏆 Events", scoring: "🥇 Scoring", mealpass: "🍽️ Meal Pass", venue: "🏛️ Hall booking", noc: "📄 NOC" };
 let MYROLE = null;
 // see = edit or view-only access; edit = may change things
 const canMod = (m) => !m || (m === "super" ? MYROLE?.is_super : (MYROLE?.is_super || String(m).split("|").some((x) => (MYROLE?.modules || []).includes(x) || (MYROLE?.view_modules || []).includes(x))));
@@ -308,6 +308,7 @@ function roHide(root) {
 new MutationObserver((ms) => { if (RO) ms.forEach((m) => m.addedNodes.forEach((n) => n.nodeType === 1 && roHide(n.parentElement || n))); }).observe(document.documentElement, { childList: true, subtree: true });
 const SECTIONS_ALL = [
   { k: "acc", mod: "super", label: "📊 Accounts", tabs: [["accDash","✨ Dashboard"],["accBudget","🧮 Budget"],["accIncome","🔮 Income & what-if"],["accActuals","✍️ Actuals"],["accVouchers","🧾 Vouchers"],["accBank","🏦 Bank"],["accBooks","📒 Books"],["accMembers","👥 Member dues"],["accFunds","💎 FDs & funds"],["accAsk","🤖 Ask AI"],["accSettings","⚙️ Settings"]] },
+  { k: "staff", mod: "staff", label: "🧹 Daily help & services", tabs: [["stfDir","📋 Directory & approvals"],["stfFlats","🏠 Flats & amounts"],["stfAtt","📅 Attendance"],["stfRev","⭐ Ratings"],["stfSet","⚙️ Settings"]] },
   { k: "apps", mod: "super|venue|noc", label: "📝 Applications", tabs: [["nocApps","📄 NOC","noc"],["vbDash","🏛️ Hall – board","venue"],["vbApps","🏛️ Hall – applications","venue"],
       ["evcDash","🔌 EV – dashboard","super"],["evcApps","🔌 EV – applications","super"],["appReg","📒 Inward / outward register","super|venue|noc"],
       ["nocSettings","⚙️ NOC settings","noc"],["vbSettings","⚙️ Hall settings & rules","venue"],["evcSettings","⚙️ EV settings & policy","super"]] },
@@ -321,7 +322,7 @@ const SECTIONS_ALL = [
   { k: "scoring", mod: "scoring|events", label: "🥇 Scoring", tabs: [["scLive","🥇 Live scoring"],["scSetup","⚙️ Scoring rules","events"]] },
   { k: "mealpass", mod: "mealpass", label: "🍽️ Meal Pass", tabs: [["mpHome","🏠 Overview"],["mpBook","📋 Bookings"],["mpPay","💳 Payments"],["mpCounter","📷 Food counter"],["mpReports","📊 Reports"],["mpEvents","⚙️ Events & menu"]] },
   { k: "settings", label: "⚙️ Settings", tabs: [["guards","Guards & logins","super"],["settings","Patrol rules","patrol"],["solarSettings","Solar rules","solar"],
-      ["plantSettings","Water plant rules","plant"],["hkSettings","Housekeeping rules","housekeeping"],["society","Society","super"],["admins","Committee admins & storage","super"]] },
+      ["plantSettings","Water plant rules","plant"],["hkSettings","Housekeeping rules","housekeeping"],["society","Society","super"],["modules","🔌 Modules on / off","super"],["admins","Committee admins & storage","super"]] },
 ];
 // what this admin may see: whole sections by module; settings tabs one by one
 const SECTIONS_FOR = () => SECTIONS_ALL.filter((x) => canMod(x.mod)).map((x) => ({ ...x, tabs: x.tabs.filter(([, , m]) => canMod(m)) })).filter((x) => x.tabs.length);
@@ -1043,5 +1044,6 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 <script src="admin-meal.js"></script>
 <script src="scoring.js"></script>
 <script src="admin-score.js"></script>
+<script src="admin-staff.js"></script>
 </body>
 </html>

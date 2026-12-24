@@ -1,6 +1,6 @@
 // Serenity Society Management — Gate for residents (tile in the residents' app)
 // Approve / deny visitors at the gate, pre-approve guests, deliveries, cabs and visiting help (6-digit code + QR),
-// manage daily help, see who came and went, and manage the members of the flat. MyGate-style, free.
+// manage daily help, see who came and went, and manage the members of the flat. like the big society apps, free.
 const Gate = (() => {
   Object.assign(TX.en, {
     tGate: "Gate", tGateSub: "Visitors, passes, daily help", gHome: "Gate", gHelp: "Daily help", gLog: "Activity", gFlat: "My flat",
@@ -17,7 +17,7 @@ const Gate = (() => {
     gWa: "Entry pass for Serenity Space, {f}: code {c}. {v}. Show this code at the main gate.", gWaStaff: "Your Serenity Space gate code: {c} ({f}). Show it at the gate every day.",
     gStaffNone: "No daily help added yet.", gAddStaff: "Add daily help", gFind: "Find by mobile or code", gFindBtn: "Find", gNotFound: "Not found – add as new",
     gLink: "Add to my flat", gKind: "Work", gRemove: "Remove from my flat", gSureRemove: "Remove {n} from your flat?", gInsideNow: "Inside now", gLastIn: "Last came {d}",
-    gDaysMonth: "{n} days this month", gStaffCode: "Gate code", gHouses: "works in {n} homes",
+    gDaysMonth: "{n} days this month", gStaffMore: "Services, rate & rating", gStaffCode: "Gate code", gHouses: "works in {n} homes",
     gNoLog: "No entries in the last 7 days.", gToday: "Today", gYesterday: "Yesterday", sInside: "INSIDE", sLeft: "LEFT", sWaiting: "WAITING", sApproved: "APPROVED", sDenied: "DENIED", sExpired: "NO ANSWER", sAt_gate: "AT GATE",
     vApp: "Allowed by {n}", vCall: "Allowed on phone", vPass: "Pre-approved", vStaff: "Daily help", vGuard: "By guard",
     gMembers: "Members on the app", gApprove: "Approve", gReject: "Reject", gRemoveM: "Remove", gYou: "you", gPendingM: "wants to join",
@@ -40,7 +40,7 @@ const Gate = (() => {
     gWa: "સેરેનિટી સ્પેસ, {f} માટે એન્ટ્રી પાસ: કોડ {c}. {v}. મુખ્ય ગેટ પર આ કોડ બતાવો.", gWaStaff: "તમારો સેરેનિટી સ્પેસ ગેટ કોડ: {c} ({f}). દરરોજ ગેટ પર બતાવો.",
     gStaffNone: "હજી કોઈ ઘરકામ સ્ટાફ ઉમેર્યો નથી.", gAddStaff: "ઘરકામ સ્ટાફ ઉમેરો", gFind: "મોબાઇલ અથવા કોડથી શોધો", gFindBtn: "શોધો", gNotFound: "મળ્યા નહીં – નવા ઉમેરો",
     gLink: "મારા ફ્લેટમાં ઉમેરો", gKind: "કામ", gRemove: "મારા ફ્લેટમાંથી કાઢો", gSureRemove: "{n} ને તમારા ફ્લેટમાંથી કાઢવા છે?", gInsideNow: "હમણાં અંદર", gLastIn: "છેલ્લે {d} આવ્યા",
-    gDaysMonth: "આ મહિને {n} દિવસ", gStaffCode: "ગેટ કોડ", gHouses: "{n} ઘરમાં કામ કરે છે",
+    gDaysMonth: "આ મહિને {n} દિવસ", gStaffMore: "સેવાઓ, દર અને રેટિંગ", gStaffCode: "ગેટ કોડ", gHouses: "{n} ઘરમાં કામ કરે છે",
     gNoLog: "છેલ્લા 7 દિવસમાં કોઈ એન્ટ્રી નથી.", gToday: "આજે", gYesterday: "ગઈકાલે", sInside: "અંદર", sLeft: "ગયા", sWaiting: "રાહમાં", sApproved: "મંજૂર", sDenied: "ના પાડી", sExpired: "જવાબ નહીં", sAt_gate: "ગેટ પર",
     vApp: "{n} એ મંજૂરી આપી", vCall: "ફોન પર મંજૂરી", vPass: "પહેલેથી મંજૂર", vStaff: "ઘરકામ સ્ટાફ", vGuard: "ગાર્ડ દ્વારા",
     gMembers: "એપ પરના સભ્યો", gApprove: "મંજૂર", gReject: "ના", gRemoveM: "કાઢો", gYou: "તમે", gPendingM: "જોડાવા માંગે છે",
@@ -88,7 +88,7 @@ const Gate = (() => {
   // visitor photos come from private storage – signed links, loaded after drawing
   async function photos() {
     for (const el of document.querySelectorAll("[data-ph]")) {
-      const p = el.dataset.ph; if (!PHOTOS[p]) { const { data } = await sb.storage.from("gate").createSignedUrl(p, 3600); PHOTOS[p] = data?.signedUrl || ""; }
+      const p = el.dataset.ph; if (!PHOTOS[p]) { PHOTOS[p] = await UICam.sign(p); }
       if (PHOTOS[p]) el.innerHTML = `<img src="${PHOTOS[p]}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`;
     }
   }
@@ -209,6 +209,7 @@ const Gate = (() => {
         <b>${esc(x.name)}</b> ${x.inside ? `<span class="chip ok">${t("gInsideNow")}</span>` : ""}<div class="muted">${esc(x.kind)} · ${t("gDaysMonth", { n: x.days })}${x.flats > 1 ? " · " + t("gHouses", { n: x.flats }) : ""}</div>
         <div class="muted">${x.last_in ? t("gLastIn", { d: fmtDT(x.last_in) }) : ""}</div><div class="muted">${t("gStaffCode")}: <b>${esc(x.code)}</b></div>
         <div class="g3" style="margin-top:6px">${x.mobile ? `<a class="btn s sm" href="tel:${esc(x.mobile)}">📞</a>` : ""}<a class="btn s sm" target="_blank" rel="noopener" href="https://wa.me/${x.mobile ? "91" + esc(String(x.mobile).replace(/\D/g, "").slice(-10)) : ""}?text=${encodeURIComponent(t("gWaStaff", { c: x.code, f: flatTxt() }))}">💬</a>
+          ${typeof Staff !== "undefined" && Staff.open() && Staff.byId(x.id) ? `<button class="btn s sm" onclick="Staff.profile('${x.id}')">⭐ ${t("gStaffMore")}</button>` : ""}
           <button class="btn s sm" style="color:var(--red)" onclick="Gate.removeStaff('${x.id}','${esc(x.name).replace(/'/g, "")}')">✖ ${t("gRemove")}</button></div></div></div>`).join("") : `<p class="muted">${t("gStaffNone")}</p>`}</div>
       ${D.cfg?.resident_can_add_staff !== false ? `<div class="card"><h2>➕ ${t("gAddStaff")}</h2><label>${t("gFind")}</label><div class="g2"><input id="gsQ" inputmode="tel" placeholder="98250 12345 / 123456"><button class="btn s" style="margin-top:0" onclick="Gate.findStaff()">${t("gFindBtn")}</button></div>
         <div id="gsRes"></div></div>` : ""}`;
@@ -220,6 +221,7 @@ const Gate = (() => {
     const r = document.getElementById("gsRes");
     r.innerHTML = data.found ? `<div class="gStaff" style="margin-top:10px">${ph({ kind: "staff", photo_path: data.photo_path }, 52)}<div style="flex:1"><b>${esc(data.name)}</b><div class="muted">${esc(data.kind)}</div>
         <button class="btn" onclick="Gate.linkStaff('${data.id}')">➕ ${t("gLink")}</button></div></div>`
+      : typeof Staff !== "undefined" && Staff.open() ? `<p class="info" style="margin-top:10px">${t("gNotFound")}</p><button class="btn" onclick="Staff.newP()">${t("stAddNew")}</button>`
       : `<p class="info" style="margin-top:10px">${t("gNotFound")}</p><label>${t("gName")}</label><input id="gsN"><label>${t("mobile")}</label><input id="gsM" type="tel" inputmode="tel" value="${isCode ? "" : esc(q)}">
          <label>${t("gKind")}</label><select id="gsK">${(D.cfg?.staff_kinds || ["Maid"]).map((k) => `<option>${esc(k)}</option>`).join("")}</select><button class="btn" onclick="Gate.addStaff()">➕ ${t("gAddStaff")}</button>`;
     photos();

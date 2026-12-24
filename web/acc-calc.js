@@ -1,5 +1,5 @@
 // Serenity Society Management — accounts maths shared by the admin board and the residents' summary.
-// Year model from acc_year(): budget per department and month, actuals (bills + entries + MyGate),
+// Year model from acc_year(): budget per department and month, actuals (bills + entries + billing platform),
 // year-end projection, smart alerts and the maintenance forecast / what-if.
 const ACC = (() => {
   const MON = ["Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar"];

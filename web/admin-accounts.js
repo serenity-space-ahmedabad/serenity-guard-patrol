@@ -52,7 +52,7 @@ function acDeptRow(r, e) {
   const p = r.budget ? Math.min(130, (r.ytdA / r.budget) * 100) : 0, should = (e / 12) * 100, over = r.kind === "expense" ? r.varc > Math.max(5000, r.budget * 0.05) : r.varc < -Math.max(5000, r.budget * 0.05);
   return `<div class="acdept"><div class="acdh"><span>${r.d.icon} <b>${esc(r.d.name)}</b></span><span class="${over ? "red" : ""}">${acK(r.ytdA)} / ${acK(r.budget)}</span></div>
     <div class="acbar ${r.kind}"><i class="${over ? "over" : ""}" style="width:${Math.min(100, p)}%"></i><b style="left:${should}%"></b></div>
-    <div class="acds">${r.src.bills ? `🧾 bills ${acK(r.src.bills)} · ` : ""}${r.src.mygate ? `📥 MyGate ${acK(r.src.mygate)} · ` : ""}${r.src.entry ? `✍️ entries ${acK(r.src.entry)} · ` : ""}year end ≈ <b>${acK(r.proj)}</b>${r.last ? ` · last year ${acK(r.last)}` : ""}</div></div>`;
+    <div class="acds">${r.src.bills ? `🧾 bills ${acK(r.src.bills)} · ` : ""}${r.src.mygate ? `📥 Statement ${acK(r.src.mygate)} · ` : ""}${r.src.entry ? `✍️ entries ${acK(r.src.entry)} · ` : ""}year end ≈ <b>${acK(r.proj)}</b>${r.last ? ` · last year ${acK(r.last)}` : ""}</div></div>`;
 }
 function acMaintCard(mt) {
   if (!mt.curYear) return `<p class="muted">Add flat and shop counts with today's rates in Settings to see the forecast.</p>`;
@@ -186,7 +186,7 @@ function acWhatIf() {
     ${(AC.Y.cfg.units || []).map((u) => { const r = Math.ceil((u.rate * (1 + p / 100)) / (AC.Y.cfg.round_to || 10)) * (AC.Y.cfg.round_to || 10); return `<tr><td>${esc(u.label)} × ${u.count}</td><td class="r">${acR(u.rate)}</td><td class="r"><b>${acR(r)}</b></td><td class="r">${acK(r * u.count * 12)}</td></tr>`; }).join("")}</tbody></table>`;
 }
 
-// ---------- actuals: entries + MyGate upload ----------
+// ---------- actuals: entries + statement upload ----------
 VIEWS.accActuals = async (m) => {
   const Y = await acLoad(true), s = Y.start;
   if (!AC.month) { const d = new Date(); AC.month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`; }
@@ -196,13 +196,13 @@ VIEWS.accActuals = async (m) => {
     q(sb.from("acc_maint_uploads").select("*").gte("month", months[0]).lte("month", months[11]).order("created_at", { ascending: false }))]);
   const dep = Object.fromEntries(Y.depts.map((d) => [d.id, d])), bills = Y.actuals.filter((a) => a.source === "bills" && a.month === AC.month);
   m.innerHTML = `${acFyPick("accActuals")}<div class="card"><div class="row"><div><label>Month</label><select onchange="AC.month=this.value;go('accActuals')">${months.map((x) => `<option value="${x}" ${x === AC.month ? "selected" : ""}>${new Date(x + "T00:00:00").toLocaleString("en-IN", { month: "long", year: "numeric" })}</option>`).join("")}</select></div>
-      <span style="flex:1"></span><button class="btn" onclick="acEntry('income')">➕ Income</button><button class="btn s" onclick="acEntry('expense')">➕ Expense (not billed)</button><button class="btn s" onclick="acUpload()">📥 Upload MyGate maintenance</button>${acAiOn() ? `<button class="btn s" onclick="acReadBill()">📷 Read a bill (AI)</button>` : ""}</div></div>
+      <span style="flex:1"></span><button class="btn" onclick="acEntry('income')">➕ Income</button><button class="btn s" onclick="acEntry('expense')">➕ Expense (not billed)</button><button class="btn s" onclick="acUpload()">📥 Upload maintenance statement</button>${acAiOn() ? `<button class="btn s" onclick="acReadBill()">📷 Read a bill (AI)</button>` : ""}</div></div>
     <div class="card"><h3>🧾 From billing (approved / paid) – counted automatically</h3>${bills.length ? `<table class="btable"><thead><tr><th>Department</th><th class="r">Amount</th></tr></thead><tbody>${bills.map((a) => `<tr><td>${dep[a.dept_id]?.icon || ""} ${esc(dep[a.dept_id]?.name || "")}</td><td class="r">${acR(a.amount)}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">No approved bills for this month. Link billing heads to departments in Settings.</p>`}</div>
     <div class="card"><h3>✍️ Entries this month</h3>${ent.length ? `<table class="btable"><thead><tr><th>Type</th><th>Department</th><th>Detail</th><th>Nature</th><th class="r">Amount</th><th></th></tr></thead><tbody>
       ${ent.map((a) => `<tr><td>${a.kind === "income" ? "💰 Income" : "💸 Expense"}</td><td>${dep[a.dept_id]?.icon || ""} ${esc(dep[a.dept_id]?.name || "")}</td><td>${esc(a.title || "")}${a.note ? `<br><span class="muted">${esc(a.note)}</span>` : ""}</td>
         <td>${a.nature ? AC_NAT[a.nature][0] : ""}</td><td class="r"><b>${acR(a.amount)}</b></td><td><button class="btn s xs" onclick="acDelEntry('${a.id}')">Delete</button></td></tr>`).join("")}</tbody></table>` : `<p class="muted">Nothing entered for this month yet.</p>`}</div>
-    <div class="card"><h3>📥 MyGate maintenance uploads</h3>${ups.length ? `<table class="btable"><thead><tr><th>Month</th><th>File</th><th class="r">Flats</th><th class="r">Billed</th><th class="r">Received</th><th class="r">Outstanding</th><th>Status</th></tr></thead><tbody>
-      ${ups.map((u) => `<tr><td>${new Date(u.month + "T00:00:00").toLocaleString("en-IN", { month: "short", year: "numeric" })}</td><td>${esc(u.file_name || "")}<br><span class="muted">${fmtDate(u.created_at)}</span></td><td class="r">${u.rows}</td><td class="r">${acR(u.billed)}</td><td class="r"><b>${acR(u.received)}</b></td><td class="r">${acR(u.outstanding)}</td><td>${u.replaced ? `<span class="chip">replaced</span>` : `<span class="chip" style="background:var(--gbg)">in use</span>`}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">No MyGate report uploaded yet. Upload the flat-wise maintenance / collection Excel each month.</p>`}</div>`;
+    <div class="card"><h3>📥 Maintenance statement uploads</h3>${ups.length ? `<table class="btable"><thead><tr><th>Month</th><th>File</th><th class="r">Flats</th><th class="r">Billed</th><th class="r">Received</th><th class="r">Outstanding</th><th>Status</th></tr></thead><tbody>
+      ${ups.map((u) => `<tr><td>${new Date(u.month + "T00:00:00").toLocaleString("en-IN", { month: "short", year: "numeric" })}</td><td>${esc(u.file_name || "")}<br><span class="muted">${fmtDate(u.created_at)}</span></td><td class="r">${u.rows}</td><td class="r">${acR(u.billed)}</td><td class="r"><b>${acR(u.received)}</b></td><td class="r">${acR(u.outstanding)}</td><td>${u.replaced ? `<span class="chip">replaced</span>` : `<span class="chip" style="background:var(--gbg)">in use</span>`}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">No maintenance statement uploaded yet. Upload the flat-wise maintenance / collection Excel each month.</p>`}</div>`;
 };
 function acEntry(kind, pre = {}) {
   const deps = AC.Y.depts.filter((d) => d.kind === kind && (kind === "expense" ? !d.maint : true));
@@ -222,9 +222,9 @@ async function acSaveEntry(kind) {
 }
 async function acDelEntry(id) { if (!confirm("Delete this entry?")) return; await q(sb.from("acc_actuals").delete().eq("id", id)); go("accActuals"); }
 
-// MyGate Excel: find the header row, guess the columns, let the committee confirm, then save flat-wise rows
+// billing platform Excel: find the header row, guess the columns, let the committee confirm, then save flat-wise rows
 function acUpload() {
-  acModal(`<h3>📥 Upload MyGate maintenance report</h3><p class="help">Download the flat-wise maintenance / collection report from MyGate (Excel or CSV) and choose it here. You can check which column is which before saving.</p>
+  acModal(`<h3>📥 Upload maintenance statement</h3><p class="help">Download the flat-wise maintenance / collection report from the billing platform (Excel or CSV) and choose it here. You can check which column is which before saving.</p>
     <label>Month</label><input type="month" id="auM" value="${AC.month.slice(0, 7)}"><label>File</label><input type="file" id="auF" accept=".xlsx,.xls,.csv" onchange="acParse(this.files[0])"><div id="auMap"></div>`);
 }
 async function acParse(f) {
@@ -278,7 +278,7 @@ function acPreview() {
     <div class="kpis"><div class="kpi"><div class="v">${rs.length}</div><div class="l">Units</div></div><div class="kpi"><div class="v">${acK(t("billed"))}</div><div class="l">Billed</div></div>
     <div class="kpi"><div class="v">${acK(t("received"))}</div><div class="l">Received</div></div><div class="kpi"><div class="v">${acK(t("outstanding"))}</div><div class="l">Outstanding (advances negative)</div></div></div>
     <table class="cmin"><thead><tr><th>Unit</th><th>Name</th><th class="r">Billed</th><th class="r">Received</th><th class="r">Outst.</th><th class="r">Days</th></tr></thead><tbody>${rs.slice(0, 5).map((r) => `<tr><td>${esc(r.block)}-${esc(r.flat)}</td><td>${esc(r.name)}</td><td class="r">${acR(r.billed)}</td><td class="r">${acR(r.received)}</td><td class="r">${acR(r.outstanding)}</td><td class="r">${r.overdue_days ?? "–"}</td></tr>`).join("")}</tbody></table>
-    <p class="help">Check the totals against the MyGate report before saving. Saving replaces this month's earlier upload.</p>`;
+    <p class="help">Check the totals against the platform's report before saving. Saving replaces this month's earlier upload.</p>`;
 }
 async function acSaveUpload() {
   const rs = acRowsMapped(); if (rs.errors.length) return toast(`${rs.errors.length} row(s) cannot be read – see the preview.`, "err"); if (!rs.length) return toast("No flat rows found – check the Flat / unit column.", "err");
@@ -357,7 +357,7 @@ function acDept(id, kind) {
   acModal(`<h3>${id ? "Edit" : "Add"} ${d.kind === "income" ? "income head" : "department"}</h3>
     <div class="fgrid"><div><label>Icon</label><input id="adI" value="${esc(d.icon)}" maxlength="4"></div><div><label>Name</label><input id="adN" value="${esc(d.name)}"></div></div>
     ${d.kind === "expense" ? `<label>Billing heads that count here</label><div class="acmonths">${window._acHeads.map((h) => `<button type="button" class="${(d.bill_head_ids || []).includes(h.id) ? "on" : ""}" data-h="${h.id}" onclick="this.classList.toggle('on')">${h.icon} ${esc(h.name)}</button>`).join("") || `<span class="muted">No billing heads yet.</span>`}</div>`
-      : `<label class="gchk"><input type="checkbox" id="adM" ${d.maint ? "checked" : ""}> Maintenance (used for the forecast and MyGate uploads)</label>`}
+      : `<label class="gchk"><input type="checkbox" id="adM" ${d.maint ? "checked" : ""}> Maintenance (used for the forecast and statement uploads)</label>`}
     <label class="gchk"><input type="checkbox" id="adA" ${d.active ? "checked" : ""}> Active</label>
     <div class="factions"><button class="btn" onclick="acSaveDept('${id || ""}','${d.kind}')">💾 Save</button><button class="btn s" onclick="this.closest('.modal').remove()">Cancel</button></div>`);
 }

@@ -183,3 +183,79 @@ const UITheme = {
   },
 };
 UITheme.sync();
+
+// ---------- app standards: ⓘ information on tricky fields, * on mandatory fields ----------
+// UIInfo.i("text") → a small ⓘ button; tapping it shows the explanation under the field (tap again or elsewhere to close).
+const UIInfo = {
+  i(text, title) {
+    const t = String(text || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    return `<button type="button" class="uii" aria-label="${title ? String(title).replace(/"/g, "") : "More information"}" aria-expanded="false" data-info="${t}" onclick="UIInfo.show(this,event)">ⓘ</button>`;
+  },
+  req: (label) => `<span class="req" title="Required" aria-label="required">*</span>`,
+  show(b, ev) {
+    ev?.stopPropagation();
+    const open = b.nextElementSibling?.classList?.contains("uiib");
+    document.querySelectorAll(".uiib").forEach((x) => { x.previousElementSibling?.setAttribute("aria-expanded", "false"); x.remove(); });
+    if (open) return;
+    const d = document.createElement("div"); d.className = "uiib"; d.setAttribute("role", "note"); d.textContent = b.dataset.info;
+    b.after(d); b.setAttribute("aria-expanded", "true");
+  },
+};
+document.addEventListener("click", (e) => { if (!e.target.closest?.(".uii,.uiib")) document.querySelectorAll(".uiib").forEach((x) => x.remove()); });
+
+// ---------- live camera capture + identity uploads (daily help) ----------
+// UICam.live(): opens the camera (no gallery), returns a JPEG Blob or null. Falls back to the phone's camera picker when the browser has no camera access.
+const UICam = {
+  shrink(file, max = 1100, q = 0.75) {
+    return new Promise(async (res) => {
+      try { const img = await createImageBitmap(file), s = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas");
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); c.toBlob((b) => res(b), "image/jpeg", q);
+      } catch (_) { res(null); }
+    });
+  },
+  live({ facing = "environment", title = "Take a live photo", cancel = "Cancel", shoot = "📸 Capture", noCam = "Camera not available – please allow camera access in the browser settings." } = {}) {
+    return new Promise(async (resolve) => {
+      if (!navigator.mediaDevices?.getUserMedia) return resolve(UICam._picker(facing));
+      let st;
+      try { st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 } }, audio: false }); }
+      catch (_) { alert(noCam); return resolve(null); }
+      const ov = document.createElement("div"); ov.className = "camov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", title);
+      ov.innerHTML = `<div class="camb"><b>${title}</b><video autoplay playsinline muted></video><div class="camr"><button type="button" class="btn s" data-x>${cancel}</button><button type="button" class="btn" data-s>${shoot}</button></div></div>`;
+      document.body.appendChild(ov); const v = ov.querySelector("video"); v.srcObject = st;
+      const done = (b) => { st.getTracks().forEach((t) => t.stop()); ov.remove(); resolve(b); };
+      ov.querySelector("[data-x]").onclick = () => done(null);
+      ov.querySelector("[data-s]").onclick = async () => {
+        if (!v.videoWidth) return; const c = document.createElement("canvas"), s = Math.min(1, 1100 / Math.max(v.videoWidth, v.videoHeight));
+        c.width = Math.round(v.videoWidth * s); c.height = Math.round(v.videoHeight * s); c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+        c.toBlob((b) => done(b), "image/jpeg", 0.78);
+      };
+    });
+  },
+  _picker(facing) {
+    return new Promise((resolve) => {
+      const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.setAttribute("capture", facing === "user" ? "user" : "environment");
+      i.onchange = async () => resolve(i.files?.[0] ? await UICam.shrink(i.files[0]) : null); i.click();
+    });
+  },
+  // uploads to the private "staff" store: kind = "photo" | "id"; returns the stored path
+  async upload(kind, blob, ext = "jpg") {
+    const { data: { user } } = await sb.auth.getUser(); if (!user) throw new Error("Please sign in again.");
+    const path = `${kind}/${user.id}/${crypto.randomUUID()}.${ext}`;
+    const { error } = await sb.storage.from("staff").upload(path, blob, { contentType: ext === "pdf" ? "application/pdf" : "image/jpeg" });
+    if (error) throw new Error("Upload failed – please check the internet and try again.");
+    return path;
+  },
+  // ID types with the number format each needs
+  ID_TYPES: [["aadhaar", "Aadhaar card", "આધાર કાર્ડ", /^[2-9][0-9]{11}$/, "12 digits, e.g. 2345 6789 0123", "12 અંક, દા.ત. 2345 6789 0123"],
+             ["voter", "Voter ID (EPIC)", "મતદાર ઓળખપત્ર", /^[A-Z]{3}[0-9]{7}$/, "3 letters + 7 digits, e.g. ABC1234567", "3 અક્ષર + 7 અંક, દા.ત. ABC1234567"],
+             ["dl", "Driving licence", "ડ્રાઇવિંગ લાઇસન્સ", /^[A-Z]{2}[0-9]{13}$/, "2 letters + 13 digits, e.g. GJ01 2019 0012345", "2 અક્ષર + 13 અંક, દા.ત. GJ01 2019 0012345"],
+             ["pan", "PAN card", "પાન કાર્ડ", /^[A-Z]{5}[0-9]{4}[A-Z]$/, "10 characters, e.g. ABCDE1234F", "10 અક્ષર, દા.ત. ABCDE1234F"],
+             ["passport", "Passport", "પાસપોર્ટ", /^[A-Z][0-9]{7}$/, "1 letter + 7 digits, e.g. K1234567", "1 અક્ષર + 7 અંક, દા.ત. K1234567"],
+             ["other", "Other government ID", "અન્ય સરકારી ઓળખપત્ર", /^[A-Z0-9]{6,20}$/, "6 to 20 letters or digits", "6 થી 20 અક્ષર કે અંક"]],
+  idNorm: (n) => String(n || "").toUpperCase().replace(/[^A-Z0-9]/g, ""),
+  // signed address for a staff photo stored as "staff:<path>" (new) or a plain gate path (older entries)
+  async sign(p, secs = 3600) {
+    const st = String(p || "").startsWith("staff:"); const { data } = await sb.storage.from(st ? "staff" : "gate").createSignedUrl(st ? p.slice(6) : p, secs);
+    return data?.signedUrl || "";
+  },
+};

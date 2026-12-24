@@ -141,7 +141,7 @@ VIEWS.accBooks = async (m) => {
   m.innerHTML = `${acFyPick("accBooks")}<div class="acseg" style="margin-bottom:10px">${seg.map(([k, l]) => `<button class="${BK.rep === k ? "on" : ""}" onclick="BK.rep='${k}';go('accBooks')">${l}</button>`).join("")}</div><div id="bkBody"></div>`;
   const body = document.getElementById("bkBody");
   const L = B.ledgers, has = (l) => Math.abs(l.ob) > 0.004 || l.dr || l.cr;
-  const note = `<p class="help">Built automatically from vouchers, approved bills (and their payments), money entries and MyGate uploads. FY ${B.fy}: ${fmtDate(B.start)} – ${fmtDate(B.end)}.</p>`;
+  const note = `<p class="help">Built automatically from vouchers, approved bills (and their payments), money entries and statement uploads. FY ${B.fy}: ${fmtDate(B.start)} – ${fmtDate(B.end)}.</p>`;
   if (BK.rep === "tb") {
     const rows = L.filter((l) => !BK.hideZero || has(l)), td = rows.reduce((a, l) => a + Math.max(0, l.cb), 0), tc = rows.reduce((a, l) => a + Math.max(0, -l.cb), 0);
     BK.xl = [["Code", "Account", "Group", "Opening", "Debit", "Credit", "Closing Dr", "Closing Cr"], ...rows.map((l) => [l.code, l.name, GRP[l.grp], l.ob, l.dr, l.cr, l.cb > 0 ? l.cb : "", l.cb < 0 ? -l.cb : ""])];
@@ -182,7 +182,7 @@ VIEWS.accBooks = async (m) => {
     body.innerHTML = `<div class="card"><div class="row" style="gap:8px;flex-wrap:wrap"><div style="flex:1;min-width:220px">${bkLedSelect("bkLs", BK.led, () => true, `onchange="BK.led=this.value;go('accBooks')"`)}</div><button class="btn s" onclick="bkXl('Ledger ${esc(l?.name || "")}')">📊 Excel</button></div>
       ${l ? `<div class="kpis" style="margin-top:10px"><div class="kpi"><div class="v">${bkDC(l.ob)}</div><div class="l">Opening</div></div><div class="kpi"><div class="v">${bkR(l.dr)}</div><div class="l">Debit</div></div><div class="kpi"><div class="v">${bkR(l.cr)}</div><div class="l">Credit</div></div><div class="kpi"><div class="v">${bkDC(l.cb)}</div><div class="l">Closing</div></div></div>` : ""}
       ${tx.length ? `<table class="btable"><thead><tr><th>Date</th><th>Particulars</th><th class="r">Debit</th><th class="r">Credit</th><th class="r">Balance</th></tr></thead><tbody>
-        ${tx.map((t) => { bal += t.dr - t.cr; return `<tr><td>${fmtDate(t.d)}</td><td>${t.src === "voucher" ? `<a href="#" onclick="bkPrint('${t.src_id}');return false">${esc(t.ref || "")}</a> ` : `<span class="chip">${{ bill: "Bill", bill_paid: "Paid", entry: "Entry", mygate: "MyGate" }[t.src] || t.src}</span> `}${esc(t.narration || "")}${t.flat ? ` · ${esc(t.flat)}` : ""}</td>
+        ${tx.map((t) => { bal += t.dr - t.cr; return `<tr><td>${fmtDate(t.d)}</td><td>${t.src === "voucher" ? `<a href="#" onclick="bkPrint('${t.src_id}');return false">${esc(t.ref || "")}</a> ` : `<span class="chip">${{ bill: "Bill", bill_paid: "Paid", entry: "Entry", mygate: "Statement" }[t.src] || t.src}</span> `}${esc(t.narration || "")}${t.flat ? ` · ${esc(t.flat)}` : ""}</td>
           <td class="r">${t.dr ? bkR(t.dr) : ""}</td><td class="r">${t.cr ? bkR(t.cr) : ""}</td><td class="r">${bkDC(bal)}</td></tr>`; }).join("")}</tbody></table>` : `<p class="muted">No entries in FY ${AC.fy}.</p>`}</div>`;
   } else {
     const bsl = L.filter((l) => ["asset", "liability", "equity"].includes(l.grp)), od = bsl.reduce((a, l) => a + Math.max(0, l.opening), 0), oc = bsl.reduce((a, l) => a + Math.max(0, -l.opening), 0);
@@ -227,19 +227,41 @@ VIEWS.accMembers = async (m) => {
   await acLoad();
   const all = (await q(sb.rpc("acc_members"))).map((f) => ({ ...f, out: Number(f.out) || 0, avg_bill: Number(f.avg_bill) || 0, age: null })); all.forEach((f) => (f.age = ageOf(f)));
   BK.M = all; all.forEach((f) => (f.days = f.days ?? null));
-  if (!all.length) return (m.innerHTML = `<div class="card acempty"><div class="big">👥</div><h3>No MyGate report uploaded yet</h3><p class="muted">Upload the flat-wise maintenance report in ✍️ Actuals → 📥 MyGate upload. Each flat's dues and ageing appear here.</p><button class="btn" onclick="go('accActuals')">Go to Actuals</button></div>`);
-  const t = BK.mq.toLowerCase(), rows = all.filter((f) => (BK.mb ? f.age === BK.mb : t || f.out > 0) && (!t || `${f.block}-${f.flat} ${f.name || ""}`.toLowerCase().includes(t)));
+  if (!all.length) return (m.innerHTML = `<div class="card acempty"><div class="big">👥</div><h3>No maintenance statement uploaded yet</h3><p class="muted">Upload the flat-wise maintenance report in ✍️ Actuals → 📥 Statement upload. Each flat's dues and ageing appear here.</p><button class="btn" onclick="go('accActuals')">Go to Actuals</button></div>`);
+  const t = BK.mq.toLowerCase(), F = (BK.mf ||= {}), anyF = F.bl || F.ty || F.min || F.max || F.days;
+  const rows = all.filter((f) => (BK.mb ? f.age === BK.mb : t || anyF || f.out > 0) && (!t || `${f.block}-${f.flat} ${f.name || ""}`.toLowerCase().includes(t))
+    && (!F.bl || f.block === F.bl) && (!F.ty || bkType(f) === F.ty) && (F.min === "" || F.min == null || f.out >= +F.min) && (F.max === "" || F.max == null || f.out <= +F.max) && (!F.days || (f.days || 0) >= +F.days));
   const due = all.filter((f) => f.out > 0), last = all.reduce((a, f) => (f.last_month > a ? f.last_month : a), "");
   BK.xl = [["Block", "Flat", "Name", "Outstanding", "Overdue days", "Ageing"], ...rows.map((f) => [f.block, f.flat, f.name || "", f.out, f.days ?? "", AGE.find((a) => a[0] === f.age)[1]])];
   m.innerHTML = `<div class="kpis"><div class="kpi kr"><div class="v">${acK(due.reduce((a, f) => a + f.out, 0))}</div><div class="l">Total outstanding (${due.length} flats)</div></div>
       ${AGE.filter(([k]) => k !== "0").map(([k, l, c]) => { const r = all.filter((f) => f.age === k); return `<div class="kpi" style="cursor:pointer;border-left:4px solid ${c}" onclick="BK.mb='${BK.mb === k ? "" : k}';go('accMembers')"><div class="v">${r.length}</div><div class="l">${l} · ${acK(Math.abs(r.reduce((a, f) => a + f.out, 0)))}</div></div>`; }).join("")}</div>
     <div class="card"><div class="row" style="gap:8px;flex-wrap:wrap"><input placeholder="🔎 Flat or name" value="${esc(BK.mq)}" onchange="BK.mq=this.value;go('accMembers')" style="flex:1;min-width:160px">
       ${BK.mb ? `<span class="chip">${AGE.find((a) => a[0] === BK.mb)[1]} <a href="#" onclick="BK.mb='';go('accMembers');return false">✖</a></span>` : ""}<button class="btn s" onclick="bkXl('Member dues')">📊 Excel</button></div>
-      <p class="help">From the latest MyGate upload (${last ? bkMon(last) : "–"}). Ageing uses MyGate's overdue days when available, otherwise outstanding ÷ the usual monthly bill.</p>
+      <div class="row bkfil" style="gap:8px;flex-wrap:wrap;margin-top:8px;align-items:flex-end">
+        <div><label>Block</label><select onchange="BK.mf.bl=this.value;go('accMembers')"><option value="">All</option>${[...new Set(all.map((f) => f.block))].sort().map((b) => `<option ${F.bl === b ? "selected" : ""}>${esc(b)}</option>`).join("")}</select></div>
+        <div><label>Type ${typeof UIInfo !== "undefined" ? UIInfo.i("2 BHK blocks: B, C, D, E, F. 3 BHK blocks: A, G, H, I. Shops are units whose number is not a flat number.") : ""}</label><select onchange="BK.mf.ty=this.value;go('accMembers')">${[["", "All"], ["2", "2 BHK"], ["3", "3 BHK"], ["shop", "Shops"]].map(([v, l]) => `<option value="${v}" ${F.ty === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+        <div><label>Outstanding from ₹</label><input id="bkMin" inputmode="decimal" value="${esc(F.min ?? "")}" style="width:110px" onchange="bkFil()"></div>
+        <div><label>to ₹</label><input id="bkMax" inputmode="decimal" value="${esc(F.max ?? "")}" style="width:110px" onchange="bkFil()"></div>
+        <div><label>Overdue at least (days)</label><input id="bkDays" inputmode="numeric" value="${esc(F.days ?? "")}" style="width:90px" onchange="bkFil()"></div>
+        ${anyF ? `<button class="btn s" onclick="BK.mf={};go('accMembers')">✖ Clear filters</button>` : ""}<span class="muted" style="align-self:center">${rows.length} shown · ${acK(rows.reduce((a, f) => a + Math.max(0, f.out), 0))} due</span></div>
+      <p class="help">From the latest statement upload (${last ? bkMon(last) : "–"}). Ageing uses the statement's overdue days when available, otherwise outstanding ÷ the usual monthly bill.</p>
       <table class="btable"><thead><tr><th>Flat</th><th>Name</th><th class="r">Outstanding</th><th>Ageing</th><th></th></tr></thead><tbody>
       ${rows.slice(0, 500).map((f) => { const [, l, c] = AGE.find((a) => a[0] === f.age); return `<tr><td><b>${esc(f.block)}-${esc(f.flat)}</b></td><td>${esc(f.name || "")}</td><td class="r"><b style="${f.out < 0 ? "color:#2563eb" : ""}">${f.out ? bkR(Math.abs(f.out)) : "–"}</b>${f.out < 0 ? `<br><small class="muted">advance${f.avg_bill ? "" : ""}</small>` : ""}</td>
         <td><span class="chip" style="background:${c}1a;color:${c}">${l}</span>${f.out < 0 ? `<br><small class="muted">covers ≈ ${Math.max(1, Math.round(-f.out / bkRate(f)))} month(s) ahead</small>` : f.days ? `<br><small class="muted">${f.days} days overdue</small>` : ""}</td><td class="gact"><button class="btn s xs" onclick="bkFlat('${esc(f.block)}','${esc(f.flat)}')">📒</button>${f.out > 0 ? ` <button class="btn s xs" onclick="bkRemind('${esc(f.block)}','${esc(f.flat)}')">💬</button>` : ""}</td></tr>`; }).join("")}</tbody></table></div>`;
 };
+// unit type for the dues filters: shops have a non-numeric unit number or a "shop" block
+function bkType(f) { if (/shop/i.test(f.block) || !/^\d+$/.test(String(f.flat))) return "shop"; return "BCDEF".includes(String(f.block).toUpperCase()) ? "2" : "3"; }
+function bkFil() {
+  const v = (id) => document.getElementById(id).value.trim(), bad = [];
+  const min = v("bkMin"), max = v("bkMax"), days = v("bkDays");
+  document.querySelectorAll(".bkfil input").forEach((x) => x.classList.remove("inv"));
+  if (min && !/^-?\d+(\.\d+)?$/.test(min)) bad.push(["bkMin", "‘Outstanding from’ must be a number in rupees."]);
+  if (max && !/^-?\d+(\.\d+)?$/.test(max)) bad.push(["bkMax", "‘to ₹’ must be a number in rupees."]);
+  if (!bad.length && min && max && +min > +max) bad.push(["bkMax", `‘to ₹’ (${max}) is smaller than ‘from’ (${min}). Please swap them.`]);
+  if (days && !/^\d+$/.test(days)) bad.push(["bkDays", "Overdue days must be a whole number, e.g. 90."]);
+  if (bad.length) { bad.forEach(([id]) => document.getElementById(id).classList.add("inv")); document.getElementById(bad[0][0]).focus(); return toast(bad.map((b) => b[1]).join(" "), "err"); }
+  Object.assign(BK.mf, { min, max, days }); go("accMembers");
+}
 function bkFlat(b, fl) {
   const f = BK.M.find((x) => x.block === b && x.flat === fl); if (!f) return;
   acModal(`<h3>📒 ${esc(b)}-${esc(fl)} ${esc(f.name || "")}</h3><table class="btable"><thead><tr><th>Month</th><th class="r">Billed</th><th class="r">Received</th><th class="r">Outstanding</th></tr></thead><tbody>
@@ -248,7 +270,7 @@ function bkFlat(b, fl) {
 }
 function bkRemind(b, fl) {
   const f = BK.M.find((x) => x.block === b && x.flat === fl);
-  const msg = `નમસ્તે 🙏\nફ્લેટ ${b}-${fl} ના મેઇન્ટેનન્સના ₹${Math.round(f.out).toLocaleString("en-IN")} બાકી છે. કૃપા કરીને MyGate થી વહેલી તકે ચુકવણી કરશો.\n\nDear resident, maintenance of ₹${Math.round(f.out).toLocaleString("en-IN")} is pending for flat ${b}-${fl}. Kindly pay through MyGate at the earliest.\n\n– Serenity Space Managing Committee`;
+  const msg = `નમસ્તે 🙏\nફ્લેટ ${b}-${fl} ના મેઇન્ટેનન્સના ₹${Math.round(f.out).toLocaleString("en-IN")} બાકી છે. કૃપા કરીને એપ દ્વારા વહેલી તકે ચુકવણી કરશો.\n\nDear resident, maintenance of ₹${Math.round(f.out).toLocaleString("en-IN")} is pending for flat ${b}-${fl}. Kindly pay through the society billing app at the earliest.\n\n– Serenity Space Managing Committee`;
   navigator.clipboard?.writeText(msg).then(() => toast("Reminder copied – paste it in WhatsApp"), () => prompt("Copy this reminder:", msg));
 }
 

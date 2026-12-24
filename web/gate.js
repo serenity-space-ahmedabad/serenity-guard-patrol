@@ -11,7 +11,7 @@ const GT = {
         block: "Block", flat: "Flat", name: "Name", mobile: "Mobile", company: "Company", vehicle: "Vehicle no.", purpose: "Purpose", photo: "Take photo", retake: "Photo ✓ (tap to change)",
         send: "Ask the flat", sent: "Request sent to the flat", call: "Call the flat", callOk: "Allowed on call", callNo: "Not allowed", noAnswerYet: "No answer for {s} sec",
         approved: "APPROVED by {n}", denied: "NOT ALLOWED by {n}", atGate: "Leave at gate – {n}", letIn: "Let in", sendBack: "Send back", done: "Done", out: "Out",
-        since: "in since {t}", over: "Over time!", typeCode: "Type the 6-digit code", check: "Check", valid: "Valid pass", useIt: "Let in now", staffInNow: "Mark IN", staffOutNow: "Mark OUT",
+        since: "in since {t}", over: "Over time!", typeCode: "Type the 6-digit code", check: "Check", valid: "Valid pass", useIt: "Let in now", blWarn: "⛔ BLACKLISTED by the committee – do not let in", blReason: "Reason: {r}", blSure: "This person is BLACKLISTED by the committee. Let in anyway? The committee will be told.", pendWarn: "⏳ Not yet approved by the committee – check with the flat before letting in", rejWarn: "✖ Not approved by the committee – call the flat", addFlatSt: "Add a flat", flatAdded: "Flat added ✓", flatBad: "Type the flat as block-number, e.g. E-903", staffInNow: "Mark IN", staffOutNow: "Mark OUT",
         forFlat: "For {f}", left: "{n} more can enter", private: "Silent entry (flat not disturbed)", kind: "Work", flats: "Flats (e.g. E-903)", addFlat: "Add",
         save: "Save", saved: "Saved ✓", codeIs: "Code for {n}: {c}", members: "On the app: {n}", noMembers: "No one from this flat is on the app – call or ask the flat",
         noPhones: "No phone numbers saved for this flat", home: "Home", visitor: "Visitor", cancel: "Cancel", wentOut: "{n} marked out", cameIn: "{n} let in",
@@ -22,7 +22,7 @@ const GT = {
         block: "ब्लॉक", flat: "फ्लैट", name: "नाम", mobile: "मोबाइल", company: "कंपनी", vehicle: "गाड़ी नंबर", purpose: "काम", photo: "फोटो लें", retake: "फोटो ✓ (बदलने के लिए दबाएं)",
         send: "फ्लैट से पूछें", sent: "फ्लैट को रिक्वेस्ट भेजी", call: "फ्लैट को कॉल करें", callOk: "कॉल पर हाँ", callNo: "मना किया", noAnswerYet: "{s} सेकंड से जवाब नहीं",
         approved: "मंज़ूर – {n}", denied: "मना – {n}", atGate: "गेट पर छोड़ें – {n}", letIn: "अंदर जाने दें", sendBack: "वापस भेजें", done: "हो गया", out: "बाहर",
-        since: "{t} से अंदर", over: "ज़्यादा समय!", typeCode: "6 अंकों का कोड लिखें", check: "जाँचें", valid: "सही पास", useIt: "अभी अंदर जाने दें", staffInNow: "अंदर दर्ज करें", staffOutNow: "बाहर दर्ज करें",
+        since: "{t} से अंदर", over: "ज़्यादा समय!", typeCode: "6 अंकों का कोड लिखें", check: "जाँचें", valid: "सही पास", useIt: "अभी अंदर जाने दें", blWarn: "⛔ कमेटी ने ब्लैकलिस्ट किया है – अंदर न जाने दें", blReason: "कारण: {r}", blSure: "यह व्यक्ति कमेटी द्वारा ब्लैकलिस्ट है। फिर भी अंदर जाने दें? कमेटी को सूचना जाएगी।", pendWarn: "⏳ कमेटी ने अभी मंज़ूरी नहीं दी – फ्लैट से पूछकर ही अंदर जाने दें", rejWarn: "✖ कमेटी ने मंज़ूरी नहीं दी – फ्लैट को फ़ोन करें", addFlatSt: "फ्लैट जोड़ें", flatAdded: "फ्लैट जुड़ गया ✓", flatBad: "फ्लैट ऐसे लिखें: E-903", staffInNow: "अंदर दर्ज करें", staffOutNow: "बाहर दर्ज करें",
         forFlat: "{f} के लिए", left: "{n} और आ सकते हैं", private: "चुपचाप एंट्री (फ्लैट को परेशान नहीं)", kind: "काम", flats: "फ्लैट (जैसे E-903)", addFlat: "जोड़ें",
         save: "सेव करें", saved: "सेव हो गया ✓", codeIs: "{n} का कोड: {c}", members: "ऐप पर: {n}", noMembers: "इस फ्लैट से कोई ऐप पर नहीं – कॉल करें",
         noPhones: "इस फ्लैट का कोई नंबर नहीं", home: "होम", visitor: "विज़िटर", cancel: "रद्द", wentOut: "{n} बाहर दर्ज", cameIn: "{n} अंदर",
@@ -33,7 +33,7 @@ const GT = {
         block: "બ્લોક", flat: "ફ્લેટ", name: "નામ", mobile: "મોબાઇલ", company: "કંપની", vehicle: "વાહન નંબર", purpose: "કામ", photo: "ફોટો લો", retake: "ફોટો ✓ (બદલવા દબાવો)",
         send: "ફ્લેટને પૂછો", sent: "ફ્લેટને વિનંતી મોકલી", call: "ફ્લેટને ફોન કરો", callOk: "ફોન પર હા", callNo: "ના પાડી", noAnswerYet: "{s} સેકન્ડથી જવાબ નથી",
         approved: "મંજૂર – {n}", denied: "ના પાડી – {n}", atGate: "ગેટ પર મૂકો – {n}", letIn: "અંદર જવા દો", sendBack: "પાછા મોકલો", done: "થઈ ગયું", out: "બહાર",
-        since: "{t} થી અંદર", over: "વધુ સમય!", typeCode: "6 આંકડાનો કોડ લખો", check: "તપાસો", valid: "સાચો પાસ", useIt: "હમણાં અંદર જવા દો", staffInNow: "અંદર નોંધો", staffOutNow: "બહાર નોંધો",
+        since: "{t} થી અંદર", over: "વધુ સમય!", typeCode: "6 આંકડાનો કોડ લખો", check: "તપાસો", valid: "સાચો પાસ", useIt: "હમણાં અંદર જવા દો", blWarn: "⛔ કમિટીએ બ્લેકલિસ્ટ કરેલ છે – અંદર ન જવા દો", blReason: "કારણ: {r}", blSure: "આ વ્યક્તિ કમિટીએ બ્લેકલિસ્ટ કરેલ છે. છતાં અંદર જવા દેવી છે? કમિટીને જાણ થશે.", pendWarn: "⏳ કમિટીની મંજૂરી બાકી – ફ્લેટને પૂછીને જ અંદર જવા દો", rejWarn: "✖ કમિટીએ મંજૂરી આપી નથી – ફ્લેટને ફોન કરો", addFlatSt: "ફ્લેટ ઉમેરો", flatAdded: "ફ્લેટ ઉમેરાયો ✓", flatBad: "ફ્લેટ આ રીતે લખો: E-903", staffInNow: "અંદર નોંધો", staffOutNow: "બહાર નોંધો",
         forFlat: "{f} માટે", left: "હજી {n} આવી શકે", private: "ચૂપચાપ એન્ટ્રી (ફ્લેટને તકલીફ નહીં)", kind: "કામ", flats: "ફ્લેટ (જેમ કે E-903)", addFlat: "ઉમેરો",
         save: "સેવ કરો", saved: "સેવ થઈ ગયું ✓", codeIs: "{n} નો કોડ: {c}", members: "એપ પર: {n}", noMembers: "આ ફ્લેટમાંથી કોઈ એપ પર નથી – ફોન કરો",
         noPhones: "આ ફ્લેટનો કોઈ નંબર નથી", home: "હોમ", visitor: "મુલાકાતી", cancel: "રદ", wentOut: "{n} બહાર નોંધ્યા", cameIn: "{n} અંદર",
@@ -181,9 +181,10 @@ function gForm() {
     return `<div class="gFormT">🔢 ${gt("typeCode")}</div>
       <input id="gCode" class="gCodeIn" inputmode="numeric" maxlength="6" value="${esc(GF.code || "")}" oninput="GF.code=this.value.replace(/\\D/g,'');this.value=GF.code;if(GF.code.length===6)gCheckCode()">
       <button class="big" onclick="gCheckCode()">${gt("check")}</button>
-      ${i ? i.type === "staff" ? `<div class="gCard approved"><div class="gTop"><span class="gIc">🧹</span><div class="gTx"><b>${esc(i.name)}</b> · ${esc(i.kind)}<small>${esc(i.flats || "")}${i.inside ? " · " + gt("since", { t: fmtTime(i.in_at) }) : ""}</small></div></div>
+      ${i ? i.type === "staff" ? `<div class="gCard ${i.blacklisted ? "over" : "approved"}">${i.blacklisted ? `<div class="gAns bad" role="alert">${gt("blWarn")}${i.bl_reason ? `<br><small>${gt("blReason", { r: esc(i.bl_reason) })}</small>` : ""}</div>` : i.rejected ? `<div class="gAns bad">${gt("rejWarn")}</div>` : i.pending ? `<div class="gAns warn">${gt("pendWarn")}</div>` : ""}<div class="gTop"><span class="gIc">🧹</span><div class="gTx"><b>${esc(i.name)}</b> · ${esc(i.kind)}<small>${esc(i.flats || "")}${i.inside ? " · " + gt("since", { t: fmtTime(i.in_at) }) : ""}</small></div></div>
             ${!i.inside && (GB?.cfg?.photo_staff || "optional") !== "off" ? gPhotoBtn() : ""}
-            <button class="gAct ${i.inside ? "out" : "ok"} big" onclick="gUseCode()">${i.inside ? "🚪 " + gt("staffOutNow") : "✅ " + gt("staffInNow")}</button></div>`
+            <button class="gAct ${i.inside ? "out" : i.blacklisted ? "bad" : "ok"} big" onclick="gUseCode()">${i.inside ? "🚪 " + gt("staffOutNow") : "✅ " + gt("staffInNow")}</button>
+            ${i.staff_id ? `<div class="row" style="margin-top:8px;gap:6px"><input id="gStF" placeholder="E-903" style="flex:1;text-transform:uppercase"><button class="btn s" onclick="gStaffFlat('${i.staff_id}')">➕ ${gt("addFlatSt")}</button></div>` : ""}</div>`
         : `<div class="gCard approved"><div class="gAns ok">✅ ${gt("valid")} – ${G_KIND[i.kind] || "🧑"} ${esc(i.name || i.company || i.category || "")}</div>
             <div class="gSec">${gt("forFlat", { f: `${esc(i.block)}-${esc(i.flat)}` })}${i.left != null ? " · " + gt("left", { n: i.left }) : ""}${i.private ? " · 🤫 " + gt("private") : ""}${i.note ? " · " + esc(i.note) : ""}</div>
             ${i.kind === "group" || !i.name ? `<label>${gt("name")}</label><input id="gN">` : ""}<label>${gt("vehicle")}</label><input id="gV" style="text-transform:uppercase">
@@ -231,11 +232,20 @@ async function gCheckCode() {
   GF.info = data; drawGate();
 }
 async function gUseCode() {
-  gKeep(); const i = GF.info; const photo = i.type === "staff" && !i.inside ? await gUpload("staff") : null;
+  gKeep(); const i = GF.info;
+  if (i.type === "staff" && !i.inside && i.blacklisted && !confirm(gt("blSure"))) return;
+  const photo = i.type === "staff" && !i.inside ? await gUpload("staff") : null;
   const { data, error } = await sb.rpc("gate_code", { p_code: GF.code, p_use: true, p_name: GF.v_gN || null, p_vehicle: GF.v_gV || null, p_photo: photo });
   if (error) return toast(gErr(error), "err");
   toast(data.action === "out" ? "🚪 " + gt("wentOut", { n: data.name }) : "✅ " + gt("cameIn", { n: data.name || data.visit?.name || "" }));
   GF = null; await refreshGate(); drawGate();
+}
+async function gStaffFlat(id) {
+  const u = ($("gStF")?.value || "").trim().toUpperCase().replace(/\s+/g, "").replace(/^([A-I])(\d)/, "$1-$2");
+  if (!/^[A-I]-\d{2,4}$/.test(u)) { $("gStF")?.classList.add("inv"); return toast(gt("flatBad"), "err"); }
+  const { error } = await sb.rpc("staff_set_flat", { p_staff: id, p_unit: u, p_add: true });
+  if (error) return toast(gErr(error), "err");
+  toast(gt("flatAdded")); await gCheckCode();
 }
 async function gSaveStaff() {
   gKeep(); const v = (k) => ($(k)?.value || "").trim();
