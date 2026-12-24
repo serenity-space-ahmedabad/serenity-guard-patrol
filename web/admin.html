@@ -243,12 +243,13 @@ async function boot() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return adminLogin();
   // the three start-up checks go out together (one round trip instead of three)
-  const [ok, role, t] = await Promise.all([sb.rpc("is_admin"), Promise.resolve(sb.rpc("my_role")).catch(() => ({})), Promise.resolve(sb.rpc("server_now")).catch(() => ({}))]);   // Supabase requests have .then but no .catch
+  const [ok, role, t, cs] = await Promise.all([sb.rpc("is_admin"), Promise.resolve(sb.rpc("my_role")).catch(() => ({})), Promise.resolve(sb.rpc("server_now")).catch(() => ({})), Promise.resolve(sb.rpc("cshell_me")).catch(() => ({}))]);   // Supabase requests have .then but no .catch
   if (!ok.data) { await sb.auth.signOut(); return adminLogin("This login is not a committee login. Guards use the guard app."); }
   me = session.user;
   MYROLE = role?.data?.admin || null;
   if (!MYROLE) MYROLE = { is_super: true, modules: ALL_MODS };   // database not yet upgraded: behave as before
   if (t?.data) SSP.syncServer(t.data);
+  CSH.on = !!cs?.data?.on;
   shell();
 }
 function renderLogin(msg) {
@@ -281,16 +282,16 @@ const ALL_MODS = ["patrol", "solar", "plant", "housekeeping", "billing", "events
 const MOD_LABEL = { residents: "🏠 Flats & residents", notices: "📨 Notices", staff: "🧹 Daily help", gate: "🚪 Gate & visitors", patrol: "🛡️ Guard Patrol", solar: "☀️ Solar", plant: "🔧 Water Plant", housekeeping: "🧹 Housekeeping", billing: "🧾 Billing", events: "🏆 Events", scoring: "🥇 Scoring", mealpass: "🍽️ Meal Pass", venue: "🏛️ Hall booking", noc: "📄 NOC" };
 let MYROLE = null;
 // see = edit or view-only access; edit = may change things
-const canMod = (m) => !m || (m === "super" ? MYROLE?.is_super : (MYROLE?.is_super || String(m).split("|").some((x) => (MYROLE?.modules || []).includes(x) || (MYROLE?.view_modules || []).includes(x))));
+const canMod = (m) => !m || (m === "cshell" ? (typeof CSH !== "undefined" && CSH.on) : m === "super" ? MYROLE?.is_super : (MYROLE?.is_super || String(m).split("|").some((x) => (MYROLE?.modules || []).includes(x) || (MYROLE?.view_modules || []).includes(x))));
 // roles: approve and export rights per module (the super admin has all)
 const canAct = (m, k) => !m || !!MYROLE?.is_super || (m !== "super" && String(m).split("|").some((x) => !!MYROLE?.perms?.[x]?.[k] || (!MYROLE?.perms && (MYROLE?.modules || []).includes(x))));
 const canApprove = (m) => canAct(m, "approve"), canExport = (m) => canAct(m, "export");
 let CURMOD = "";
-const canEditMod = (m) => !m || (m === "super" ? MYROLE?.is_super : (MYROLE?.is_super || String(m).split("|").some((x) => (MYROLE?.modules || []).includes(x))));
+const canEditMod = (m) => !m || (m === "cshell" ? (typeof CSH !== "undefined" && CSH.on) : m === "super" ? MYROLE?.is_super : (MYROLE?.is_super || String(m).split("|").some((x) => (MYROLE?.modules || []).includes(x))));
 // ---- view-only mode: nothing can be changed from a page the admin may only see ----
 let RO = false;
 const RO_MSG = "You have view-only access here – you cannot change anything. Ask the chairman for edit access.";
-const READ_RPC = new Set(["is_admin", "my_role", "server_now", "solar_today", "hk_today", "plant_today", "duty_today", "ev_scoreboard", "ev_ref_names", "ev_ref_name", "ensure_rounds", "ev_catalog", "gate_board", "acc_year", "acc_books", "acc_ledger_txns", "acc_members", "acc_bank_suggest", "acc_bill_payments", "acc_pay_options", "acc_cash_position"]);
+const READ_RPC = new Set(["is_admin", "my_role", "server_now", "solar_today", "hk_today", "plant_today", "duty_today", "ev_scoreboard", "ev_ref_names", "ev_ref_name", "ensure_rounds", "ev_catalog", "gate_board", "acc_year", "acc_books", "acc_ledger_txns", "acc_members", "acc_bank_suggest", "acc_bill_payments", "acc_pay_options", "acc_cash_position", "cshell_me", "cshell_home", "cshell_search", "cshell_flat", "res_admin_flat"]);
 const RO_ACT = /\b(save|add|new|delete|remove|confirm|approve|reject|mark|create|upload|generate|draw|refund|cancel|restore|give|record|reset|re-?key|edit|undo|publish|set|book|clear|import|apply|lock|unlock|send|paid|rename|move|start|stop|close|open registration|copy|fee)\b|💾|🗑|➕|✏️|^\s*✓\s*$/i;
 function roBlocked() { toast(RO_MSG, "err"); const e = { message: RO_MSG }; return e; }
 function installReadOnlyGuard() {
@@ -316,6 +317,7 @@ function roHide(root) {
 }
 new MutationObserver((ms) => { if (RO) ms.forEach((m) => m.addedNodes.forEach((n) => n.nodeType === 1 && roHide(n.parentElement || n))); }).observe(document.documentElement, { childList: true, subtree: true });
 const SECTIONS_ALL = [
+  { k: "home", mod: "cshell", label: "🏠 Home", tabs: [["csHome","🏠 Home"]] },
   { k: "acc", mod: "super", label: "📊 Accounts", tabs: [["accDash","✨ Dashboard"],["accBudget","🧮 Budget"],["accIncome","🔮 Income & what-if"],["accActuals","✍️ Actuals"],["accVouchers","🧾 Vouchers"],["accBank","🏦 Bank"],["accBooks","📒 Books"],["accMembers","👥 Member dues"],["accFunds","💎 FDs & funds"],["accAsk","🤖 Ask AI"],["accSettings","⚙️ Settings"]] },
   { k: "residents", mod: "residents", label: "🏠 Flats & residents", tabs: [["rsFlats","🏠 Flats"],["rsJoin","👤 Member requests"],["rsMoves","🚚 Moves"],["rsTen","📄 Rent agreements"],["rsVeh","🚗 Vehicles"],["rsMerge","🔗 Merge report"],["rsJoinSet","⚙️ Joining settings"]] },
   { k: "notices", mod: "notices", label: "📨 Notices", tabs: [["ntcDash","📊 Dashboard"],["ntcNew","➕ New notice"],["ntcList","📤 Outward register"],["ntcIn","📥 Inward register"],["ntcHolds","⛔ On hold"],["ntcFlat","🏠 Flat history"],["ntcSet","⚙️ Settings"]] },
@@ -341,10 +343,11 @@ let SECTIONS = [];
 const sectionOf = (t) => SECTIONS.find((s) => s.tabs.some(([k]) => k === t)) || SECTIONS[0];
 function shell() {
   root.innerHTML = `<header><b><span class="lg">Serenity Society Management</span><span class="smt">Serenity Admin</span></b>${MYROLE?.is_super ? ' <span class="chip" style="margin-left:8px">Super admin</span>' : ""}<span class="sp"></span><a href="events.html" target="_blank" style="color:#bae6fd;text-decoration:none">🏠 <span class="lg">Residents' app </span><span class="smt">Residents </span>↗</a>
-      <span class="clk" id="clk"></span><span class="muted" style="color:#94a3b8">${esc(me.email)}</span><button class="thm" onclick="UITheme.toggle()" aria-label="Dark theme">🌙</button><button onclick="logout()">Log out</button></header>
+      ${CSH.on ? '<button class="cskbtn" onclick="csK()" aria-label="Search (Ctrl K)" title="Search flats, people, vehicles, pages (Ctrl K)">🔍<span class="lg"> Search</span> <kbd class="lg">Ctrl K</kbd></button>' : ""}<span class="clk" id="clk"></span><span class="muted" style="color:#94a3b8">${esc(me.email)}</span><button class="thm" onclick="UITheme.toggle()" aria-label="Dark theme">🌙</button><button onclick="logout()">Log out</button></header>
     <div class="tabbar"><div class="secs" id="secs"></div><nav id="nav"></nav></div><main id="main"></main><div id="toast"></div>
     <button id="toTop" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆</button>`;
   UITheme.sync();
+  if (CSH.on && !sessionStorage.getItem("cs_started")) { tab = "csHome"; try { sessionStorage.setItem("cs_started", "1"); } catch (_) {} }
   addEventListener("scroll", () => document.getElementById("toTop")?.classList.toggle("show", scrollY > 900), { passive: true });
   setInterval(() => { const c = document.getElementById("clk"); if (c) c.textContent = "Server time " + fmtDateTime(SSP.serverNow()); }, 1000);
   go(tab);
@@ -376,7 +379,7 @@ async function go(t) {
   drawBadges();
   const m = document.getElementById("main"); m.innerHTML = `<div class="empty">Loading…</div>`;
   try { await VIEWS[t](m); } catch (e) { m.innerHTML = `<div class="empty">Could not load this page: ${esc(friendly(e))}</div>`; }
-  tidy(m);
+  tidy(m); csLink(m);
   if (RO) { m.insertAdjacentHTML("afterbegin", `<div class="robar">👁 <b>View only</b> – you can see this page but cannot change anything.</div>`); roHide(m); }
   document.querySelector("#secs button.on")?.scrollIntoView({ inline: "center", block: "nearest" });
   document.querySelector("#nav button.on")?.scrollIntoView({ inline: "center", block: "nearest" });
@@ -1027,5 +1030,6 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 <script src="admin-residents.js"></script>
 <script src="admin-joining.js"></script>
 <script src="admin-roles.js"></script>
+<script src="admin-cshell.js"></script>
 </body>
 </html>

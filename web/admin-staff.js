@@ -210,6 +210,7 @@ async function staSet(b) {
 const MODS_INFO = { gate: ["🚪 Gate", "Visitors, passes, daily help alerts in the residents' app. The guard app keeps working."], accounts: ["📊 Society budget", "Budget and the member's own dues in the residents' app."],
   evc: ["🔌 EV charging", "EV charger registration in Applications."], venue: ["🏛️ Hall booking", "Hall and common-area booking in Applications."], noc: ["📄 NOC", "NOC for sale / rent in Applications."],
   residents: ["🏠 Residents core", "My flat: joining a flat, approving family / tenants, move-in / move-out (pilot flats)."],
+  cshell: ["🧭 Committee home", "Committee side only: Home page with a to-do list, Ctrl K search and the flat profile, for the logins ticked below. Residents see no change."],
   shell: ["📱 App layout", "New home for pilot flats: bottom bar (Home · Gate · Pay · Bookings · More), Needs-you card, notification inbox, profile. Other residents keep today's home."],
   notices: ["📨 Notices", "Notices from the committee in the app, replies, and facilities on hold (hall, EV, meal pass, gym)."],
   staff: ["🧹 Daily help & services", "Directory, rates, ratings and attendance of maids, cooks, electricians, plumbers…"] };
@@ -220,8 +221,8 @@ VIEWS.modules = async (m) => {
     ${list.map((x) => `<tr><td><b>${MODS_INFO[x.key]?.[0] || esc(x.key)}</b></td><td class="muted">${MODS_INFO[x.key]?.[1] || ""}</td><td>${x.enabled ? '<span class="chip approved">On</span>' : '<span class="chip rejected">Off</span>'}</td>
       <td class="muted">${x.updated_by_name ? `${esc(x.updated_by_name)} · ${fmtDateTime(x.updated_at)}` : "–"}</td>
       <td><button class="btn ${x.enabled ? "s" : "g"} xs" onclick="modSet('${x.key}',${!x.enabled},this)">${x.enabled ? "Turn off" : "Turn on"}</button></td></tr>`).join("")}</tbody></table></div>
-    <div class="card" id="shCfg"></div>`;
-  shCfgDraw();
+    <div class="card" id="shCfg"></div><div class="card" id="csCfg"></div>`;
+  shCfgDraw(); if (typeof csCfgDraw === "function") csCfgDraw();
 };
 // 📱 App layout: which flats get it, and how long the notification inbox keeps messages
 async function shCfgDraw() {
@@ -242,7 +243,7 @@ async function shCfgSave() {
   toast("Saved ✓"); shCfgDraw();
 }
 async function modSet(k, on, b) {
-  if (!on && !confirm(`Turn off ${MODS_INFO[k]?.[0] || k} for residents? Their tile and screens disappear until you turn it on again. Data is kept.`)) return;
+  if (!on && !confirm(k === "cshell" ? "Turn off Committee home? Ticked logins go back to today's admin screen. Nothing is deleted." : `Turn off ${MODS_INFO[k]?.[0] || k} for residents? Their tile and screens disappear until you turn it on again. Data is kept.`)) return;
   b.disabled = true; try { await q(sb.rpc("app_module_set", { p_key: k, p_on: on })); toast(on ? "Turned on ✓" : "Turned off"); } finally { b.disabled = false; }
   go("modules");
 }

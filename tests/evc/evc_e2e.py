@@ -73,7 +73,7 @@ try:
         check(f"{tag}: supply filter on applications → 1 row", pa.evaluate("document.querySelectorAll('#main table.btable tbody tr').length") == 1)
         pa.evaluate("EVA.supply='';EVA.status='submitted';go('evcApps')"); time.sleep(.8)
         n = pa.evaluate("document.querySelectorAll('#main table.btable tbody tr').length"); check(f"{tag}: waiting filter → 2 rows", n == 2, n)
-        pa.evaluate("document.querySelector('#main table.btable button').click()"); time.sleep(.8)
+        pa.evaluate("document.querySelector('#main table.btable button:not(.cslink)').click()"); time.sleep(.8)
         check(f"{tag}: detail shows photos and decision buttons", pa.query_selector(".modal img") is not None and "Approve" in pa.inner_text(".modal"))
         pa.evaluate("[...document.querySelectorAll('.modal button')].find(b=>b.textContent.includes('Send back')).click()"); time.sleep(.4)
         check(f"{tag}: send back without a note is stopped", not calls(pa, "evc_decide"))

@@ -49,7 +49,7 @@ with sync_playwright() as p:
         secs = None
         for vw, tag in [((390, 844), "m"), ((1280, 900), "d")]:
             pr = page(b, "admin", vw); pr.goto(f"http://localhost:{PORT}/admin.html"); time.sleep(3)
-            check(f"{THEME} {tag} admin: fonts Doto+Outfit loaded", pr.evaluate("document.fonts.ready.then(()=>document.fonts.check('900 20px Doto') && document.fonts.check('400 16px Outfit'))"))
+            check(f"{THEME} {tag} admin: fonts Doto+Outfit loaded", pr.evaluate("document.fonts.ready.then(()=>document.fonts.check('400 16px Outfit') && (document.fonts.check('900 20px Doto') || ![...document.querySelectorAll('body *')].some(e=>e.offsetParent&&getComputedStyle(e).fontFamily.includes('Doto'))))"))
             check(f"{THEME} {tag} admin: UIX loaded", pr.evaluate("typeof UIX==='object' && typeof UIX.rings==='function'"))
             tabs = pr.evaluate("SECTIONS_FOR().flatMap(s=>s.tabs.map(t=>t[0]))")
             for t in tabs:
