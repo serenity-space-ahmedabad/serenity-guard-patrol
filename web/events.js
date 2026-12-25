@@ -8,6 +8,7 @@ let FLATS = null;
 let L = localStorage.getItem("ev_lang") || "en";
 const TX = {
   en: {
+    byWho: "Booked by {n}",
     needEmailReset: "Type your email above first, then tap 'Forgot password?'.", eProfName: "Please enter your full name.", eProfMob: "Please enter your 10-digit mobile number (for example 98250 12345).", eProfFlat: "Please select your flat number.",
     pName: "Please enter the name of person {k}.", pAge: "Please enter the age of {n} (in years, 2 to 110).", pGender: "Please select the gender of {n}.",
     pMob: "Please add the 10-digit mobile number of {n} to continue.", pParent: "Please add a 10-digit mobile number of a parent of {n} (below 18 years) to continue.", pFlat: "Please select the flat number of {n}.",
@@ -57,6 +58,7 @@ const TX = {
     tScore: "Scoreboard", tScoreSub: "Live scores", soon: "Coming soon", dueBar: "{n} payment(s) pending – pay now", toPay: "To pay", duePend: "{n} payment(s) pending", payNow: "Pay now", home: "Home",
     st_paid: "Paid ✓", st_review: "Payment being checked", st_topay: "To pay", payFor: "{n} item(s)", uploading: "Uploading…", payNote: "Note in UPI app: {n}" },
   gu: {
+    byWho: "{n} એ બુક કર્યું",
     needEmailReset: "પહેલાં ઉપર તમારું ઈમેલ લખો, પછી 'પાસવર્ડ ભૂલી ગયા?' દબાવો.", eProfName: "તમારું પૂરું નામ લખો.", eProfMob: "તમારો 10 અંકનો મોબાઇલ નંબર લખો (જેમ કે 98250 12345).", eProfFlat: "તમારો ફ્લેટ નંબર પસંદ કરો.",
     pName: "વ્યક્તિ {k} નું નામ લખો.", pAge: "{n} ની ઉંમર લખો (વર્ષમાં, 2 થી 110).", pGender: "{n} નું જાતિ (પુરુષ / સ્ત્રી) પસંદ કરો.",
     pMob: "આગળ વધવા {n} નો 10 અંકનો મોબાઇલ નંબર લખો.", pParent: "આગળ વધવા {n} (18 વર્ષથી નાના) ના માતા-પિતાનો 10 અંકનો મોબાઇલ નંબર લખો.", pFlat: "{n} નો ફ્લેટ નંબર પસંદ કરો.",
@@ -581,7 +583,7 @@ const canEdit = (r) => r.status !== "cancelled" && !r.locked && itemById(r.item_
 function mineCard(r) { const i = itemById(r.item_id) || { game: "?", name: "", perf_fields: [] };
     const st = { confirmed: "ok", waitlist: "due", cancelled: "missed" }[r.status];
     return `<div class="card" style="${r.status === "cancelled" ? "opacity:.55" : ""}"><div style="display:flex;justify-content:space-between;gap:8px"><h3>${i.icon || ""} ${esc(gGame(i))} – ${esc(gName(i))}</h3><span class="chip ${st}">${t("status_" + r.status)}</span></div>
-      ${r.entry_name ? `<b>${esc(r.entry_name)}</b><br>` : ""}<span class="muted">${(r.people || []).map((p) => `${esc(p.name)} (${p.age}${p.gender}, ${esc(p.block)}${p.flat ? "-" + esc(p.flat) : ""})${p.captain ? " ⭐" : ""}`).join(", ")}</span>
+      ${r.mine === false && r.by_name ? `<div class="muted" style="font-size:12px">👤 ${t("byWho", { n: esc(r.by_name) })}</div>` : ""}${r.entry_name ? `<b>${esc(r.entry_name)}</b><br>` : ""}<span class="muted">${(r.people || []).map((p) => `${esc(p.name)} (${p.age}${p.gender}, ${esc(p.block)}${p.flat ? "-" + esc(p.flat) : ""})${p.captain ? " ⭐" : ""}`).join(", ")}</span>
       ${Number(r.fee_due) && r.status === "confirmed" ? `<p style="margin:8px 0 0;display:flex;gap:8px;align-items:center">${t("feeDue", { f: Number(r.fee_due) })} ${r.paid ? `<span class="chip ok">${t("st_paid")}</span>` : r.pay?.status === "submitted" ? `<span class="chip due">⏳ ${t("st_review")}</span>` : `<span class="chip missed">${t("st_topay")}</span>`}</p>` : ""}
       ${r.team ? `<p style="margin:6px 0 0">👥 ${t("team", { t: esc(r.team) })}</p>` : ""}
       ${(r.slots || []).length ? `<div style="margin-top:8px"><b>${t("yourTimes")}</b>${r.slots.map((s) => `<div class="sched">🕒 ${SSP.fmtDate(s.starts_at)} ${SSP.fmtTime(s.starts_at).slice(0, 5)} · ${esc(s.label || "")}</div>`).join("")}</div>` : ""}

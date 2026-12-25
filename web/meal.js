@@ -148,7 +148,7 @@ const Meal = (() => {
           <a class="btn s" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(t("mWaText", { e: nm(x.event), f: `${x.block}-${x.flat}`, l: passLink(x.token) }))}">💬 ${t("mShare")}</a>`;
       } else if (x.status === "pending") passes = `<p class="info" style="margin:10px 0 0">🔒 ${t("mPayFirst")}</p>`;
       return `<div class="card" style="${x.status === "cancelled" ? "opacity:.55" : ""}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h3>${esc(x.event.icon)} ${esc(nm(x.event))}</h3><span class="chip ${st[0]}">${st[1]}</span></div>
-        <div class="muted" style="font-size:13.5px">${t("mPassNo")} <b style="color:var(--text)">${esc(x.pass_no)}</b> · ${esc(x.name)} · ${x.adults} ${t("mAdults")}${x.children ? ` + ${x.children} ${t("mChildren")}` : ""}</div>
+        <div class="muted" style="font-size:13.5px">${t("mPassNo")} <b style="color:var(--text)">${esc(x.pass_no)}</b> · ${esc(x.name)}${x.mine === false && x.by_name ? ` · 👤 ${esc(x.by_name)}` : ""} · ${x.adults} ${t("mAdults")}${x.children ? ` + ${x.children} ${t("mChildren")}` : ""}</div>
         ${x.sessions.map((s) => `<div class="sched" style="border-color:#16a34a;background:#f0fdf4">🍴 ${sessTxt(s)}</div>`).join("")}
         <p style="margin:8px 0 0">${t("mTotal")} <b>₹${Number(x.amount)}</b>${venue(x.event) ? ` · 📍 ${esc(venue(x.event))}` : ""}</p>
         ${x.refund_status === "due" ? `<p class="info" style="margin:8px 0 0">↩️ ${t("mRefDue", { a: Number(x.amount) })}</p>` : x.refund_status === "paid" ? `<p class="muted" style="margin:8px 0 0">↩️ ${t("mRefPaid")}</p>` : ""}
