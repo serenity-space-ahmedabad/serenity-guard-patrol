@@ -49,7 +49,7 @@ const Gate = (() => {
     eGName: "કૃપા કરીને મહેમાનનું નામ લખો.", eGMax: "કેટલા મહેમાન આવી શકે તે લખો (2 કે વધુ).",
   });
   let D = null, GT2 = localStorage.getItem("gt_tab") || "gate", F = null, POLL = null, PHOTOS = {};
-  const IC = { guest: "🧑", delivery: "🛵", cab: "🚕", help: "🔧", staff: "🧹", other: "🚶", group: "🎉", frequent: "🔁" };
+  const IC = { guest: "🧑", delivery: "🛵", cab: "🚕", help: "🔧", staff: "🧹", other: "🚶", group: "🎉", frequent: "🔁", vehicle: "🚗" };
   const kTxt = (k) => t("gKind" + ({ guest: "Guest", delivery: "Delivery", cab: "Cab", help: "Help", staff: "Staff", group: "Guest", frequent: "Guest" }[k] || "Other"));
   const flatTxt = () => (D?.member ? `${D.member.block}-${D.member.flat}` : `${CAT.profile.block}-${CAT.profile.flat}`);
   const fmtDT = (d) => new Date(d).toLocaleString(L === "gu" ? "gu-IN" : "en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
@@ -114,7 +114,7 @@ const Gate = (() => {
   // ---------- gate: requests, pre-approve, passes ----------
   function renderGate(b) {
     const w = D.waiting, now = new Date(D.server_now || Date.now());
-    b.innerHTML = `${w.length ? `<div class="card gwait"><h2>🔔 ${t("gAt")}</h2>${w.map((v) => `<div class="gReq">${ph(v, 64)}<div style="flex:1"><b>${esc(v.name || v.company || kTxt(v.kind))}</b>
+    b.innerHTML = `${typeof GateX !== "undefined" ? GateX.top() : ""}${w.length ? `<div class="card gwait"><h2>🔔 ${t("gAt")}</h2>${w.map((v) => `<div class="gReq">${ph(v, 64)}<div style="flex:1"><b>${esc(v.name || v.company || kTxt(v.kind))}</b>
           <div class="muted">${kTxt(v.kind)}${v.company && v.name ? " · " + esc(v.company) : ""}${v.vehicle ? " · 🚗 " + esc(v.vehicle) : ""}${v.purpose ? " · " + esc(v.purpose) : ""}</div>
           <div class="muted">${t("gWaitFor", { m: Math.max(0, Math.round((now - new Date(v.created_at)) / 60000)) })}</div></div></div>
         <div class="g3"><button class="btn ok" onclick="Gate.decide('${v.id}','approve')">✅ ${t("gAllow")}</button><button class="btn no" onclick="Gate.decide('${v.id}','deny')">❌ ${t("gDeny")}</button>
@@ -122,10 +122,11 @@ const Gate = (() => {
       ${alertsRow()}
       <div class="card"><h2>➕ ${t("gPre")}</h2><div class="gqa">
         ${[["guest", "🧑", "gGuest"], ["cab", "🚕", "gCab"], ["delivery", "🛵", "gDelivery"], ["help", "🔧", "gVisit"]].map(([k, e, l]) => `<button onclick="Gate.form('${k}')"><span>${e}</span>${t(l)}</button>`).join("")}</div></div>
-      <div class="card"><h2>🎫 ${t("gPasses")}</h2>${D.passes.length ? D.passes.map(passRow).join("") : `<p class="muted">${t("gNoPass")}</p>`}</div>`;
+      <div class="card"><h2>🎫 ${t("gPasses")}</h2>${D.passes.length ? D.passes.map(passRow).join("") : `<p class="muted">${t("gNoPass")}</p>`}</div>${typeof GateX !== "undefined" ? GateX.cards() : ""}`;
   }
   const passRow = (p) => `<div class="gPass"><div class="gCodeB">${esc(p.code)}</div><div style="flex:1"><b>${IC[p.kind] || "🧑"} ${esc(p.name || p.company || p.category || kTxt(p.kind))}</b>${p.private ? " 🤫" : ""}
       <div class="muted">${t(p.kind === "group" ? "gGroup" : p.kind === "frequent" ? "gFreq" : p.kind === "guest" ? "gQuick" : p.kind === "delivery" ? "gDelivery" : p.kind === "cab" ? "gCab" : "gVisit")} · ${t("gValidTill", { d: fmtDT(p.valid_to) })} · ${p.max_uses ? t("gUses", { a: p.used, b: p.max_uses }) : t("gUsesU", { a: p.used })}</div>
+      ${p.days ? `<div class="muted">📅 ${p.days.map((d) => ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][d]).join(", ")}${p.time_from ? " · " + String(p.time_from).slice(0, 5) + "–" + String(p.time_to || "23:59").slice(0, 5) : ""}</div>` : ""}
       <div class="g3" style="margin-top:6px"><a class="btn s sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(waText(p))}">💬 WhatsApp</a><button class="btn s sm" style="color:var(--red)" onclick="Gate.cancelPass('${p.id}')">✖ ${t("cancelS")}</button></div></div></div>`;
   const waText = (p) => t("gWa", { f: flatTxt(), c: p.code, v: t("gValidTill", { d: fmtDT(p.valid_to) }) + (p.name ? ` (${p.name})` : "") });
   async function decide(id, d) {
@@ -138,7 +139,7 @@ const Gate = (() => {
   async function cancelPass(id) { if (!confirm(t("gSureCancel"))) return; const { error } = await sb.rpc("gate_cancel_pass", { p_id: id }); if (error) return toast(E(error), "err"); await load(); render(); }
 
   // ---------- pre-approval forms ----------
-  function form(kind) { F = { kind, sub: kind === "guest" ? "guest" : kind, hours: kind === "delivery" ? 2 : kind === "cab" ? 1 : 8, days: 30, company: "", private: false }; render(); window.scrollTo({ top: 0 }); }
+  function form(kind) { F = { kind, sub: kind === "guest" ? "guest" : kind, hours: kind === "delivery" ? 2 : kind === "cab" ? 1 : 8, days: kind === "cab" || kind === "delivery" ? 7 : 30, company: "", private: false, mode: "once", wd: [], tf: "", tt: "" }; render(); window.scrollTo({ top: 0 }); }
   const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
   const nowHM = () => new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" });
   const chips = (list, cur, set) => `<div class="gchips2">${list.map((c) => `<button class="${cur === c ? "on" : ""}" onclick="${set}='${esc(c).replace(/'/g, "\\'")}';Gate.keep();Gate.redraw()">${esc(c)}</button>`).join("")}</div>`;
@@ -151,14 +152,15 @@ const Gate = (() => {
           `<button class="${F.sub === s ? "on" : ""}" onclick="Gate.keep();F_set('sub','${s}')"><span>${e}</span><b>${t(l)}</b><small>${t(d)}</small></button>`).join("")}</div>
         <label>${F.sub === "group" ? t("gNote") : t("gName")}</label><input id="gfN" value="${esc(F.name || "")}">
         ${F.sub !== "group" ? `<label>${t("gMob")}</label><input id="gfM" type="tel" inputmode="tel" value="${esc(F.mobile || "")}">` : `<label>${t("gMax")}</label><input id="gfX" type="number" min="2" max="500" inputmode="numeric" value="${esc(F.max || "")}">`}
-        ${F.sub === "frequent" ? `<label>${t("gDays")}</label><select id="gfD">${[7, 15, 30, 60, 90, 180, 365].map((d) => `<option value="${d}" ${Number(F.days) === d ? "selected" : ""}>${t("gDay", { n: d })}</option>`).join("")}</select>`
+        ${F.sub === "frequent" ? `<label>${t("gDays")}</label><select id="gfD">${[7, 15, 30, 60, 90, 180, 365].map((d) => `<option value="${d}" ${Number(F.days) === d ? "selected" : ""}>${t("gDay", { n: d })}</option>`).join("")}</select>${typeof GateX !== "undefined" ? GateX.freqFields() : ""}`
           : `<div class="g2"><div><label>${t("gWhen")}</label><input id="gfDate" type="date" min="${today()}" value="${esc(F.date || today())}"></div><div><label>${t("gStart")}</label><input id="gfTime" type="time" value="${esc(F.time || nowHM())}"></div></div>
              <label>${t("gHours")}</label>${hoursSel([2, 4, 8, 12, 24, 48])}`}
         <label class="gchk"><input type="checkbox" id="gfP" ${F.private ? "checked" : ""}> 🤫 ${t("gPrivate")}</label>`;
     } else if (k === "delivery" || k === "cab") {
       const list = k === "delivery" ? cfg.delivery_companies || [] : cfg.cab_companies || [];
       body = `<label>${t("gCompany")}</label>${chips([t("gAny"), ...list.filter((c) => c !== "Other")], F.company || t("gAny"), "F.company")}
-        <label>${t("gWithin")}</label>${hoursSel(k === "cab" ? [1, 2, 4] : [1, 2, 4, 8, 12, 24])}
+        ${typeof GateX !== "undefined" ? GateX.modeFields(k) : ""}
+        ${F.mode === "frequent" ? `<label>${t("gDays")}</label><select id="gfD">${[7, 15, 30, 60, 90].map((d) => `<option value="${d}" ${Number(F.days) === d ? "selected" : ""}>${t("gDay", { n: d })}</option>`).join("")}</select>` : `<label>${t("gWithin")}</label>${hoursSel(k === "cab" ? [1, 2, 4] : [1, 2, 4, 8, 12, 24])}`}
         ${k === "delivery" ? `<label class="gchk"><input type="checkbox" id="gfP" ${F.private ? "checked" : ""}> 🎁 ${t("gSurprise")}</label>` : ""}`;
     } else {
       body = `<label>${t("gCat")}</label>${chips(cfg.help_categories || [], F.company, "F.company")}
@@ -172,7 +174,8 @@ const Gate = (() => {
   }
   function keep() { const v = (id) => document.getElementById(id); if (!F) return;
     if (v("gfN")) F.name = v("gfN").value; if (v("gfM")) F.mobile = v("gfM").value; if (v("gfX")) F.max = v("gfX").value; if (v("gfD")) F.days = v("gfD").value;
-    if (v("gfDate")) F.date = v("gfDate").value; if (v("gfTime")) F.time = v("gfTime").value; if (v("gfH")) F.hours = v("gfH").value; if (v("gfP")) F.private = v("gfP").checked; }
+    if (v("gfDate")) F.date = v("gfDate").value; if (v("gfTime")) F.time = v("gfTime").value; if (v("gfH")) F.hours = v("gfH").value; if (v("gfP")) F.private = v("gfP").checked;
+    if (v("gfTf")) F.tf = v("gfTf").value; if (v("gfTt")) F.tt = v("gfTt").value; }
   window.F_set = (k, v) => { keep(); F[k] = v; render(); };
   Object.defineProperty(window, "F", { get: () => F, configurable: true });
   async function create() {
@@ -184,10 +187,14 @@ const Gate = (() => {
     if (F.mobile && !MOB_OK(F.mobile)) return fieldErr("gfM", t("eProfMob"));
     const from = sub === "frequent" || k === "delivery" || k === "cab" ? null : new Date(`${F.date || today()}T${F.time || nowHM()}:00+05:30`).toISOString();
     const company = k === "help" ? null : F.company && F.company !== t("gAny") ? F.company : null;
-    const { data, error } = await sb.rpc("gate_create_pass", { p_kind: sub, p_name: F.name || null, p_mobile: F.mobile || null, p_company: company,
-      p_category: k === "help" ? F.company || null : null, p_from: from, p_hours: Number(F.hours) || 8, p_days: Number(F.days) || 30,
-      p_max_uses: sub === "group" ? Number(F.max) : null, p_private: !!F.private, p_note: sub === "group" ? F.name || null : null });
-    if (error) return toast(E(error), "err");
+    if (sub === "frequent" && F.tf && F.tt && F.tt <= F.tf) return fieldErr("gfTt", t("eGTime"));
+    const { data, error } = await sb.rpc("gate_create_pass2", { p: { kind: sub, name: F.name || null, mobile: F.mobile || null, company, category: k === "help" ? F.company || null : null,
+      from, hours: Number(F.hours) || 8, days: Number(F.days) || 30, max_uses: sub === "group" ? Number(F.max) : null, private: k !== "delivery" && !!F.private, surprise: k === "delivery" && !!F.private,
+      note: sub === "group" ? F.name || null : null, mode: k === "delivery" || k === "cab" ? F.mode : null, weekdays: sub === "frequent" ? F.wd : null, time_from: sub === "frequent" ? F.tf || null : null, time_to: sub === "frequent" ? F.tt || null : null } });
+    if (error) {
+      if (error.hint === "bFields") { try { const fe = JSON.parse(error.details || "[]"); const id = { name: "gfN", mobile: "gfM", max_uses: "gfX", days: "gfD", time_to: "gfTt", hours: "gfH" }[fe[0]?.f]; if (id) return fieldErr(id, fe[0].m); return toast(fe.map((x) => x.m).join(" · "), "err"); } catch (_) {} }
+      return toast(E(error), "err");
+    }
     F = null; await load(); render(); showPass(data);
   }
   function showPass(p) {
@@ -247,7 +254,7 @@ const Gate = (() => {
       const via = v.via === "app" ? t("vApp", { n: esc(v.decided_name || "") }) : v.via === "call" ? t("vCall") : v.via === "pass" ? t("vPass") : v.via === "staff" ? t("vStaff") : "";
       return `${head}<div class="card gLog">${ph(v, 48)}<div style="flex:1"><div style="display:flex;justify-content:space-between;gap:6px"><b>${esc(v.name || v.company || kTxt(v.kind))}</b><span class="chip ${st}">${t("s" + v.status[0].toUpperCase() + v.status.slice(1))}</span></div>
         <div class="muted">${kTxt(v.kind)}${v.company && v.name ? " · " + esc(v.company) : ""} · ${v.in_at ? "⬅ " + fmtT(v.in_at) : fmtT(v.created_at)}${v.out_at ? " · ➡ " + fmtT(v.out_at) : ""}</div>
-        ${via ? `<div class="muted">✔ ${via}</div>` : ""}</div></div>`;
+        ${via ? `<div class="muted">✔ ${via}</div>` : ""}${typeof GateX !== "undefined" ? GateX.wrongBtn(v) : ""}</div></div>`;
     }).join("");
   }
 
@@ -256,7 +263,7 @@ const Gate = (() => {
     b.innerHTML = `<div class="card"><h2>👨‍👩‍👧 ${esc(flatTxt())} · ${t("gMembers")}</h2>${D.members.map((m) => `<div class="gStaff"><span class="gph" style="width:44px;height:44px">${m.status === "pending" ? "⏳" : "👤"}</span><div style="flex:1">
         <b>${esc(m.name)}</b>${m.me ? ` <span class="muted">(${t("gYou")})</span>` : ""}<div class="muted">${t("r" + m.role[0].toUpperCase() + m.role.slice(1))}${m.status === "pending" ? " · " + t("gPendingM") : ""}${m.mobile ? " · " + esc(m.mobile) : ""}</div>
         ${m.status === "pending" ? `<div class="g3" style="margin-top:6px"><button class="btn sm ok" onclick="Gate.member('${m.user_id}','approved')">✅ ${t("gApprove")}</button><button class="btn s sm" onclick="Gate.member('${m.user_id}','rejected')">${t("gReject")}</button></div>`
-          : !m.me ? `<button class="btn s sm" style="color:var(--red);margin-top:6px;width:auto" onclick="Gate.member('${m.user_id}','removed')">✖ ${t("gRemoveM")}</button>` : ""}</div></div>`).join("")}</div>${alertsRow()}`;
+          : !m.me ? `<button class="btn s sm" style="color:var(--red);margin-top:6px;width:auto" onclick="Gate.member('${m.user_id}','removed')">✖ ${t("gRemoveM")}</button>` : ""}</div></div>`).join("")}</div>${typeof GateX !== "undefined" ? GateX.kids() : ""}${alertsRow()}`;
   }
   async function member(u, st) { const { error } = await sb.rpc("gate_member_decide", { p_user: u, p_status: st }); if (error) return toast(E(error), "err"); await load(); render(); }
 
@@ -289,5 +296,5 @@ const Gate = (() => {
     if (d && g !== "home" && isMember()) { await sb.rpc("gate_decide", { p_visit: g, p_decision: d === "approve" ? "approve" : "deny" }); await load(); toast(t("gDone")); }
     go("gate"); return true;
   }
-  return { load, go, render, join, decide, cancelPass, form, create, keep, redraw: () => render(), close: () => { F = null; render(); }, findStaff, linkStaff, addStaff, removeStaff, member, alerts, fromLink, waiting: waitingCount, open, member_: () => D?.member };
+  return { load, D: () => D, go, render, join, decide, cancelPass, form, create, keep, redraw: () => render(), close: () => { F = null; render(); }, findStaff, linkStaff, addStaff, removeStaff, member, alerts, fromLink, waiting: waitingCount, open, member_: () => D?.member };
 })();

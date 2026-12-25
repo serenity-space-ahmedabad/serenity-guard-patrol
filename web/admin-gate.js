@@ -165,7 +165,8 @@ VIEWS.gateSettings = async (m) => {
 };
 async function gaSaveCfg() {
   const v = (id) => document.getElementById(id).value, list = (id) => v(id).split(",").map((x) => x.trim()).filter(Boolean);
-  await q(sb.from("gate_config").update({ photo_guest: v("gcPG"), photo_delivery: v("gcPD"), photo_staff: v("gcPS"), overstay_hours: Number(v("gcO")) || 3, call_after_sec: Number(v("gcC")) || 60,
+  const cur = await q(sb.from("gate_config").select("photo_rules").eq("id", 1).single());   // keep the per-type rules (Entry rules tab) in step
+  await q(sb.from("gate_config").update({ photo_rules: { ...(cur.photo_rules || {}), guest: v("gcPG"), help: v("gcPG"), delivery: v("gcPD"), cab: v("gcPD") }, photo_guest: v("gcPG"), photo_delivery: v("gcPD"), photo_staff: v("gcPS"), overstay_hours: Number(v("gcO")) || 3, call_after_sec: Number(v("gcC")) || 60,
     wait_expire_min: Number(v("gcW")) || 30, allow_leave_at_gate: v("gcL") === "true", notify_staff_entry: v("gcN") === "true", resident_can_add_staff: v("gcR") === "true",
     members_need_approval: v("gcM") === "true", pilot_flats: list("gcPF").map((x) => x.toUpperCase()), guards_enabled: v("gcGE") === "true", delivery_companies: list("gcDC"), cab_companies: list("gcCC"), help_categories: list("gcHC"), staff_kinds: list("gcSK"), updated_at: new Date().toISOString() }).eq("id", 1));
   toast("Gate rules saved"); go("gateSettings");

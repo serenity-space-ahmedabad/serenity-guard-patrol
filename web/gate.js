@@ -44,10 +44,10 @@ Object.assign(GT.en, { movesT: "Moves today (lift & gate)", mvIn: "Move-in", mvO
 Object.assign(GT.hi, { movesT: "आज के मूव (लिफ्ट और गेट)", mvIn: "आना (मूव-इन)", mvOut: "जाना (मूव-आउट)", mvDone: "✓ पूरा", mvDoneOk: "पूरा किया ✓", mvLab: "{n} मज़दूर", mvLeaving: "जा रहे: {n}", mvFinished: "पूरा" });
 Object.assign(GT.gu, { movesT: "આજના સ્થળાંતર (લિફ્ટ અને ગેટ)", mvIn: "રહેવા આવે છે", mvOut: "ખાલી કરે છે", mvDone: "✓ પૂરું", mvDoneOk: "પૂરું નોંધ્યું ✓", mvLab: "{n} મજૂર", mvLeaving: "જાય છે: {n}", mvFinished: "પૂરું" });
 const gt = (k, v) => { let s = (GT[lang] && GT[lang][k]) || GT.en[k] || k; if (v) for (const x in v) s = s.replace(`{${x}}`, v[x]); return s; };
-const G_KIND = { guest: "🧑", delivery: "🛵", cab: "🚕", help: "🔧", staff: "🧹", other: "🚶" };
-const G_KTXT = (k) => ({ guest: gt("visitor"), delivery: gt("delivery"), cab: gt("cab"), help: gt("help"), staff: gt("staffK"), other: gt("visitor") }[k] || k);
+const G_KIND = { guest: "🧑", delivery: "🛵", cab: "🚕", help: "🔧", staff: "🧹", other: "🚶", group: "👷", vehicle: "🚗" };
+const G_KTXT = (k) => ({ guest: gt("visitor"), delivery: gt("delivery"), cab: gt("cab"), help: gt("help"), staff: gt("staffK"), other: gt("visitor"), group: typeof g2t === "function" ? g2t("group") : "Group", vehicle: typeof g2t === "function" ? g2t("vehicleE") : "Vehicle" }[k] || k);
 
-let GMOVES = [], GB = null, GF = null, GTIMER = null, GFLATS = null, gSeen = null;
+let GB2 = null, GMOVES = [], GB = null, GF = null, GTIMER = null, GFLATS = null, gSeen = null;
 const gBlocks = () => [...new Set((GFLATS || []).map((f) => f.block))].sort();
 const gFlatsOf = (b) => (GFLATS || []).filter((f) => f.block === b).map((f) => f.flat).sort((a, c) => Number(a) - Number(c));
 const gAgo = (d) => Math.max(0, Math.round((SSP.serverNow() - new Date(d)) / 1000));
@@ -55,7 +55,8 @@ const gErr = (e) => (typeof SSPERR !== "undefined" ? SSPERR.msg(e, lang === "gu"
 
 async function refreshGate() {
   try {
-    const [{ data, error }, mv] = await Promise.all([sb.rpc("gate_board"), sb.rpc("res_moves_guard").then((r) => r, () => ({ data: [] }))]);
+    const [{ data, error }, mv, b2] = await Promise.all([sb.rpc("gate_board"), sb.rpc("res_moves_guard").then((r) => r, () => ({ data: [] })), sb.rpc("gate_board2").then((r) => r, () => ({}))]);
+    GB2 = b2?.data || null; if (typeof g2After === "function") g2After();
     GMOVES = Array.isArray(mv?.data) ? mv.data : [];
     if (error) { GB = null; return; }
     GB = data; SSP.syncServer(data.server_now); gDetect();
@@ -85,7 +86,7 @@ function closeGate() { clearInterval(GTIMER); $("gate").style.display = "none"; 
 function drawGate() {
   const el = $("gateIn"); if (!el) return;
   const head = `<div class="shead"><button data-nobusy class="mid" onclick="${GF ? "GF=null;drawGate()" : "closeGate()"}">${GF ? "⬅ " + gt("cancel") : "🏠 " + gt("home")}</button><div class="stitle">🚪 ${gt("title")}</div></div>`;
-  if (GF) return (el.innerHTML = head + gForm());
+  if (GF) return (el.innerHTML = head + (String(GF.mode).startsWith("g2") && typeof g2Form === "function" ? g2Form() : gForm()));
   const open = GB?.open || [], cfg = GB?.cfg || {};
   const ask = open.filter((v) => ["waiting", "approved", "denied", "at_gate"].includes(v.status));
   const inside = open.filter((v) => v.status === "inside" && v.kind !== "staff");
@@ -98,16 +99,19 @@ function drawGate() {
       <button class="gBtn" onclick="gNew('help')"><span>🔧</span>${gt("help")}</button>
       <button class="gBtn code" onclick="gCodeForm()"><span>🔢</span>${gt("code")}</button>
       <button class="gBtn" onclick="gStaffForm()"><span>🧹</span>${gt("addStaff")}</button>
+      ${typeof g2Buttons === "function" ? g2Buttons() : ""}
     </div>
+    ${typeof g2Top === "function" ? g2Top() : ""}
     <h3 class="gH">⏳ ${gt("waiting")} (${ask.length})</h3>
     ${ask.length ? ask.map((v) => gCard(v, cfg)).join("") : `<p class="gNone">${gt("none")}</p>`}
     ${GMOVES.length ? `<h3 class="gH">🚚 ${gt("movesT")} (${GMOVES.length})</h3>${GMOVES.map((m) => `<div class="gCard"><div class="gTop"><span class="gIc">🚚</span>
         <div class="gTx"><b>${esc(m.unit)} · ${gt(m.kind === "in" ? "mvIn" : "mvOut")}</b><small>⏰ ${esc(m.slot_txt || m.slot)}${m.vehicle ? " · 🚚 " + esc(m.vehicle) : ""}${m.labourers ? " · " + gt("mvLab", { n: m.labourers }) : ""}${m.names ? " · " + esc(m.names) : ""}${m.leaving ? " · " + gt("mvLeaving", { n: esc(m.leaving) }) : ""}</small></div>
         ${m.status === "done" ? `<span class="gIc" title="${gt("mvFinished")}">✅</span>` : `<button class="gAct out" onclick="gMoveDone('${m.id}')">${gt("mvDone")}</button>`}</div></div>`).join("")}` : ""}
     <h3 class="gH">🏠 ${gt("inside")} (${inside.length})</h3>
-    ${inside.length ? inside.map((v) => `<div class="gCard ${v.over ? "over" : ""}"><div class="gTop"><span class="gIc">${G_KIND[v.kind]}</span>
-        <div class="gTx"><b>${esc(v.name || v.company || G_KTXT(v.kind))}</b>${v.company && v.name ? ` · ${esc(v.company)}` : ""}<small>${esc(v.block)}-${esc(v.flat)} · ${gt("since", { t: fmtTime(v.in_at) })}${v.over ? ` · <b class="red">⏰ ${gt("over")}</b>` : ""}${v.vehicle ? ` · 🚗 ${esc(v.vehicle)}` : ""}</small></div>
-        <button class="gAct out" onclick="gSet('${v.id}','out')">🚪 ${gt("out")}</button></div></div>`).join("") : `<p class="gNone">${gt("noneIn")}</p>`}
+    ${inside.length ? inside.map((v) => { v.over = GB2?.ext?.[v.id]?.over ?? v.over; const gs = GB2?.ext?.[v.id]?.group_size; return `<div class="gCard ${v.over ? "over" : ""}"><div class="gTop"><span class="gIc">${G_KIND[v.kind]}</span>
+        <div class="gTx"><b>${esc(v.name || v.company || G_KTXT(v.kind))}${gs ? ` (${gs})` : ""}</b>${v.company && v.name ? ` · ${esc(v.company)}` : ""}<small>${esc(v.block)}-${esc(v.flat)} · ${gt("since", { t: fmtTime(v.in_at) })}${v.over ? ` · <b class="red">⏰ ${gt("over")}</b>` : ""}${v.vehicle ? ` · 🚗 ${esc(v.vehicle)}` : ""}</small></div>
+        <button class="gAct out" onclick="gSet('${v.id}','out')">🚪 ${gt("out")}</button></div></div>`; }).join("") : `<p class="gNone">${gt("noneIn")}</p>`}
+    ${typeof g2Sections === "function" ? g2Sections() : ""}
     <h3 class="gH">🧹 ${gt("staffIn")} (${staff.length})</h3>
     ${staff.map((v) => `<div class="gCard"><div class="gTop"><span class="gIc">🧹</span><div class="gTx"><b>${esc(v.name)}</b><small>${v.flats.map(esc).join(", ")} · ${gt("since", { t: fmtTime(v.in_at) })}</small></div>
         <button class="gAct out" onclick="gStaffOut('${v.staff_id}')">🚪 ${gt("out")}</button></div></div>`).join("") || `<p class="gNone">${gt("noneIn")}</p>`}`;
@@ -120,7 +124,7 @@ function gCard(v, cfg) {
   if (v.status === "waiting") {
     body = `<div class="gWait" data-at="${v.created_at}" data-call="${cfg.call_after_sec || 60}" data-id="${v.id}" data-b="${esc(v.block)}" data-f="${esc(v.flat)}">
       <div class="gSec">${v.members ? gt("members", { n: v.members }) : `<b class="red">${gt("noMembers")}</b>`}</div>
-      <div class="gCall" style="display:${v.members ? "none" : "block"}"><button class="gAct call" onclick="gCall('${esc(v.block)}','${esc(v.flat)}')">📞 ${gt("call")}</button>
+      <div class="gCall" style="display:${v.members ? "none" : "block"}"><button class="gAct call" onclick="gCall('${esc(v.block)}','${esc(v.flat)}','${v.id}')">📞 ${gt("call")}</button>
         <div class="gRow"><button class="gAct ok" onclick="gSet('${v.id}','call_ok')">✅ ${gt("callOk")}</button><button class="gAct no" onclick="gSet('${v.id}','call_no')">❌ ${gt("callNo")}</button></div></div></div>`;
   } else if (v.status === "approved") {
     body = `<div class="gAns ok">✅ ${gt("approved", { n: esc(v.decided_name || "") })}</div><button class="gAct ok big" onclick="gSet('${v.id}','in')">🚪 ${gt("letIn")}</button>`;
@@ -139,13 +143,13 @@ function gTicks() {
     if (s >= Number(w.dataset.call)) { c.style.display = "block"; if (!sec.querySelector(".red")) sec.innerHTML = `⏰ ${gt("noAnswerYet", { s })}`; }
   });
 }
-async function gCall(b, f) {
-  const { data } = await sb.rpc("gate_flat_contacts", { p_block: b, p_flat: f });
-  const list = (data || []).filter((x) => x.mobile);
+async function gCall(b, f, vid) {
+  const { data } = await sb.rpc("gate_call_list", { p_block: b, p_flat: f });
+  const list = (data || []).filter((x) => x.tel);
   if (!list.length) return toast(gt("noPhones"), "err");
-  if (list.length === 1) return (location.href = "tel:" + list[0].mobile.replace(/\s/g, ""));
-  const m = document.createElement("div"); m.className = "gModal";
-  m.innerHTML = `<div class="gBox"><h3>📞 ${esc(b)}-${esc(f)}</h3>${list.map((x) => `<a class="gAct call" href="tel:${esc(x.mobile.replace(/\s/g, ""))}">📞 ${esc(x.name)} (${esc(x.role)}) – ${esc(x.mobile)}</a>`).join("")}
+  if (vid) sb.rpc("gate_call_log", { p_visit: vid });
+  const m = document.createElement("div"); m.className = "gModal";   // numbers stay hidden on screen: only the last 4 digits show
+  m.innerHTML = `<div class="gBox"><h3>📞 ${esc(b)}-${esc(f)}</h3>${list.map((x) => `<a class="gAct call" href="tel:${esc(x.tel)}">📞 ${esc(x.name)} (${esc(x.role)}) · ${esc(x.show)}</a>`).join("")}
     <button class="gAct" onclick="this.closest('.gModal').remove()">✕ ${gt("cancel")}</button></div>`;
   document.body.appendChild(m);
 }
@@ -161,7 +165,7 @@ async function gStaffOut(staffId) {
 }
 
 // ---------- forms ----------
-function gNew(kind) { GF = { mode: "visit", kind, block: "", flat: "", photo: null }; drawGate(); }
+function gNew(kind) { GF = { mode: "visit", kind, block: "", flat: "", photo: null, flats: [] }; drawGate(); }
 function gCodeForm() { GF = { mode: "code", info: null }; drawGate(); setTimeout(() => $("gCode")?.focus(), 50); }
 function gStaffForm() { GF = { mode: "staff", flats: [], photo: null }; drawGate(); }
 const gFlatPick = (b, f) => `<div class="gRow"><div><label>${gt("block")}</label><select id="gB" onchange="GF.block=this.value;GF.flat='';document.getElementById('gFw').innerHTML=gFlatSel()"><option value="">–</option>${gBlocks().map((x) => `<option ${x === b ? "selected" : ""}>${x}</option>`).join("")}</select></div>
@@ -172,12 +176,15 @@ const gPhotoBtn = () => `<label class="gPhoto">${GF.photo ? `<img src="${GF.phot
 function gForm() {
   const cfg = GB?.cfg || {};
   if (GF.mode === "visit") {
-    const comp = GF.kind === "delivery" ? cfg.delivery_companies : GF.kind === "cab" ? cfg.cab_companies : GF.kind === "help" ? cfg.help_categories : null;
-    const needPhoto = GF.kind === "delivery" || GF.kind === "cab" ? cfg.photo_delivery : cfg.photo_guest;
-    return `<div class="gFormT">${G_KIND[GF.kind]} ${GF.kind === "guest" ? gt("newGuest") : gt(GF.kind === "help" ? "help" : GF.kind)}</div>
-      ${gFlatPick(GF.block, GF.flat)}
+    const comp = GF.kind === "delivery" ? cfg.delivery_companies : GF.kind === "cab" ? cfg.cab_companies : GF.kind === "help" ? cfg.help_categories : GF.kind === "group" ? GB2?.labour_kinds || ["Labour"] : null;
+    const needPhoto = (GB2?.photo_rules || {})[GF.kind] || (GF.kind === "delivery" || GF.kind === "cab" ? cfg.photo_delivery : cfg.photo_guest);
+    return `<div class="gFormT">${G_KIND[GF.kind]} ${GF.kind === "guest" ? gt("newGuest") : GF.kind === "group" ? g2t("group") : GF.kind === "vehicle" ? g2t("vehicleE") : gt(GF.kind === "help" ? "help" : GF.kind)}</div>
+      ${GF.kind === "delivery" && GB2?.night ? `<div class="gAns bad" role="alert">🌙 ${g2t("nightWarn", { a: String(GB2.night_from).slice(0, 5), b: String(GB2.night_to).slice(0, 5) })}</div>` : ""}
+      ${gFlatPick(GF.block, GF.flat)}<button class="gAct" onclick="gAddFlat()">➕ ${g2t("moreFlat")}</button>
+      ${(GF.flats || []).length ? `<div class="gChips">${GF.flats.map((f, i) => `<span class="gChip on">${esc(f)} <a href="#" onclick="GF.flats.splice(${i},1);drawGate();return false">✕</a></span>`).join("")}</div>` : ""}
       ${comp ? `<label>${GF.kind === "help" ? gt("purpose") : gt("company")}</label><div class="gChips">${comp.map((c) => `<button class="gChip ${GF.company === c ? "on" : ""}" onclick="GF.company='${esc(c)}';this.parentElement.querySelectorAll('.gChip').forEach(b=>b.classList.toggle('on',b===this))">${esc(c)}</button>`).join("")}</div>` : ""}
       <label>${gt("name")}</label><input id="gN" autocomplete="off">
+      ${GF.kind === "group" ? `<label>${g2t("groupSize")} <span class="req">*</span></label><input id="gGs" type="number" min="2" max="200" inputmode="numeric">` : ""}
       <label>${gt("mobile")}</label><input id="gM" type="tel" inputmode="tel" maxlength="14">
       <label>${gt("vehicle")}</label><input id="gV" style="text-transform:uppercase" autocomplete="off">
       ${GF.kind === "guest" ? `<label>${gt("purpose")}</label><input id="gP">` : ""}
@@ -205,8 +212,8 @@ function gForm() {
     <div class="gChips">${GF.flats.map((f, i) => `<span class="gChip on">${esc(f)} <a href="#" onclick="GF.flats.splice(${i},1);drawGate();return false">✕</a></span>`).join("")}</div>
     ${gPhotoBtn()}<button class="big" onclick="gSaveStaff()">💾 ${gt("save")}</button>`;
 }
-function gKeep() { ["gN", "gM", "gV", "gP"].forEach((k) => { const e = $(k); if (e) GF["v_" + k] = e.value; }); }
-function gRestore() { ["gN", "gM", "gV", "gP"].forEach((k) => { const e = $(k); if (e && GF["v_" + k] != null) e.value = GF["v_" + k]; }); }
+function gKeep() { ["gN", "gM", "gV", "gP", "gGs"].forEach((k) => { const e = $(k); if (e) GF["v_" + k] = e.value; }); }
+function gRestore() { ["gN", "gM", "gV", "gP", "gGs"].forEach((k) => { const e = $(k); if (e && GF["v_" + k] != null) e.value = GF["v_" + k]; }); }
 function gAddFlat() { gKeep(); if (!GF.block || !GF.flat) return toast(gt("pickFlat"), "err"); const k = `${GF.block}-${GF.flat}`; if (!GF.flats.includes(k)) GF.flats.push(k); GF.flat = ""; drawGate(); gRestore(); }
 async function gTakePhoto(inp) {
   const f = inp.files?.[0]; if (!f) return; gKeep();
@@ -221,16 +228,23 @@ async function gUpload(folder) {
   return error ? null : path;
 }
 async function gSendVisit() {
-  gKeep(); const v = (k) => ($(k)?.value || "").trim(), cfg = GB?.cfg || {};
-  if (!GF.block || !GF.flat) return toast(gt("pickFlat"), "err");
-  if (["guest", "help"].includes(GF.kind) && !v("gN")) return toast(gt("needName"), "err");
-  const need = GF.kind === "delivery" || GF.kind === "cab" ? cfg.photo_delivery : cfg.photo_guest;
-  if (need === "required" && !GF.photo) return toast(gt("needPhoto"), "err");
-  const photo = await gUpload(`${GF.block}-${GF.flat}`);
-  const { data, error } = await sb.rpc("gate_new_visit", { p_kind: GF.kind, p_name: v("gN") || null, p_mobile: v("gM") || null, p_company: GF.company || null,
-    p_vehicle: v("gV") || null, p_purpose: v("gP") || null, p_block: GF.block, p_flat: GF.flat, p_photo: photo });
-  if (error) return toast(gErr(error), "err");
-  toast(data.status === "inside" ? "✅ " + gt("cameIn", { n: data.company || data.name || "" }) : "🔔 " + gt("sent"));
+  gKeep(); const v = (k) => ($(k)?.value || "").trim();
+  const flats = [...(GF.flats || [])]; if (GF.block && GF.flat && !flats.includes(`${GF.block}-${GF.flat}`)) flats.unshift(`${GF.block}-${GF.flat}`);
+  if (!flats.length) return toast(gt("pickFlat"), "err");
+  if (["guest", "help", "group"].includes(GF.kind) && !v("gN")) { $("gN")?.classList.add("inv"); return toast(gt("needName"), "err"); }
+  const rule = (GB2?.photo_rules || {})[GF.kind] || (GF.kind === "delivery" || GF.kind === "cab" ? GB?.cfg?.photo_delivery : GB?.cfg?.photo_guest);
+  if (rule === "required" && !GF.photo) return toast(gt("needPhoto"), "err");
+  const p = { kind: GF.kind, name: v("gN") || null, mobile: v("gM") || null, company: GF.company || null, vehicle: v("gV") || null, purpose: v("gP") || null, flats, group_size: GF.kind === "group" ? Number(v("gGs")) || null : null };
+  if (!navigator.onLine) { if (typeof g2Queue === "function") { g2Queue(p); GF = null; return drawGate(); } }
+  p.photo = await gUpload(flats[0]);
+  const { data, error } = await sb.rpc("gate_new_visit2", { p });
+  if (error) {
+    if (error.hint === "bFields") { try { const fe = JSON.parse(error.details || "[]"); fe.forEach((x) => $({ name: "gN", mobile: "gM", vehicle: "gV", group_size: "gGs" }[x.f])?.classList.add("inv")); return toast(fe.map((x) => x.m).join(" · "), "err"); } catch (_) {} }
+    if (/fetch|network/i.test(error.message || "") && typeof g2Queue === "function") { g2Queue(p); GF = null; return drawGate(); }
+    return toast(gErr(error), "err");
+  }
+  const st = data.visits.map((x) => x.status);
+  toast(st.every((x) => x === "inside") ? "✅ " + gt("cameIn", { n: p.company || p.name || "" }) : "🔔 " + gt("sent") + (data.visits.length > 1 ? ` (${data.visits.length})` : ""));
   GF = null; await refreshGate(); drawGate();
 }
 async function gCheckCode() {

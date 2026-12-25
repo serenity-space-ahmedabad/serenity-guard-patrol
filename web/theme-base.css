@@ -289,3 +289,4 @@ html[data-theme="dark"] .bdchips button { background:rgba(255,255,255,.06); bord
 .hdstars { display:flex; gap:6px; } .hdstars button { font-size:30px; min-width:44px; min-height:44px; border:0; background:none; color:#d6d3d1; cursor:pointer; } .hdstars button.on { color:#f59e0b; }
 html[data-theme="dark"] .hdcat { background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.14); } html[data-theme="dark"] .hdmsg { background:rgba(255,255,255,.06); }
 html[data-theme="dark"] .hdmsg.resident { background:rgba(167,139,250,.16); } html[data-theme="dark"] .hdthumb { background:rgba(255,255,255,.08); }
+.btn.sosbtn, html[data-theme] .btn.sosbtn { background:#dc2626 !important; background-image:none !important; color:#fff !important; border-color:#b91c1c !important; box-shadow:0 6px 18px rgba(220,38,38,.35) !important; }
