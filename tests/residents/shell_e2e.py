@@ -23,7 +23,7 @@ try:
     check("bottom bar: Home · Gate · Pay · Bookings · More", all(w in bar for w in ["Home", "Gate", "Pay", "Bookings", "More"]) and pr.is_visible("#nav"), bar)
     check("needs you: visitors, approvals, notice, dues", all(w in txt for w in ["Needs you", "2 visitor(s) waiting at the gate", "2 member request(s) to approve", "1 new notice(s)", "Maintenance dues ₹2,500"]), txt[:900])
     check("today's daily help with in-time and 'inside now'", "Today's daily help" in txt and "Kali Bahan" in txt and "inside now" in txt and "Not come yet" in txt)
-    check("quick actions: Pre-approve, Pay, Book (no complaint yet)", all(w in txt for w in ["Pre-approve a guest", "Quick actions"]) and "complaint" not in txt.lower())
+    check("quick actions: Pre-approve, Pay, Book, Raise a complaint (Helpdesk pilot)", all(w in txt for w in ["Pre-approve a guest", "Quick actions", "Raise a complaint"]))
     check("services tiles still there", pr.evaluate("document.querySelectorAll('.tile').length") >= 6)
     check("bell shows unread count", f"🔔 {H['inbox_unread']}" in pr.inner_text(".hello"))
     pr.click("button.shneed:has-text('member request')"); time.sleep(.6); check("tapping a need opens it (My flat)", "Approve members of your flat" in pr.inner_text("body"))
@@ -58,7 +58,7 @@ try:
     p2 = page(b, "res2", (390, 844)); p2.goto(f"http://localhost:{PORT}/events.html"); time.sleep(3); p2.evaluate("openApp('home')"); time.sleep(1); p2.screenshot(path=f"{OUT}/r2_home.png", full_page=True)
     tiles = p2.evaluate("[...document.querySelectorAll('.tile .tn')].map(x=>x.textContent)")
     check("outside the pilot: no bottom bar, no needs card", not p2.is_visible("#nav") and "Needs you" not in p2.inner_text("body"))
-    base = [t for t in tiles if t not in ("Notice board", "Documents")]   # res2 is the Secretary: the committee is in the notice board / documents pilot (25-Dec decision)
+    base = [t for t in tiles if t not in ("Notice board", "Documents", "Helpdesk")]   # res2 is the Secretary: the committee is in the notice board / documents pilot (25-Dec decision)
     check("outside the pilot: only Events, Meal Pass, Dates, Scoreboard (+ notice board / documents for committee)", len(base) == 4 and all(any(w in t for t in base) for w in ["Sports", "Meal", "Dates", "Score"]), tiles)
     # ---- admin: switch and pilot ----
     pa = page(b, "admin", (1300, 900)); pa.goto(f"http://localhost:{PORT}/admin.html"); time.sleep(3); pa.evaluate(REC + "MOCK.rpcOverride.shell_settings=rec('shell_settings',{});0;")
