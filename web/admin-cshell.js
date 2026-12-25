@@ -34,6 +34,9 @@ const CS_ITEM = {
   gv_approve: ["💰", "spending approval(s) waiting for you", "Tasks with spending above the limit need approval before work starts."],
   gv_noms: ["🗳️", "election nomination(s) to check", ""],
   am_pending: ["📅", "amenity booking(s) to approve", "Only for amenities set to need committee approval."],
+  op_approve: ["🛒", "purchase(s) waiting for your approval", "Purchase requests in your approval slab (by amount). Nobody approves their own request."],
+  op_stock: ["📦", "store item(s) below minimum", "Reorder through a purchase request."],
+  op_due: ["🏷️", "AMC / licence ending within a week or ended", "Renew the AMC or licence and update the asset."],
   mt_occ: ["🔑", "owner / rented status change(s) to approve", "Rented flats pay the rented rate from the next bill."],
 };
 const CS_MODL = { residents: "Flats & residents", notices: "Notices", staff: "Daily help", noc: "NOC", venue: "Hall booking", evc: "EV", patrol: "Guard Patrol", gate: "Gate" };
@@ -51,6 +54,7 @@ VIEWS.csHome = async (m) => {
       dues: ["💰", "Maintenance outstanding", csRs(x.amt), `${csN(x.n)} units · statement of ${x.month ? csD(x.month).slice(3) : "–"}`],
       visitors: ["🚶", "Visitors today", csN(x.n), `${csN(x.n2)} inside now`],
       gov: ["📋", "Committee tasks open", csN(x.open), `${csN(x.overdue)} overdue · ${csN(x.mine)} yours · ${csN(x.polls)} poll(s) open`],
+      ops: ["🕘", "Staff on duty today", `${csN(x.present)} / ${csN(x.expected)}`, `${csN(x.low)} item(s) low in store · ${csN(x.due)} AMC / warranty / licence in 30 days`],
       amen: ["🏸", "Amenity bookings today", csN(x.today), `${csN(x.passes)} active pass(es) · ${csN(x.expiring)} ending this week`],
       mpay: ["💳", "Maintenance this month", `${csRs(x.collected)} collected`, `${csRs(x.billed)} billed · ${csN(x.pending)} payment(s) to confirm`],
       helpdesk: ["🛠️", "Open complaints", csN(x.open), `${csN(x.overdue)} overdue · ${csN(x.unassigned)} not assigned · ${x.sla_pct == null ? "–" : x.sla_pct + "%"} fixed in time`],
