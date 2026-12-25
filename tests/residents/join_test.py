@@ -83,8 +83,16 @@ r2 = one(FAM, "select res_req_submit(%s::jsonb)", J({"unit": "E-903", "role": "f
 check("owner only: owner's yes is final", one(OWN, "select res_req_owner_decide(%s, true, null)", r2["id"])["stage"] == "approved" and o1("select role from res_people where user_id=%s", FAM) == "family")
 one(ADM, "select res_admin_settings(%s::jsonb)", J({"approval": "owner_committee"}))
 r3 = one(FAM2, "select res_req_submit(%s::jsonb)", J({"unit": "E-903", "role": "family", "relation": "Son"}))
-e = err(COMM, "select res_req_admin_decide(%s, true, null)", r3["id"]); check("committee deciding before the owner must give a reason", e and e[1] == "rjReason", e)
-check("…with a reason it can", one(COMM, "select res_req_admin_decide(%s, true, 'Owner is travelling, confirmed by phone')", r3["id"])["stage"] == "approved")
+check("family: committee's yes is enough, no reason and no owner needed (25-Dec rule)", one(COMM, "select res_req_admin_decide(%s, true, null)", r3["id"])["stage"] == "approved"
+      and o1("select role from res_people where user_id=%s", FAM2) == "family")
+check("family request also reached the committee's inbox", o1("select count(*) from notif_inbox where tag=%s", "res-req-" + r3["id"]) >= 2)
+
+# family with owner + committee setting: the owner's yes is final too
+FAM3 = str(uuid.uuid4()); owner("insert into auth.users(id,email) values (%s,'j99@x.y')", FAM3)
+owner("insert into ev_profiles(user_id,name,mobile,block,flat) values (%s,'Mira Shah','9824099999','E','903')", FAM3)
+r5 = one(FAM3, "select res_req_submit(%s::jsonb)", J({"unit": "E-903", "role": "family", "relation": "Mother"}))
+check("family, owner + committee setting: owner's yes is final", one(OWN, "select res_req_owner_decide(%s, true, null)", r5["id"])["stage"] == "approved" and o1("select role from res_people where user_id=%s", FAM3) == "family")
+e = err(COMM, "select res_req_admin_decide(%s, true, null)", r5["id"]); check("…and the committee cannot decide it again", e and e[1] == "rjGone", e)
 
 # ---- owner joining: statement owner confirmed by the committee ----
 check("Asha's sign-up is not linked by name alone", o1("select count(*) from res_people where block='A' and flat='101'") == 2 and o1("select status from res_people where block='A' and flat='101' and user_id is null") == "not_joined")

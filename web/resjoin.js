@@ -10,7 +10,7 @@ const MyFlat = (() => {
     mfBlock: "Block / shop", mfFlatNo: "Flat / shop no.", mfRole: "I am the", mfR: { owner: "Owner", tenant: "Tenant", family: "Family member" }, mfRel: "Relation", mfRelInfo: "Your relation to the owner, e.g. Self, Spouse, Son, Daughter, Father, Co-owner. Tenants choose Tenant.",
     mfRels: ["Self", "Spouse", "Son", "Daughter", "Father", "Mother", "Brother", "Sister", "Co-owner", "Tenant", "Other"],
     mfNote: "Note for the approver (optional)", mfNotePh: "e.g. Rent agreement from 1-Jan; I am Rakesh Shah's son", mfSend: "Send for approval", mfSending: "Sending…",
-    mfSentOwner: "Sent ✓ An owner of {u} approves first, then the committee.", mfSentComm: "Sent ✓ The committee will approve it.",
+    mfSentOwner: "Sent ✓ An owner of {u} approves first, then the committee.", mfSentFam: "Sent ✓ An owner of {u} or the committee will approve it – whoever answers first.", mfSentComm: "Sent ✓ The committee will approve it.",
     mfReqT: "My requests", mfStage: { owner: "Waiting for the owner", committee: "Waiting for the committee", approved: "Approved", rejected: "Not approved", cancelled: "Cancelled" },
     mfCancel: "Cancel", mfCancelled: "Cancelled ✓", mfApproveT: "Approve members of your flat", mfApproveInfo: "Only approve people you know. After you approve, the committee checks it too (unless the committee has set owner-only approval).",
     mfAsks: "{n} asks to join {u} as {r} ({rel})", mfYes: "✓ Approve", mfNo: "✗ Not approve", mfWhy: "Why not? (they will see this)", mfWhyPh: "e.g. I do not know this person", mfDone: "Done ✓",
@@ -34,7 +34,7 @@ const MyFlat = (() => {
     mfBlock: "બ્લોક / દુકાન", mfFlatNo: "ફ્લેટ / દુકાન નં.", mfRole: "હું છું", mfR: { owner: "માલિક", tenant: "ભાડૂત", family: "પરિવારજન" }, mfRel: "સંબંધ", mfRelInfo: "માલિક સાથે આપનો સંબંધ, દા.ત. પોતે, પતિ/પત્ની, પુત્ર, પુત્રી, પિતા, સહ-માલિક. ભાડૂત 'ભાડૂત' પસંદ કરે.",
     mfRels: ["પોતે", "પતિ / પત્ની", "પુત્ર", "પુત્રી", "પિતા", "માતા", "ભાઈ", "બહેન", "સહ-માલિક", "ભાડૂત", "અન્ય"],
     mfNote: "મંજૂર કરનાર માટે નોંધ (વૈકલ્પિક)", mfNotePh: "દા.ત. 1-જાન્યુઆરીથી ભાડા કરાર; હું રાકેશ શાહનો પુત્ર છું", mfSend: "મંજૂરી માટે મોકલો", mfSending: "મોકલાય છે…",
-    mfSentOwner: "મોકલ્યું ✓ પહેલા {u} ના માલિક મંજૂર કરશે, પછી કમિટી.", mfSentComm: "મોકલ્યું ✓ કમિટી મંજૂર કરશે.",
+    mfSentOwner: "મોકલ્યું ✓ પહેલા {u} ના માલિક મંજૂર કરશે, પછી કમિટી.", mfSentFam: "મોકલ્યું ✓ {u} ના માલિક અથવા કમિટી – જે પહેલા જુએ તે મંજૂર કરશે.", mfSentComm: "મોકલ્યું ✓ કમિટી મંજૂર કરશે.",
     mfReqT: "મારી વિનંતીઓ", mfStage: { owner: "માલિકની મંજૂરી બાકી", committee: "કમિટીની મંજૂરી બાકી", approved: "મંજૂર", rejected: "નામંજૂર", cancelled: "રદ" },
     mfCancel: "રદ કરો", mfCancelled: "રદ ✓", mfApproveT: "આપના ફ્લેટના સભ્યોને મંજૂરી આપો", mfApproveInfo: "ફક્ત ઓળખીતી વ્યક્તિને મંજૂરી આપો. આપની મંજૂરી પછી કમિટી પણ તપાસે છે (કમિટીએ ફક્ત-માલિક મંજૂરી રાખી હોય તો નહીં).",
     mfAsks: "{n} {u} માં {r} ({rel}) તરીકે જોડાવા માંગે છે", mfYes: "✓ મંજૂર", mfNo: "✗ નામંજૂર", mfWhy: "કેમ નહીં? (તેમને દેખાશે)", mfWhyPh: "દા.ત. હું આ વ્યક્તિને ઓળખતો નથી", mfDone: "થઈ ગયું ✓",
@@ -169,7 +169,7 @@ const MyFlat = (() => {
     await busy(async () => {
       const { data, error } = await sb.rpc("res_req_submit", { p: { unit: u, role: F.role, relation: F.relation, note: F.note.trim() } });
       if (error) return serverErr(error);
-      toast(data.stage === "owner" ? t("mfSentOwner", { u }) : t("mfSentComm")); await load(); go();
+      toast(data.stage === "owner" ? t(F.role === "family" ? "mfSentFam" : "mfSentOwner", { u }) : t("mfSentComm")); await load(); go();
     });
   }
   async function sendMove() {

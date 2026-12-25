@@ -244,7 +244,10 @@ async function boot() {
   if (!session) return adminLogin();
   // the three start-up checks go out together (one round trip instead of three)
   const [ok, role, t, cs] = await Promise.all([sb.rpc("is_admin"), Promise.resolve(sb.rpc("my_role")).catch(() => ({})), Promise.resolve(sb.rpc("server_now")).catch(() => ({})), Promise.resolve(sb.rpc("cshell_me")).catch(() => ({}))]);   // Supabase requests have .then but no .catch
-  if (!ok.data) { await sb.auth.signOut(); return adminLogin("This login is not a committee login. Guards use the guard app."); }
+  if (!ok.data) {   // a resident is signed in on this phone/browser: both apps share one login here, so say so before switching
+    const who = session.user.email || "A resident";   // not signed out here: if they leave without logging in, the residents' app stays as it was
+    return adminLogin(`${who} is signed in on this phone as a resident. Both apps on one phone share one login: if you log in here as the committee, the residents' app on this phone will also open as you, and ${who} has to log in again. To keep both, use another phone or browser for the committee login.`, true);
+  }
   me = session.user;
   MYROLE = role?.data?.admin || null;
   if (!MYROLE) MYROLE = { is_super: true, modules: ALL_MODS };   // database not yet upgraded: behave as before
@@ -265,10 +268,10 @@ function renderLogin(msg) {
 }
 async function logout() { await sb.auth.signOut(); adminLogin(); }
 // committee login right here, so the admin app installs and opens on its own (not through the guard app)
-function adminLogin(msg) {
+function adminLogin(msg, warn) {
   root.innerHTML = `<div class="login card"><div style="text-align:center;margin-bottom:14px"><img src="icons/admin-192.png" alt="" style="width:64px;height:64px;border-radius:14px"><h2 style="margin:8px 0 2px">Serenity Admin</h2><div class="muted">Committee login</div></div>
     <input id="alE" type="email" autocomplete="username" placeholder="Email"><input id="alP" type="password" autocomplete="current-password" placeholder="Password">
-    <button class="btn" id="alGo" style="width:100%">Log in</button>${msg ? `<p style="color:#b91c1c;text-align:center">${esc(msg)}</p>` : ""}
+    <button class="btn" id="alGo" style="width:100%">Log in</button>${msg ? (warn ? `<div class="vbav bad" role="alert" style="margin-top:10px;font-size:13px">⚠️ ${esc(msg)}</div>` : `<p style="color:#b91c1c;text-align:center">${esc(msg)}</p>`) : ""}
     <p class="help" style="text-align:center;margin-top:14px"><a href="index.html#committee">Forgot password / other login options</a></p>
     <p class="help" style="text-align:center"><a href="#" onclick="sspInstall();return false">📲 Install the admin app on this phone</a></p></div>`;
   const go = async () => { const e = document.getElementById("alE").value.trim(), p = document.getElementById("alP").value; if (!e || !p) return;

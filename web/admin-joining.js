@@ -36,10 +36,10 @@ VIEWS.rsJoin = async (m) => {
   JN.rows = rows;
 };
 function jnDecide(id, yes) {
-  const r = JN.d.requests.find((x) => x.id === id), early = r.stage === "owner", need = !yes || early;
+  const r = JN.d.requests.find((x) => x.id === id), early = r.stage === "owner" && r.role !== "family", need = !yes || early;
   const el = modal(`<h3>${yes ? "✓ Approve" : "✗ Not approve"} – ${esc(r.name)}, ${esc(r.unit)}</h3>
     <p>${esc(r.name)} asks to be <b>${jnR[r.role]}</b> (${esc(r.relation)}).${r.role === "owner" && r.statement_owner ? ` They will be linked to the statement owner <b>${esc(r.statement_owner)}</b>.` : ""}</p>
-    ${early ? `<div class="vbav bad">The owner of the flat has not answered yet. You can decide without the owner – please write why.</div>` : ""}
+    ${early ? `<div class="vbav bad">The owner of the flat has not answered yet. You can decide without the owner – please write why.</div>` : ""}${r.stage === "owner" && r.role === "family" ? `<div class="vbav">Family member: your approval is enough – the owner does not need to approve as well.</div>` : ""}
     <div data-f><label for="jnWhy">${need ? "Reason " + rsR : "Note (optional)"} ${rsI("The person sees this reason in the app.")}</label><textarea id="jnWhy" rows="3" maxlength="300" placeholder="${yes ? "e.g. Owner confirmed by phone" : "e.g. Not known to the owner; please contact the office"}"></textarea></div>
     <div id="jnTop"></div><div class="row" style="gap:8px;margin-top:12px"><button class="btn" id="jnGo">${yes ? "Approve" : "Not approve"}</button><button class="btn s" onclick="this.closest('.modal').remove()">Cancel</button></div>`);
   el.querySelector("#jnGo").onclick = async () => {
