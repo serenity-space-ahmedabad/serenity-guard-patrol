@@ -89,6 +89,7 @@ const Shell = (() => {
     if (u.notices) list.push(["📨", t("shNotices", { n: u.notices }), "openApp('notices')", "pend"]);
     if (Number(u.dues) > 0) list.push(["💳", t("shDues", { a: rupee(u.dues) }), "openApp('pay')", "pend"]);
     if (evDue > 0) list.push(["🎟️", t("shEvDue", { a: rupee(evDue) }), "openApp('pay')", "pend"]);
+    if (typeof Hd !== "undefined" && Hd.open() && Hd.toConfirm()) list.push(["🛠️", t("hdNeedConfirm", { n: Hd.toConfirm() }), "openApp('helpdesk')", "pend"]);
     return list;
   }
   function renderHomeShell() {
@@ -100,7 +101,7 @@ const Shell = (() => {
       ${Array.isArray(help) ? `<div class="card"><h3 style="margin:0 0 6px">🧹 ${t("shHelp")}</h3>${help.length ? help.map((h) => `<div class="shrow"><b>${esc(h.name)}</b> <span class="muted">· ${esc(h.kind || "")}</span>
           <span style="margin-left:auto">${h.inside ? `<span class="st ok">${t("shHelpInside")}</span> ` : ""}${h.in_at ? t("shHelpIn", { t: hm(h.in_at) }) : `<span class="muted">${t("shHelpNone")}</span>`}${h.out_at && !h.inside ? " · " + t("shHelpOut", { t: hm(h.out_at) }) : ""}</span></div>`).join("") : `<p class="muted" style="margin:0">–</p>`}</div>` : ""}
       <div class="card"><h3 style="margin:0 0 8px">⚡ ${t("shQuick")}</h3><div class="shquick">
-        ${gateOk ? `<button onclick="Gate.go('gate')"><span>🎫</span>${t("shPre")}</button>` : ""}<button onclick="openApp('pay')"><span>💳</span>${t("shPayNow")}</button><button onclick="openApp('bookings')"><span>📅</span>${t("shBookNow")}</button></div></div>
+        ${gateOk ? `<button onclick="Gate.go('gate')"><span>🎫</span>${t("shPre")}</button>` : ""}<button onclick="openApp('pay')"><span>💳</span>${t("shPayNow")}</button><button onclick="openApp('bookings')"><span>📅</span>${t("shBookNow")}</button>${typeof Hd !== "undefined" && Hd.open() ? `<button onclick="Hd.go('new')"><span>🛠️</span>${t("hdNew").replace("➕ ", "")}</button>` : ""}</div></div>
       <h3 style="margin:14px 4px 6px">${t("shServices")}</h3>${homeTiles()}${installRow()}</div>`;
   }
   function renderPay() {

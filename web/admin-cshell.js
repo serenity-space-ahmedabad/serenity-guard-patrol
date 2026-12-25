@@ -44,6 +44,7 @@ VIEWS.csHome = async (m) => {
       vehicles: ["🚗", "Vehicles registered", csN(x.n), ""],
       dues: ["💰", "Maintenance outstanding", csRs(x.amt), `${csN(x.n)} units · statement of ${x.month ? csD(x.month).slice(3) : "–"}`],
       visitors: ["🚶", "Visitors today", csN(x.n), `${csN(x.n2)} inside now`],
+      helpdesk: ["🛠️", "Open complaints", csN(x.open), `${csN(x.overdue)} overdue · ${csN(x.unassigned)} not assigned · ${x.sla_pct == null ? "–" : x.sla_pct + "%"} fixed in time`],
       comms: ["📨", "Notices this year", csN(x.sent), `${x.read_pct == null ? "–" : x.read_pct + "%"} read · ${csN(x.replies)} replies pending · ${csN(x.blocked)} flat(s) on hold`] })[x.key] || ["•", x.key, csN(x.n), ""];
     return `<div class="csnum ${x.go ? "tap" : ""}" ${x.go ? `role="link" tabindex="0" onclick="if(!event.target.closest('.uii,.uiib'))go('${x.go}')" onkeydown="if(event.key==='Enter')go('${x.go}')"` : ""}><span class="ic">${c[0]}</span><span class="l">${c[1]}${x.key === "dues" ? " " + csInfo("Total of the latest uploaded maintenance statement (Accounts → Member dues). It changes when a new statement is uploaded.", "About outstanding") : ""}</span><b>${c[2]}</b>${c[3] ? `<small>${c[3]}</small>` : ""}</div>`;
   }).join("");

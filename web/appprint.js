@@ -303,6 +303,21 @@ const AppPrint = (() => {
       ${foot(`Circular${r.out_no ? " " + e(r.out_no) : ""} · Printed on ${fd(new Date().toISOString())}`)}</section>`];
   }
 
+  // ---------- helpdesk job card ----------
+  function jobPages(r, lh) {
+    const rows = [["Complaint no.", `<span class="pno">${e(r.no)}</span>`], ["Raised", fd(r.created_at) + " · " + e(r.raised_by || "")], ["Flat", e(r.unit)],
+      ["Category", `${e(r.cat_name)} – ${e(r.sub_name || "")}${r.safety ? " · SAFETY" : ""}`], ["Place", e(r.kind === "common" ? `${r.area || ""}${r.floor ? ", floor " + r.floor : ""}${r.area_block ? " · Block " + r.area_block : ""}` : r.unit)],
+      ["Priority / fix by", `${e(r.priority)} · ${fd(r.due_at)}`], ["Assigned to", e(r.assignee?.name || "–")], ["Best time to visit", e(r.visit_pref || "–")]];
+    return [`<section class="prt-page pnotice">${head(lh, lh.name, lh.name_gu, "Registered under the Gujarat Co-operative Societies Act, 1961", "Reg. No.")}
+      <div class="ptitle">HELPDESK JOB CARD / કામનું કાર્ડ</div>
+      <table class="pt">${rows.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("")}</table>
+      <div class="psubj"><b>Problem:</b> ${e(r.description || "")}</div>
+      <div class="ps">Work done (staff / vendor)</div><p class="pl"><span class="pline" style="width:100%"></span></p><p class="pl"><span class="pline" style="width:100%"></span></p>
+      <table class="pt"><tr><th>Started (date, time)</th><td></td></tr><tr><th>Finished (date, time)</th><td></td></tr><tr><th>Material used</th><td></td></tr></table>
+      ${sigs(["Staff / vendor", "Resident", "Helpdesk manager"])}
+      ${foot(`Job card ${e(r.no)} · Printed on ${fd(new Date().toISOString())}`)}</section>`];
+  }
+
   // ---------- preview & print ----------
   const CSS = `#prtOv{position:fixed;inset:0;z-index:9999;background:#e5e7eb;overflow:auto;-webkit-overflow-scrolling:touch;color:#111}
   #prtOv .prt-bar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:#0f172a;color:#fff;font:600 14px system-ui,sans-serif}
@@ -345,7 +360,7 @@ const AppPrint = (() => {
   function fit() { const d = document.querySelector("#prtOv .prt-doc"); if (!d) return; const w = Math.min(1, (innerWidth - 12) / 794); d.style.zoom = w < 1 ? String(w) : ""; }
   function draw() {
     const s = state; if (!s) return;
-    const pages = s.kind === "noc" ? ["en", "hi", "gu"].filter((l) => s.langs[l]).flatMap((l) => nocPages(s.r, s.lh, l, s.validity)) : s.kind === "hall" ? hallPages(s.r, s.lh) : s.kind === "notice" ? (Array.isArray(s.r) ? s.r : [s.r]).flatMap((x) => noticePages(x, s.lh)) : s.kind === "circular" ? circularPages(s.r, s.lh) : evPages(s.r, s.lh);
+    const pages = s.kind === "noc" ? ["en", "hi", "gu"].filter((l) => s.langs[l]).flatMap((l) => nocPages(s.r, s.lh, l, s.validity)) : s.kind === "hall" ? hallPages(s.r, s.lh) : s.kind === "notice" ? (Array.isArray(s.r) ? s.r : [s.r]).flatMap((x) => noticePages(x, s.lh)) : s.kind === "circular" ? circularPages(s.r, s.lh) : s.kind === "job" ? jobPages(s.r, s.lh) : evPages(s.r, s.lh);
     document.querySelector("#prtOv .prt-doc").innerHTML = pages.join("") || `<p style="text-align:center;padding:40px;font:600 15px system-ui">Choose at least one language.</p>`;
     fit();
   }
@@ -354,9 +369,9 @@ const AppPrint = (() => {
     if (!document.getElementById("prtCss")) { const st = document.createElement("style"); st.id = "prtCss"; st.textContent = CSS; document.head.appendChild(st); }
     state = { kind, r: kind === "notice" && r.list ? r.list : r, lh, langs: extra.langs || { en: true, hi: true, gu: true }, validity: extra.validity };
     const ov = document.createElement("div"); ov.id = "prtOv"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Print preview");
-    const name = kind === "noc" ? "NOC" : kind === "hall" ? "Hall booking" : kind === "notice" ? "Notice" : kind === "circular" ? "Circular" : "EV charging";
+    const name = kind === "noc" ? "NOC" : kind === "hall" ? "Hall booking" : kind === "notice" ? "Notice" : kind === "circular" ? "Circular" : kind === "job" ? "Job card" : "EV charging";
     if (kind === "notice" && Array.isArray(r)) r = { outward_no: r.length === 1 ? r[0].out_no : `${r.length} notices`, list: r };
-    ov.innerHTML = `<div class="prt-bar"><b>🖨️ ${name} · ${e(r.outward_no || r.out_no || r.inward_no || "")}</b>
+    ov.innerHTML = `<div class="prt-bar"><b>🖨️ ${name} · ${e(r.outward_no || r.out_no || r.inward_no || r.no || "")}</b>
       ${kind === "noc" ? ["en", "hi", "gu"].map((l) => `<label><input type="checkbox" ${state.langs[l] ? "checked" : ""} onchange="AppPrint.lang('${l}',this.checked)"> ${{ en: "English", hi: "हिंदी", gu: "ગુજરાતી" }[l]}</label>`).join("") : ""}
       <button class="go" onclick="AppPrint.print()">🖨️ Print / Save as PDF</button><button onclick="AppPrint.close()">✕ Close</button></div><div class="prt-doc"></div>`;
     document.body.appendChild(ov); document.body.style.overflow = "hidden";
@@ -370,8 +385,9 @@ const AppPrint = (() => {
     ev: async (r, extra = {}) => open("ev", r, await letterhead(extra.letterhead), extra),
     notice: async (r, extra = {}) => open("notice", r, await letterhead(extra.letterhead), extra),
     circular: async (r, extra = {}) => open("circular", r, await letterhead(extra.letterhead), extra),
+    job: async (r, extra = {}) => open("job", r, await letterhead(extra.letterhead), extra),
     lang: (l, on) => { if (state) { state.langs[l] = on; draw(); } },
     print: () => { const d = document.querySelector("#prtOv .prt-doc"); if (d) d.style.zoom = ""; setTimeout(() => { window.print(); fit(); }, 50); },
-    close, pagesFor: { noc: nocPages, hall: hallPages, ev: evPages, notice: noticePages, circular: circularPages },
+    close, pagesFor: { noc: nocPages, hall: hallPages, ev: evPages, notice: noticePages, circular: circularPages, job: jobPages },
   };
 })();

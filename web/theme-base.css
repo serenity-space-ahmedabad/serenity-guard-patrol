@@ -275,3 +275,17 @@ html[data-theme="dark"] .bdchips button { background:rgba(255,255,255,.06); bord
 .bdalarm .bdemt { font-weight:900; letter-spacing:.12em; color:#dc2626; } .bdalarm h2 { margin:6px 0 8px; } .bdembody { white-space:pre-wrap; text-align:left; line-height:1.5; }
 .bdpulse { font-size:54px; animation:bdpulse 1s infinite; } @keyframes bdpulse { 50% { transform:scale(1.18); } }
 @media (prefers-reduced-motion:reduce) { .bdpulse { animation:none; } }
+/* ---------- Helpdesk (residents + staff) ---------- */
+.hdcats { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:8px; margin-top:6px; }
+.hdcat { display:flex; flex-direction:column; align-items:center; gap:4px; min-height:64px; padding:8px 4px; border-radius:14px; border:1px solid var(--line,#e7e5e4); background:var(--card,#fff); color:inherit; font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; text-align:center; }
+.hdcat span { font-size:22px; line-height:1; } .hdcat.on { border:2px solid var(--brand,#7c3aed); background:rgba(124,58,237,.08); }
+.hdthumbs { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; } .hdthumb { display:inline-flex; align-items:center; gap:4px; padding:4px 8px; border-radius:10px; background:rgba(0,0,0,.05); font-size:13px; }
+.hdmt { margin-left:auto; padding:4px 10px; border-radius:999px; border:1px solid var(--line,#e7e5e4); font-size:13px; white-space:nowrap; } .hdmt.on { background:#16a34a; color:#fff; border-color:#16a34a; }
+.hdsteps { display:flex; list-style:none; padding:0; margin:10px 0 4px; gap:4px; counter-reset:s; }
+.hdsteps li { flex:1; text-align:center; font-size:11px; color:var(--muted,#78716c); border-top:4px solid var(--line,#e7e5e4); padding-top:4px; }
+.hdsteps li.done { color:inherit; font-weight:700; border-top-color:#16a34a; }
+.hdmsg { padding:8px 10px; border-radius:12px; background:rgba(0,0,0,.04); margin-top:6px; } .hdmsg small { color:var(--muted,#78716c); display:block; font-size:11.5px; }
+.hdmsg.resident { background:rgba(124,58,237,.08); } .hdmsg.system { background:transparent; font-size:13px; color:var(--muted,#78716c); padding:2px 10px; }
+.hdstars { display:flex; gap:6px; } .hdstars button { font-size:30px; min-width:44px; min-height:44px; border:0; background:none; color:#d6d3d1; cursor:pointer; } .hdstars button.on { color:#f59e0b; }
+html[data-theme="dark"] .hdcat { background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.14); } html[data-theme="dark"] .hdmsg { background:rgba(255,255,255,.06); }
+html[data-theme="dark"] .hdmsg.resident { background:rgba(167,139,250,.16); } html[data-theme="dark"] .hdthumb { background:rgba(255,255,255,.08); }

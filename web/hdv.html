@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://rqpwejzsqgcfdmhozgng.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Complaint · Serenity Space</title>
+<meta name="theme-color" content="#b45309">
+<style>
+  * { box-sizing:border-box; } body { margin:0; background:#fff7ed; color:#1c1917; font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Gujarati",sans-serif; }
+  header { background:linear-gradient(135deg,#b45309,#7c2d12); color:#fff; padding:18px 16px 22px; text-align:center; }
+  header .k { font-size:12px; letter-spacing:1px; text-transform:uppercase; opacity:.85; font-weight:800; } header h1 { margin:4px 0 2px; font-size:22px; } header p { margin:0; opacity:.9; font-size:14px; }
+  main { max-width:520px; margin:-12px auto 0; padding:0 14px 30px; }
+  .card { background:#fff; border-radius:20px; padding:16px; margin-bottom:12px; box-shadow:0 6px 20px rgba(124,45,18,.1); }
+  .muted { color:#78716c; font-size:14px; } .err { color:#b91c1c; font-weight:700; } .req { color:#dc2626; }
+  label { display:block; font-weight:700; margin-top:12px; } textarea { width:100%; font:inherit; padding:10px; border-radius:12px; border:1px solid #d6d3d1; }
+  .inv { border:2px solid #dc2626 !important; } .ferr { color:#b91c1c; font-size:14px; margin-top:4px; }
+  .photo { display:flex; align-items:center; justify-content:center; gap:8px; min-height:56px; border:2px dashed #b45309; border-radius:14px; margin-top:6px; font-weight:700; cursor:pointer; }
+  .photo.ok { border-style:solid; background:#ecfdf5; border-color:#16a34a; color:#166534; }
+  button.go { width:100%; min-height:52px; border:0; border-radius:14px; background:#b45309; color:#fff; font:inherit; font-weight:800; margin-top:14px; cursor:pointer; }
+  button.go:disabled { opacity:.6; } .ok { color:#166534; font-weight:800; }
+</style>
+</head>
+<body>
+<header><div class="k" id="soc">Serenity Space · Complaint</div><h1 id="t">…</h1><p id="sub"></p></header>
+<main id="m"><div class="card muted">Loading…</div></main>
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script src="errors.js"></script>
+<script src="common.js"></script>
+<script>
+// Vendor page for a helpdesk complaint (opened from a WhatsApp link, no login). Shows the job; the vendor marks it done with an AFTER photo.
+(async () => {
+  const m = document.getElementById("m"), esc = SSP.esc, tok = new URLSearchParams(location.search).get("t") || "";
+  if (!/^[0-9a-f]{36}$/.test(tok)) { m.innerHTML = `<div class="card err">This link is not valid. Please ask the society office.</div>`; return; }
+  const { data, error } = await SSP.sb.rpc("hd_vendor_get", { p_token: tok });
+  if (error || !data?.ok) { m.innerHTML = `<div class="card err">This complaint is not open any more, or the link has changed. Please ask the society office.</div>`; return; }
+  const dt = (d) => new Date(d).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Kolkata" });
+  document.getElementById("soc").textContent = `${data.society} · Complaint`;
+  document.getElementById("t").textContent = `${data.cat} – ${data.sub || ""}`;
+  document.getElementById("sub").textContent = `${data.no} · for ${data.vendor}`;
+  const open = ["assigned", "in_progress", "on_hold"].includes(data.status);
+  let file = null, err = {};
+  const draw = (note = "") => {
+    m.innerHTML = `<div class="card"><p style="white-space:pre-wrap;margin-top:0">${esc(data.description)}</p>
+        <p>📍 <b>Place:</b> ${esc(data.place)}</p>${data.visit_pref ? `<p>🕑 <b>Best time:</b> ${esc(data.visit_pref)}</p>` : ""}
+        <p>⏰ <b>Fix by:</b> ${dt(data.due_at)}${data.priority === "urgent" ? " · <b style='color:#dc2626'>URGENT</b>" : ""}</p>
+        ${data.photos ? `<p class="muted">The resident added ${data.photos} photo(s); the society office can show them to you.</p>` : ""}</div>
+      ${open ? `<div class="card"><b>When the work is done</b><p class="muted" style="margin:4px 0 0"><span class="req">*</span> = required</p>
+        <label for="ph">Photo after the work <span class="req">*</span></label>
+        <label class="photo ${file ? "ok" : ""} ${err.photo ? "inv" : ""}" for="ph">${file ? "📷 Photo ✓ (tap to change)" : "📷 Take photo"}</label><input id="ph" type="file" accept="image/*" capture="environment" style="display:none">${err.photo ? `<div class="ferr">⚠ ${err.photo}</div>` : ""}
+        <label for="nt">What did you do? <span class="req">*</span></label><textarea id="nt" rows="3" maxlength="500" placeholder="e.g. Lift rollers greased, door sensor cleaned" class="${err.note ? "inv" : ""}">${esc(note)}</textarea>${err.note ? `<div class="ferr">⚠ ${err.note}</div>` : ""}
+        <button class="go" id="go">✅ Mark as done</button></div>` : `<div class="card ok">This complaint is ${esc(data.status.replace("_", " "))}. Thank you.</div>`}`;
+    if (!open) return;
+    document.getElementById("ph").onchange = (e) => { file = e.target.files[0] || null; delete err.photo; draw(document.getElementById("nt").value); };
+    document.getElementById("go").onclick = async () => {
+      const nt = document.getElementById("nt").value.trim(); err = {};
+      if (!file) err.photo = "Please take a photo after the work."; if (nt.length < 3) err.note = "Please write what was done.";
+      if (Object.keys(err).length) return draw(nt);
+      const b = document.getElementById("go"); b.disabled = true; b.textContent = "Saving…";
+      try {
+        const s = await SSP.sb.rpc("hd_vendor_sign", { p_token: tok }); if (s.error || !s.data) throw new Error("This complaint is closed.");
+        const blob = (await UICam.shrink(file, 1400)) || file, path = `${s.data.dir}/${Date.now()}.jpg`;
+        const up = await SSP.sb.storage.from("helpdesk").upload(path, blob, { contentType: "image/jpeg", upsert: false }); if (up.error) throw up.error;
+        const r = await SSP.sb.rpc("hd_vendor_done", { p_token: tok, p_note: nt, p_photo: path }); if (r.error) throw r.error;
+        m.innerHTML = `<div class="card ok" style="text-align:center;font-size:20px">✅ Thank you. The society has been told the work is done.</div>`;
+      } catch (e) { b.disabled = false; b.textContent = "✅ Mark as done"; alert(e.message || "Please try again."); }
+    };
+  };
+  draw();
+})();
+</script>
+</body>
+</html>
