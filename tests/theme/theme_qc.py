@@ -97,7 +97,7 @@ with sync_playwright() as p:
             pr.evaluate("openApp('home')"); pr.context.close()
             pr = page(b, "res2", vw); pr.goto(f"http://localhost:{PORT}/events.html"); time.sleep(3)
             scan(pr, f"{THEME} {tag} res2 home")
-            check(f"{THEME} {tag} res2: Budget / Applications / Gate tiles hidden", pr.evaluate("!['openApp(\\'acc\\')','openApp(\\'apps\\')','openApp(\\'evc\\')','openApp(\\'gate\\')','openApp(\\'vb\\')'].some(s=>[...document.querySelectorAll('.tile')].some(t=>(t.getAttribute('onclick')||'').includes(s)))"))
+            check(f"{THEME} {tag} res2: Budget / Applications tiles hidden (Gate allowed: committee pilot)", pr.evaluate("!['openApp(\\'acc\\')','openApp(\\'apps\\')','openApp(\\'evc\\')','openApp(\\'vb\\')'].some(s=>[...document.querySelectorAll('.tile')].some(t=>(t.getAttribute('onclick')||'').includes(s)))"))
             pr.context.close()
 
     b.close()

@@ -55,11 +55,11 @@ try:
     p2 = page(b, "res2", (390, 844)); p2.goto(f"http://localhost:{PORT}/events.html"); time.sleep(2.5)
     t2 = p2.inner_text("body"); p2.screenshot(path=f"{OUT}/r2_home.png", full_page=True)
     check("other resident: home renders", len(t2) > 100, t2[:100])
-    check("other resident: no EV, Gate or Budget tile", not any(w in t2 for w in ["EV charging", "Society budget"]) and not p2.query_selector("button.tile:has-text('Gate')"), t2[:300])
+    check("other resident: no EV or Budget tile (Gate allowed: committee member, 25-Dec pilot rule)", not any(w in t2 for w in ["EV charging", "Society budget"]), t2[:300])
     p2.evaluate("openApp('evc')"); time.sleep(.8)
     check("other resident: opening EV directly falls back to home", "Register" not in p2.inner_text("body") and p2.evaluate("APP") == "home")
-    p2.evaluate("openApp('gate')"); time.sleep(.8)
-    check("other resident: opening Gate directly falls back to home", p2.evaluate("APP") == "home")
+    p2.evaluate("openApp('vb')"); time.sleep(.8)
+    check("other resident: opening Hall booking directly falls back to home", p2.evaluate("APP") == "home")
     # ---------- committee ----------
     for vw, tag in [((1280, 900), "d"), ((390, 844), "m")]:
         pa = page(b, "admin", vw); pa.goto(f"http://localhost:{PORT}/admin.html"); time.sleep(2.5); pa.evaluate(REC)

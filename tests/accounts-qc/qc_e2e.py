@@ -125,7 +125,7 @@ try:
     pr2 = page(b, "res2", (390, 844)); pr2.goto(f"http://localhost:{PORT}/events.html"); time.sleep(2.5)
     txt2 = pr2.inner_text("body"); pr2.screenshot(path=f"{OUT}/r2_home.png", full_page=True)
     check("other resident: signed in and home renders", "Neha" in txt2 or len(txt2) > 200, txt2[:120])
-    check("other resident: no accounts tile and no gate tile", not pr2.query_selector("text=Where the money goes") and not pr2.query_selector("text=Gate"))
+    check("other resident: no accounts tile (Gate shows: res2 is a committee member, in the gate pilot since 25-Dec)", not pr2.query_selector("text=Where the money goes"))
     b.close()
 finally: srv.kill()
 print("JS ERRORS:", errs or "none")

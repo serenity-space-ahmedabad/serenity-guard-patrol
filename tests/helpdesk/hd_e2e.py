@@ -78,7 +78,7 @@ try:
     check("outside the pilot: no Helpdesk icon", "Helpdesk" not in p3.inner_text("#app"))
     # ---------- guard / staff ----------
     pg = page(b, "guard", (390, 844)); pg.goto(f"http://localhost:{PORT}/index.html"); time.sleep(3); pg.evaluate(REC)
-    pg.evaluate("lang='en';renderHome()"); time.sleep(.5)
+    pg.evaluate("(typeof GB2!=='undefined'&&GB2&&(GB2.sos||[]).forEach(s=>g2SosSeen.add(s.id)));clearInterval(typeof g2Ring!=='undefined'?g2Ring:0);document.getElementById('g2Sos')?.remove();lang='en';renderHome()"); time.sleep(.5)   # an open SOS in the fixture rings first
     check("guard home: Complaints tile", pg.query_selector(".tile:has-text('Complaints')") is not None, pg.inner_text("body")[:300])
     pg.click(".tile:has-text('Complaints')"); time.sleep(1); pg.screenshot(path=f"{OUT}/g_list.png", full_page=True)
     check("staff list: urgent leak first with place and fix-by", "Water leakage" in pg.inner_text("#hdIn") and ("URGENT" in pg.inner_text("#hdIn") or "तुरंत" in pg.inner_text("#hdIn") or "તાત્કાલિક" in pg.inner_text("#hdIn")))
