@@ -27,7 +27,10 @@
   .secs { display:flex; gap:8px; padding:10px 20px; background:#0f172a; overflow-x:auto; }
   .secs button { border:1px solid #334155; background:#1e293b; color:#cbd5e1; padding:6px 10px; border-radius:12px; font-size:11.5px; font-weight:700; cursor:pointer; white-space:nowrap;
     display:inline-flex; flex-direction:column; align-items:center; gap:2px; min-width:64px; line-height:1.15; }
-  .secs button .si { font-size:18px; line-height:1; } .secs button .sl { max-width:96px; overflow:hidden; text-overflow:ellipsis; }
+  .secs button .si { font-size:18px; line-height:1; }
+  /* compact menu: buttons never shrink; the label wraps to at most 2 centred lines inside the button */
+  .secs button { flex:0 0 auto; width:auto; min-width:72px; max-width:100px; white-space:normal; justify-content:flex-start; }
+  .secs button .sl { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; text-align:center; max-width:92px; overflow-wrap:normal; word-break:keep-all; }
   .secs button { position:relative; } .secs button .badge { position:absolute; top:2px; right:4px; margin:0; }
   .secs button.on { background:#fff; color:#0f172a; border-color:#fff; }
   .secs .badge { margin-left:6px; }
@@ -190,7 +193,7 @@
   @media (max-width:700px) {
     header { flex-wrap:nowrap; gap:8px; padding:8px 12px; } header b { font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } header .clk { display:none; } header .chip { display:none; }
     header a { font-size:12px !important; white-space:nowrap; } header button { padding:5px 8px; font-size:12px; }
-    .secs { padding:8px 10px; gap:6px; } .secs button { padding:5px 8px; font-size:11px; border-radius:10px; min-width:58px; } .secs button .si { font-size:17px; }
+    .secs { padding:8px 10px; gap:6px; } .secs button { padding:5px 6px; font-size:10.5px; border-radius:10px; min-width:64px; } .secs button .si { font-size:17px; }
     nav { padding:2px 6px 0; } nav button { padding:10px 10px; font-size:13.5px; }
     input, select, textarea { font-size:16px !important; }      /* stops the phone zooming in when typing */
     .row { gap:8px; } .row > * { flex:1 1 auto; } .row > .btn, .row > button { flex:0 1 auto; }
@@ -284,6 +287,7 @@ function adminLogin(msg, warn) {
 }
 
 // ---------------- Shell ----------------
+const SEC_SHORT = { residents: "Flats & residents", staff: "Daily help", patrol: "Guard patrol", mealpass: "Meal Pass", plant: "Water plant", solar: "Solar", acc: "Accounts" };
 // Three sections, each with its own tabs
 const ALL_MODS = ["patrol", "solar", "plant", "housekeeping", "billing", "events", "scoring", "mealpass", "venue", "noc", "staff", "notices", "residents"];
 const MOD_LABEL = { residents: "🏠 Flats & residents", notices: "📨 Notices", staff: "🧹 Daily help", gate: "🚪 Gate & visitors", patrol: "🛡️ Guard Patrol", solar: "☀️ Solar", plant: "🔧 Water Plant", housekeeping: "🧹 Housekeeping", billing: "🧾 Billing", events: "🏆 Events", scoring: "🥇 Scoring", mealpass: "🍽️ Meal Pass", venue: "🏛️ Hall booking", noc: "📄 NOC" };
@@ -380,7 +384,7 @@ async function go(t) {
     sb.from("scans").select("id", { count:"exact", head:true }).is("reviewed_at", null).or("status.eq.review,flags.ov.{OLD_QR,UNKNOWN_QR}").gte("scanned_at", new Date(Date.now() - 14 * 864e5).toISOString())
       .then((r) => { if (r && typeof r.count === "number" && r.count !== PENDING_SCANS) { PENDING_SCANS = r.count; drawBadges(); } }, () => {}); }
   document.getElementById("secs").innerHTML = SECTIONS.map((x) =>
-    `<button class="${x.k === sec.k ? "on" : ""}" data-pk="${x.k}" onclick="go('${x.tabs[0][0]}')" title="${esc(x.label.replace(/^\S+\s/, ""))}"><span class="si" aria-hidden="true">${x.label.split(" ")[0]}</span><span class="sl">${x.label.replace(/^\S+\s/, "")}</span></button>`).join("");
+    `<button class="${x.k === sec.k ? "on" : ""}" data-pk="${x.k}" onclick="go('${x.tabs[0][0]}')" title="${esc(x.label.replace(/^\S+\s/, ""))}"><span class="si" aria-hidden="true">${x.label.split(" ")[0]}</span><span class="sl">${SEC_SHORT[x.k] || x.label.replace(/^\S+\s/, "")}</span></button>`).join("");
   document.getElementById("nav").innerHTML = sec.tabs.map(([k, l]) =>
     `<button class="${k === t ? "on" : ""}" data-pk="${k}" onclick="go('${k}')">${l}</button>`).join("");
   drawBadges();
