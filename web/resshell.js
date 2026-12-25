@@ -97,14 +97,16 @@ const Shell = (() => {
   function renderHomeShell() {
     const u = unit() || {}, n = needs(), help = u.help;
     const gateOk = typeof Gate !== "undefined" && Gate.open();
+    // one compact strip: needs (chips), today's daily help (one line), quick actions (small chips) – the service icons get the space
+    const q = [gateOk ? ["🎫", t("shPre"), "Gate.go('gate')"] : null, ["💳", t("shPayNow"), "openApp('pay')"], ["📅", t("shBookNow"), "openApp('bookings')"],
+      typeof Hd !== "undefined" && Hd.open() ? ["🛠️", t("hdNew").replace("➕ ", ""), "Hd.go('new')"] : null].filter(Boolean);
     app.innerHTML = `${top()}<div class="rise">${typeof MyFlat !== "undefined" ? MyFlat.banner() : ""}
-      <div class="card" style="border:2px solid ${n.length ? "#f59e0b" : "transparent"}"><h3 style="margin:0 0 6px">🔔 ${t("shNeeds")}</h3>
-        ${n.length ? n.map(([ic, txt, act, c]) => `<button class="shneed" onclick="${act}"><span aria-hidden="true">${ic}</span><span style="flex:1;text-align:left">${txt}</span><span class="st ${c}">›</span></button>`).join("") : `<p class="muted" style="margin:0">${t("shClear")}</p>`}</div>
-      ${Array.isArray(help) ? `<div class="card"><h3 style="margin:0 0 6px">🧹 ${t("shHelp")}</h3>${help.length ? help.map((h) => `<div class="shrow"><b>${esc(h.name)}</b> <span class="muted">· ${esc(h.kind || "")}</span>
-          <span style="margin-left:auto">${h.inside ? `<span class="st ok">${t("shHelpInside")}</span> ` : ""}${h.in_at ? t("shHelpIn", { t: hm(h.in_at) }) : `<span class="muted">${t("shHelpNone")}</span>`}${h.out_at && !h.inside ? " · " + t("shHelpOut", { t: hm(h.out_at) }) : ""}</span></div>`).join("") : `<p class="muted" style="margin:0">–</p>`}</div>` : ""}
-      <div class="card"><h3 style="margin:0 0 8px">⚡ ${t("shQuick")}</h3><div class="shquick">
-        ${gateOk ? `<button onclick="Gate.go('gate')"><span>🎫</span>${t("shPre")}</button>` : ""}<button onclick="openApp('pay')"><span>💳</span>${t("shPayNow")}</button><button onclick="openApp('bookings')"><span>📅</span>${t("shBookNow")}</button>${typeof Hd !== "undefined" && Hd.open() ? `<button onclick="Hd.go('new')"><span>🛠️</span>${t("hdNew").replace("➕ ", "")}</button>` : ""}</div></div>
-      <h3 style="margin:14px 4px 6px">${t("shServices")}</h3>${homeTiles()}${installRow()}</div>`;
+      <div class="card shstrip">
+        <div class="shsrow" aria-label="${esc(t("shNeeds"))}"><span class="shsl">🔔</span>${n.length ? n.map(([ic, txt, act, c]) => `<button class="shchip ${c}" onclick="${act}" title="${esc(String(txt).replace(/<[^>]+>/g, ""))}"><span aria-hidden="true">${ic}</span>${txt}</button>`).join("") : `<span class="muted shclear">${t("shClear")}</span>`}</div>
+        ${Array.isArray(help) && help.length ? `<div class="shsrow" aria-label="${esc(t("shHelp"))}"><span class="shsl">🧹</span>${help.map((h) => `<span class="shchip info"><b>${esc(h.name)}</b>&nbsp;${h.inside ? t("shHelpInside") : h.in_at ? t("shHelpIn", { t: hm(h.in_at) }) : t("shHelpNone")}</span>`).join("")}</div>` : ""}
+        <div class="shsrow" aria-label="${esc(t("shQuick"))}"><span class="shsl">⚡</span>${q.map(([ic, l, act]) => `<button class="shchip q" onclick="${act}"><span aria-hidden="true">${ic}</span>${l}</button>`).join("")}</div>
+      </div>
+      <h3 style="margin:10px 4px 6px">${t("shServices")}</h3>${homeTiles()}${installRow()}</div>`;
   }
   function renderPay() {
     const u = unit() || {}, regs = dueRegs(), meals = typeof Meal !== "undefined" ? Meal.due() : [];

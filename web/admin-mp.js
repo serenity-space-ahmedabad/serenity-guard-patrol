@@ -9,7 +9,7 @@ const mtRs = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFrac
 const mtMon = (d) => (d ? new Date(String(d).slice(0, 10) + "T00:00:00Z").toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" }) : "–");
 const mtOrd = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
 const mtToday = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
-const MT_KIND = { opening: "Opening (statement)", bill: "Bill", penalty: "Late fee", payment: "Payment", credit: "Credit", waiver: "Waiver", discount: "Yearly discount", reversal: "Reversal", refund: "Refund / returned cheque" };
+const MT_KIND = { opening: "Opening (statement)", bill: "Bill", penalty: "Late fee", payment: "Payment", credit: "Credit", waiver: "Waiver", discount: "Yearly discount", reversal: "Reversal", refund: "Refund / returned cheque", amenity: "Amenity charge" };
 const MT_MODE = { cash: "Cash", cheque: "Cheque", upi: "UPI", neft: "NEFT", mygate: "Statement", gateway: "Online", adjust: "Adjustment" };
 async function mtLoad(force) { if (force || !MT.d || Date.now() - MT.at > 15000) { MT.d = await q(sb.rpc("mt_admin_home")); MT.at = Date.now(); } return MT.d; }
 const mtFieldErr = (error, map, top) => { const fe = bdFieldErrs(error); if (!fe.length) return false; fe.forEach((x) => bdErr(map[x.f] || Object.values(map)[0], x.m)); bdTop(top, fe.length); return true; };

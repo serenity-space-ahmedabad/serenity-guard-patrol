@@ -338,7 +338,7 @@ const AppPrint = (() => {
       <p class="pp pmut">This is a computer-generated receipt and is valid without a signature. Cheque receipts are subject to realisation.</p>
       ${sigs(["Treasurer / ખજાનચી"])}${foot(`Receipt ${e(r.doc_no)} · Printed on ${fd(new Date().toISOString())}`)}</section>`];
   }
-  const KIND = { opening: "Opening balance", bill: "Maintenance bill", penalty: "Late payment fee", payment: "Payment received", credit: "Credit", waiver: "Late fee waived", discount: "Yearly payment discount", reversal: "Reversal", refund: "Refund / returned cheque" };
+  const KIND = { opening: "Opening balance", bill: "Maintenance bill", penalty: "Late payment fee", payment: "Payment received", credit: "Credit", waiver: "Late fee waived", discount: "Yearly payment discount", reversal: "Reversal", refund: "Refund / returned cheque", amenity: "Amenity charge" };
   function ledgerPages(r, lh) {
     let run = 0;
     const body = (r.entries || []).slice().sort((x, y) => String(x.at || x.created_at).localeCompare(String(y.at || y.created_at))).map((x) => { run += Number(x.amount);
