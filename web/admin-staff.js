@@ -211,6 +211,7 @@ async function staSet(b) {
 const MODS_INFO = { gate: ["🚪 Gate", "Visitors, passes, daily help alerts in the residents' app. The guard app keeps working."], accounts: ["📊 Society budget", "Budget and the member's own dues in the residents' app."],
   evc: ["🔌 EV charging", "EV charger registration in Applications."], venue: ["🏛️ Hall booking", "Hall and common-area booking in Applications."], noc: ["📄 NOC", "NOC for sale / rent in Applications."],
   residents: ["🏠 Residents core", "My flat: joining a flat, approving family / tenants, move-in / move-out (pilot flats)."],
+  gov: ["🗳️ Polls & meetings", "Residents vote in polls and secret-ballot elections, see meeting notices (RSVP) and published minutes. Committee tasks and committee polls work in the admin app even when this is off. Pilot flats in Committee & polls → Settings."],
   amen: ["🏸 Amenities", "Gym, table tennis, courts and other bookable places, each with its own rules; passes charged to the maintenance account; dues over 90 days pause amenities. Pilot flats in Amenities → Settings; committee members always see it."],
   mpay: ["💳 Maintenance payments", "Bills from the app, UPI / UTR payments, receipts, late fees and the daily summary voucher in the books. Pilot flats in Maintenance → Settings; committee members always see it."],
   helpdesk: ["🛠️ Helpdesk", "Complaints and service requests: residents raise them, staff and vendors fix them with before/after photos, escalation when the time to fix passes. Pilot flats in Helpdesk → Helpdesk settings; committee members always see it."],

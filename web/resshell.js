@@ -91,6 +91,7 @@ const Shell = (() => {
     if (mpOn) { if (Mp.dueOf(u.unit) > 0) list.push(["💳", t("mpDues", { a: rupee(Mp.dueOf(u.unit)) }), "openApp('pay')", "pend"]); }
     else if (Number(u.dues) > 0) list.push(["💳", t("shDues", { a: rupee(u.dues) }), "openApp('pay')", "pend"]);
     if (evDue > 0) list.push(["🎟️", t("shEvDue", { a: rupee(evDue) }), "openApp('pay')", "pend"]);
+    if (typeof Gov !== "undefined" && Gov.open() && Gov.todo()) list.push(["🗳️", t("tGov") + ` · ${Gov.todo()}`, "openApp('gov')", "pend"]);
     if (typeof Hd !== "undefined" && Hd.open() && Hd.toConfirm()) list.push(["🛠️", t("hdNeedConfirm", { n: Hd.toConfirm() }), "openApp('helpdesk')", "pend"]);
     return list;
   }

@@ -308,3 +308,18 @@ html[data-theme="dark"] .hdmsg.resident { background:rgba(167,139,250,.16); } ht
 .shchip { flex:0 0 auto; display:inline-flex; align-items:center; gap:5px; min-height:34px; max-width:78vw; padding:5px 11px; border-radius:99px; border:1px solid var(--line,#e7e5e4); background:transparent; color:inherit; font:inherit; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
 .shchip.pend { border-color:#f59e0b; background:rgba(245,158,11,.10); } .shchip.bad { border-color:#ef4444; background:rgba(239,68,68,.10); } .shchip.info { cursor:default; }
 .shchip.q { font-weight:600; } .shclear { font-size:13px; }
+
+/* polls & elections */
+.gvopts { display:flex; flex-direction:column; gap:8px; }
+.gvopt { display:flex; gap:10px; align-items:center; text-align:left; min-height:52px; padding:10px 12px; border-radius:14px; border:1px solid var(--line); background:var(--card); color:var(--text); font:inherit; cursor:pointer; }
+.gvopt.on { border-color:#7c3aed; background:rgba(124,58,237,.10); } .gvopt:disabled { cursor:default; opacity:.75; }
+.gvdot { flex:0 0 24px; height:24px; border-radius:50%; border:2px solid #7c3aed; display:flex; align-items:center; justify-content:center; font-weight:900; color:#fff; }
+.gvopt.on .gvdot { background:#7c3aed; }
+
+/* committee task board */
+.gvboard { display:grid; grid-template-columns:repeat(6,minmax(180px,1fr)); gap:10px; overflow-x:auto; padding-bottom:8px; }
+.gvcol { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:8px; min-height:120px; }
+.gvch { font-weight:800; font-size:13.5px; margin:2px 4px 8px; }
+.gvcard { display:flex; flex-direction:column; gap:3px; width:100%; text-align:left; margin-bottom:8px; padding:10px; border-radius:12px; border:1px solid var(--line); background:transparent; color:inherit; font:inherit; cursor:pointer; }
+.gvcard small { font-size:12px; color:var(--muted); } .gvcard.late { border-color:#ef4444; }
+@media (max-width:900px) { .gvboard { grid-template-columns:repeat(6,78vw); } }
