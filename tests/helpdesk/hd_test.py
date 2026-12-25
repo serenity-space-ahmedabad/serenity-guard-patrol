@@ -40,7 +40,9 @@ e = err(R1, "select hd_raise(%s::jsonb)", J(P())); check("switch off: cannot rai
 owner("update app_modules set enabled = true where key = 'helpdesk'")
 check("pilot flat E-903 sees the helpdesk with 11 categories", (lambda h: h["pilot_ok"] and len(h["cats"]) == 11)(one(R1, "select hd_res_home()")))
 check("E-501 (not in pilot) does not", one(R3, "select hd_res_home()")["pilot_ok"] is False)
-check("committee is in the pilot", one(SEC, "select hd_res_home()")["pilot_ok"] is True)
+check("committee not in the residents' pilot by default (E-903 only)", one(SEC, "select hd_res_home()")["pilot_ok"] is False)
+owner("update app_pilot set committee_sees = true")
+check("committee is in the pilot when switched in", one(SEC, "select hd_res_home()")["pilot_ok"] is True)
 
 # ---- validation ----
 e = err(R1, "select hd_raise(%s::jsonb)", J({"unit": "E-903"}))

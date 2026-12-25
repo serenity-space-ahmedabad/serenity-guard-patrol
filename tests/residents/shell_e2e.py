@@ -21,12 +21,13 @@ try:
     pr.evaluate("openApp('home')"); time.sleep(1); txt = pr.inner_text("body"); pr.screenshot(path=f"{OUT}/r_home.png", full_page=True)
     bar = pr.inner_text("#navIn")
     check("bottom bar: Home · Gate · Pay · Bookings · More", all(w in bar for w in ["Home", "Gate", "Pay", "Bookings", "More"]) and pr.is_visible("#nav"), bar)
-    check("needs you: visitors, approvals, notice, dues", all(w in txt for w in ["Needs you", "2 visitor(s) waiting at the gate", "2 member request(s) to approve", "1 new notice(s)"]) and ("Maintenance dues ₹2,500" in txt or "Maintenance due ₹3,050" in txt), txt[:900])   # app ledger replaces the statement figure for pilot flats
-    check("today's daily help with in-time and 'inside now'", "Today's daily help" in txt and "Kali Bahan" in txt and "inside now" in txt and "Not come yet" in txt)
-    check("quick actions: Pre-approve, Pay, Book, Raise a complaint (Helpdesk pilot)", all(w in txt for w in ["Pre-approve a guest", "Quick actions", "Raise a complaint"]))
+    check("needs you: visitors, approvals, notice, dues", pr.query_selector(".shsrow[aria-label='Needs you']") is not None and all(w in txt for w in ["2 visitor(s) waiting at the gate", "2 member request(s) to approve", "1 new notice(s)"]) and ("Maintenance dues ₹2,500" in txt or "Maintenance due ₹3,050" in txt), txt[:900])   # app ledger replaces the statement figure for pilot flats
+    check("today's daily help with in-time and 'inside now'", pr.query_selector(".shsrow[aria-label=\"Today's daily help\"]") is not None and "Kali Bahan" in txt and "inside now" in txt and "Not come yet" in txt)
+    check("quick actions: Pre-approve, Pay, Book, Raise a complaint (Helpdesk pilot)", all(w in txt for w in ["Pre-approve a guest", "Raise a complaint"]) and pr.query_selector(".shsrow[aria-label='Quick actions'] .shchip.q") is not None)
+    check("compact strip: needs / help / quick fit in under 200 px", pr.evaluate("document.querySelector('.shstrip').getBoundingClientRect().height") < 200, pr.evaluate("document.querySelector('.shstrip').getBoundingClientRect().height"))
     check("services tiles still there", pr.evaluate("document.querySelectorAll('.tile').length") >= 6)
     check("bell shows unread count", f"🔔 {H['inbox_unread']}" in pr.inner_text(".hello"))
-    pr.click("button.shneed:has-text('member request')"); time.sleep(.6); check("tapping a need opens it (My flat)", "Approve members of your flat" in pr.inner_text("body"))
+    pr.click("button.shchip:has-text('member request')"); time.sleep(.6); check("tapping a need opens it (My flat)", "Approve members of your flat" in pr.inner_text("body"))
     pr.evaluate("openApp('pay')"); time.sleep(.6); txt = pr.inner_text("body"); pr.screenshot(path=f"{OUT}/r_pay.png", full_page=True)
     check("Pay: maintenance dues (statement, or app ledger for pilot flats) with ⓘ, and event / meal payments", "Maintenance – E-504" in txt and ("₹2,500" in txt or "3,050" in txt) and "Event fees and meal passes" in txt and pr.query_selector(".uii") is not None, txt[:500])
     check("Pay tab marked in the bar", "on" in (pr.get_attribute("#navIn button:nth-child(3)", "class") or ""))
@@ -52,7 +53,7 @@ try:
     pr.click(".hello .chipbtn"); time.sleep(.3); pr.click(".modal button:has-text('A-101')"); time.sleep(.6)
     check("switching to A-101 changes the needs card and is remembered", "A-101 ▾" in pr.inner_text(".hello") and "visitor(s) waiting" not in pr.inner_text("body") and pr.evaluate("localStorage.getItem('res_unit')") == "A-101")
     pr.evaluate("localStorage.setItem('res_unit','E-504');L='gu';localStorage.setItem('ev_lang','gu');openApp('home')"); time.sleep(.6); pr.screenshot(path=f"{OUT}/r_home_gu.png", full_page=True)
-    check("Gujarati bar and needs card", all(w in pr.inner_text("body") for w in ["હોમ", "ચુકવણી", "બુકિંગ", "આપની રાહ જુએ છે"]))
+    check("Gujarati bar and needs card", all(w in pr.inner_text("body") for w in ["હોમ", "ચુકવણી", "બુકિંગ"]) and pr.query_selector(".shsrow .shchip") is not None)
     check("no platform name", "mygate" not in pr.content().lower())
     # ---- a resident outside the pilot: today's home, only the four event tiles ----
     p2 = page(b, "res2", (390, 844)); p2.goto(f"http://localhost:{PORT}/events.html"); time.sleep(3); p2.evaluate("openApp('home')"); time.sleep(1); p2.screenshot(path=f"{OUT}/r2_home.png", full_page=True)

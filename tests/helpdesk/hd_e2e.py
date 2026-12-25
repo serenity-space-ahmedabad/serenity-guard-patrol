@@ -67,13 +67,9 @@ try:
     check("message sent", calls(pr, "hd_comment") and calls(pr, "hd_comment")[-1][1]["p_body"] == "Please come after 6 pm")
     check("internal committee note not shown to resident", "AMC covers" not in pr.inner_text("#app"))
     pr.evaluate("L='gu';Hd.go('mine')"); time.sleep(.6); check("Gujarati", "હેલ્પડેસ્ક" in pr.inner_text("#app"))
-    # me too from a committee member's home (res2, other flat)
-    p2 = page(b, "res2", (390, 844)); p2.goto(f"http://localhost:{PORT}/events.html"); time.sleep(3); p2.evaluate(REC)
-    p2.evaluate("openApp('helpdesk')"); time.sleep(.8); p2.click(".bdchips button:has-text('In my block')"); time.sleep(.4); t2 = p2.inner_text("#app")
-    if FX["rpc"]["hd_res_home"].get(U["res2"], {}).get("block"):
-        p2.click(".hdcard >> nth=0"); time.sleep(.5); p2.click("#hdMeToo"); time.sleep(.5)
-        check("me too on a common complaint", calls(p2, "hd_metoo_toggle"))
-    else: check("committee member sees In my block tab", "In my block" in t2 or "મારા બ્લોકમાં" in t2)
+    # committee member's own flat (res2) is outside the residents' pilot since 25-Dec (E-903 only)
+    p2 = page(b, "res2", (390, 844)); p2.goto(f"http://localhost:{PORT}/events.html"); time.sleep(3)
+    check("committee member's flat does not see Helpdesk (pilot = E-903 only)", p2.evaluate("typeof Hd==='undefined' || !Hd.open()") and p2.query_selector(".tile.ic:has-text('Helpdesk')") is None)
     p3 = page(b, "res3", (390, 844)); p3.goto(f"http://localhost:{PORT}/events.html"); time.sleep(3)
     check("outside the pilot: no Helpdesk icon", "Helpdesk" not in p3.inner_text("#app"))
     # ---------- guard / staff ----------

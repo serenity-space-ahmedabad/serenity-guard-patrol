@@ -71,7 +71,7 @@ try:
     p3 = page(b, "res3", (390, 844)); p3.goto(f"http://localhost:{PORT}/events.html"); time.sleep(3); p3.evaluate(REC); p3.evaluate("openApp('home')"); time.sleep(.8)
     txt = p3.inner_text("body"); p3.screenshot(path=f"{OUT}/r3_banner.png", full_page=True)
     check("home asks the role (keeps access meanwhile)", f"Confirm your role in {U}" in txt and "Later" in txt, txt[:400])
-    p3.evaluate("MyFlat.later()"); time.sleep(.4); check("'Later' hides the prompt for this session (stays as a quiet line under Needs you)", "Later" not in p3.inner_text("body") and p3.query_selector("button.shneed:has-text('Confirm your role')") is not None)
+    p3.evaluate("MyFlat.later()"); time.sleep(.4); check("'Later' hides the prompt for this session (stays as a quiet line under Needs you)", "Later" not in p3.inner_text("body") and p3.query_selector("button.shchip:has-text('Confirm your role')") is not None)
     p3.evaluate(f"MyFlat.go('role','{U}')"); time.sleep(.4); p3.click("#mf_role .chipbtn[onclick=\"MyFlat.set('role','family')\"]"); time.sleep(.2); p3.select_option("#mfRel", "Son"); p3.fill("#mfNote", "Biren's son"); p3.click("#mfGo"); time.sleep(.6)
     c = calls(p3, "res_req_submit")[-1][1]["p"]; check("role confirmation sent for the linked flat", c == {"unit": U, "role": "family", "relation": "Son", "note": "Biren's son"}, c)
     check("told an owner approves first", "An owner of" in p3.inner_text("#toast"))

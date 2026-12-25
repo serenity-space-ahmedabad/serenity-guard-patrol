@@ -29,7 +29,9 @@ for u, n, b, f, ro in [(R1, "Kiran Shah", "E", "903", "owner"), (R2, "Asha Shah"
 owner("update app_modules set enabled = true where key = 'gate'"); owner("update gate_config set guards_enabled = true, pilot_flats = '{E-903,E-902}', night_block = true, night_from='00:00', night_to='06:00'")
 owner("insert into acc_unit_users(user_id,block,flat) values (%s,'E','903'),(%s,'C','101')", R1, SEC)
 owner("insert into res_emergency(block,flat,ord,name,relation,mobile) values ('E','903',1,'Uncle','Uncle','9898989898')")
-check("committee member's own flat (C-101) is open for the gate", o1("select count(*) from gate_config") == 1 and as_(SEC, "select gate_flat_open('C','101')")[0][0] is True)
+check("committee flat NOT open by default (pilot = E-903 only, 25-Dec)", as_(SEC, "select gate_flat_open('C','101')")[0][0] is False and one(SEC, "select gate_res_home()").get("pilot_ok") is not True)
+owner("update app_pilot set committee_sees = true")
+check("committee member's own flat (C-101) is open for the gate when committee is switched in", o1("select count(*) from gate_config") == 1 and as_(SEC, "select gate_flat_open('C','101')")[0][0] is True)
 check("other resident's flat stays closed", as_(X, "select gate_flat_open('A','101')")[0][0] is False)
 check("committee member sees the residents' Gate app", one(SEC, "select gate_res_home()").get("pilot_ok") is True)
 # ---- guard entries ----

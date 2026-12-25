@@ -32,7 +32,7 @@ owner("insert into guards(id, code, name, role, active) values (%s, 'G7', 'Gate 
 owner("update gate_config set guards_enabled = true, pilot_flats = '{E-903}'")
 
 # ---- module switches ----
-check("all modules listed; older ones on, new modules (incl. notice board, documents) start off", {r["key"]: r["enabled"] for r in one(ADM, "select app_modules_list()")} == {**{k: True for k in ["accounts", "evc", "gate", "noc", "staff", "venue"]}, "notices": False, "residents": False, "shell": False, "cshell": False, "board": False, "docs": False, "helpdesk": False, "mpay": False})
+check("all modules listed; older ones on, new modules (incl. notice board, documents) start off", {r["key"]: r["enabled"] for r in one(ADM, "select app_modules_list()")} == {**{k: True for k in ["accounts", "evc", "gate", "noc", "staff", "venue"]}, "notices": False, "residents": False, "shell": False, "cshell": False, "board": False, "docs": False, "helpdesk": False, "mpay": False, "amen": False})
 e = err(COMM, "select app_module_set('venue', false)"); check("only the super admin can switch", e and e[1] == "denied", e)
 e = err(BIREN, "select app_modules_list()"); check("residents cannot read the switches", e and e[1] == "denied", e)
 owner("update vb_config set pilot_flats = '{E-903}'"); owner("update evc_config set pilot_flats = '{E-903}'"); owner("update acc_config set pilot_flats = '{E-903}'")
@@ -44,7 +44,9 @@ for k, fn in [("venue", "vb_res_home"), ("evc", "evc_res_home"), ("noc", "noc_re
     one(ADM, "select app_module_set(%s, true)", k)
     check(f"switch on {k}: visible again", one(BIREN, f"select {fn}()")["pilot_ok"] is True)
 one(ADM, "select app_module_set('accounts', false)")
-check("accounts off: hidden from E-903, committee still sees", one(BIREN, "select acc_can_see()") is False and one(ADM, "select acc_can_see()") is True)
+check("accounts off: hidden from E-903 and (by default) from committee flats", one(BIREN, "select acc_can_see()") is False and one(ADM, "select acc_can_see()") is False)
+owner("update app_pilot set committee_sees = true")
+check("…committee sees when switched in", one(ADM, "select acc_can_see()") is True)
 one(ADM, "select app_module_set('accounts', true)")
 check("switch records who changed it", o1("select updated_by_name from app_modules where key='accounts'") is not None)
 check("other flat never sees daily help (pilot)", one(OTHER, "select staff_res_home()") == {"pilot_ok": False})
