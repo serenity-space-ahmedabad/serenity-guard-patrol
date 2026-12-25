@@ -211,6 +211,8 @@ async function staSet(b) {
 const MODS_INFO = { gate: ["🚪 Gate", "Visitors, passes, daily help alerts in the residents' app. The guard app keeps working."], accounts: ["📊 Society budget", "Budget and the member's own dues in the residents' app."],
   evc: ["🔌 EV charging", "EV charger registration in Applications."], venue: ["🏛️ Hall booking", "Hall and common-area booking in Applications."], noc: ["📄 NOC", "NOC for sale / rent in Applications."],
   residents: ["🏠 Residents core", "My flat: joining a flat, approving family / tenants, move-in / move-out (pilot flats)."],
+  board: ["📌 Notice board", "Circulars for residents of pilot flats: pinned and latest notices by category, attachments, read receipts; emergency notices ring. Pilot flats in Notices → Email & board settings."],
+  docs: ["📁 Documents", "Society, block, flat-wise and personal documents for residents of pilot flats, with versions and a download log."],
   cshell: ["🧭 Committee home", "Committee side only: Home page with a to-do list, Ctrl K search and the flat profile, for the logins ticked below. Residents see no change."],
   shell: ["📱 App layout", "New home for pilot flats: bottom bar (Home · Gate · Pay · Bookings · More), Needs-you card, notification inbox, profile. Other residents keep today's home."],
   notices: ["📨 Notices", "Notices from the committee in the app, replies, and facilities on hold (hall, EV, meal pass, gym)."],

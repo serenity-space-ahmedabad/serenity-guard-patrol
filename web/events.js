@@ -9,6 +9,7 @@ let L = localStorage.getItem("ev_lang") || "en";
 const TX = {
   en: {
     byWho: "Booked by {n}",
+    grpHome: "My home", grpDaily: "Daily", grpPay: "Payments & requests", grpFun: "Community",
     needEmailReset: "Type your email above first, then tap 'Forgot password?'.", eProfName: "Please enter your full name.", eProfMob: "Please enter your 10-digit mobile number (for example 98250 12345).", eProfFlat: "Please select your flat number.",
     pName: "Please enter the name of person {k}.", pAge: "Please enter the age of {n} (in years, 2 to 110).", pGender: "Please select the gender of {n}.",
     pMob: "Please add the 10-digit mobile number of {n} to continue.", pParent: "Please add a 10-digit mobile number of a parent of {n} (below 18 years) to continue.", pFlat: "Please select the flat number of {n}.",
@@ -59,6 +60,7 @@ const TX = {
     st_paid: "Paid ✓", st_review: "Payment being checked", st_topay: "To pay", payFor: "{n} item(s)", uploading: "Uploading…", payNote: "Note in UPI app: {n}" },
   gu: {
     byWho: "{n} એ બુક કર્યું",
+    grpHome: "મારું ઘર", grpDaily: "રોજિંદું", grpPay: "ચુકવણી અને અરજીઓ", grpFun: "સમુદાય",
     needEmailReset: "પહેલાં ઉપર તમારું ઈમેલ લખો, પછી 'પાસવર્ડ ભૂલી ગયા?' દબાવો.", eProfName: "તમારું પૂરું નામ લખો.", eProfMob: "તમારો 10 અંકનો મોબાઇલ નંબર લખો (જેમ કે 98250 12345).", eProfFlat: "તમારો ફ્લેટ નંબર પસંદ કરો.",
     pName: "વ્યક્તિ {k} નું નામ લખો.", pAge: "{n} ની ઉંમર લખો (વર્ષમાં, 2 થી 110).", pGender: "{n} નું જાતિ (પુરુષ / સ્ત્રી) પસંદ કરો.",
     pMob: "આગળ વધવા {n} નો 10 અંકનો મોબાઇલ નંબર લખો.", pParent: "આગળ વધવા {n} (18 વર્ષથી નાના) ના માતા-પિતાનો 10 અંકનો મોબાઇલ નંબર લખો.", pFlat: "{n} નો ફ્લેટ નંબર પસંદ કરો.",
@@ -140,7 +142,8 @@ document.addEventListener("pointerdown", (e) => {
 const BLOCKS = "ABCDEFGHI".split("");
 let CAT = null, MY = [], DATES = [], PAYC = null, TAB = localStorage.getItem("ev_tab") || "dates", VIEW = null, SCH = null, TICK = null;
 const APP_Q = ((q) => (q === "residents" ? "myflat" : q))(new URLSearchParams(location.search).get("app"));
-let APP = (["notices", "staff", "myflat"].includes(APP_Q) && APP_Q) || localStorage.getItem("res_app") || "home";   // home | events | meal
+const BOARD_Q = new URLSearchParams(location.search).get("board");
+let APP = (BOARD_Q && "board") || (["notices", "staff", "myflat", "board", "docs"].includes(APP_Q) && APP_Q) || localStorage.getItem("res_app") || "home";   // home | events | meal
 
 // ---------------- Auth ----------------
 let authMode = "login";
@@ -196,7 +199,7 @@ async function logout() { await sb.auth.signOut(); CAT = null; clearInterval(TIC
 // ---------------- Data ----------------
 async function loadAll() {
   const [c, m, d, pc] = await Promise.all([sb.rpc("ev_catalog"), sb.rpc("ev_my"), sb.from("ev_dates").select("*").order("on_date").order("sort"),
-    sb.from("pay_config").select("pay_upi, pay_name, pay_note").maybeSingle(), typeof Meal !== "undefined" ? Meal.load() : null, typeof Gate !== "undefined" ? Gate.load() : null, typeof AccRes !== "undefined" ? AccRes.load() : null, typeof Evc !== "undefined" ? Evc.load() : null, typeof Vb !== "undefined" ? Vb.load() : null, typeof Noc !== "undefined" ? Noc.load() : null, typeof Staff !== "undefined" ? Staff.load() : null, typeof Notices !== "undefined" ? Notices.load() : null, typeof MyFlat !== "undefined" ? MyFlat.load() : null, typeof Shell !== "undefined" ? Shell.load() : null,
+    sb.from("pay_config").select("pay_upi, pay_name, pay_note").maybeSingle(), typeof Meal !== "undefined" ? Meal.load() : null, typeof Gate !== "undefined" ? Gate.load() : null, typeof AccRes !== "undefined" ? AccRes.load() : null, typeof Evc !== "undefined" ? Evc.load() : null, typeof Vb !== "undefined" ? Vb.load() : null, typeof Noc !== "undefined" ? Noc.load() : null, typeof Staff !== "undefined" ? Staff.load() : null, typeof Notices !== "undefined" ? Notices.load() : null, typeof Board !== "undefined" ? Board.load() : null, typeof Docs !== "undefined" ? Docs.load() : null, typeof MyFlat !== "undefined" ? MyFlat.load() : null, typeof Shell !== "undefined" ? Shell.load() : null,
     FLATS ? null : sb.from("society_flats").select("block, flat").limit(5000).then((f) => { FLATS = f.data || []; }, () => { FLATS = []; })]);   // all at once: one round trip
   if (c.error) toast(E(c.error), "err");
   CAT = c.data || { seasons: [] }; MY = m.data || []; DATES = d.data || []; PAYC = pc?.data || null;
@@ -243,9 +246,9 @@ function setBrand() {
 function setBack() {
   setBrand();
   const b = document.getElementById("homeBtn"); if (b) b.style.display = APP === "home" ? "none" : "";
-  document.getElementById("hsub").textContent = APP === "meal" ? t("tMeal") : APP === "gate" ? t("tGate") : APP === "acc" ? t("tAcc") : APP === "evc" ? t("tEvc") : APP === "vb" ? t("tVb") : APP === "notices" ? t("tNotices") : APP === "myflat" ? t("tMyFlat") : APP === "pay" ? t("shPay") : APP === "bookings" ? t("shBook") : APP === "more" ? t("shMore") : APP === "inbox" ? t("shInbox") : APP === "profile" ? t("shProfile") : APP === "staff" ? t("tStaff") : APP === "noc" ? t("tNoc") : APP === "apps" ? t("tApps") : APP === "events" ? t("tEvents") : APP === "score" ? t("tScore") : t("tHome");
+  document.getElementById("hsub").textContent = APP === "meal" ? t("tMeal") : APP === "gate" ? t("tGate") : APP === "acc" ? t("tAcc") : APP === "evc" ? t("tEvc") : APP === "vb" ? t("tVb") : APP === "notices" ? t("tNotices") : APP === "board" ? t("tBoard") : APP === "docs" ? t("tDocs") : APP === "myflat" ? t("tMyFlat") : APP === "pay" ? t("shPay") : APP === "bookings" ? t("shBook") : APP === "more" ? t("shMore") : APP === "inbox" ? t("shInbox") : APP === "profile" ? t("shProfile") : APP === "staff" ? t("tStaff") : APP === "noc" ? t("tNoc") : APP === "apps" ? t("tApps") : APP === "events" ? t("tEvents") : APP === "score" ? t("tScore") : t("tHome");
 }
-function openApp(a, tab) { APP = a; localStorage.setItem("res_app", a); if (a === "events" && tab) TAB = tab; if (a === "gate") return Gate.go(tab); if (a === "acc") return AccRes.go(); if (a === "evc") return Evc.go(tab); if (a === "vb") return Vb.go(tab); if (a === "noc") return Noc.go(tab); if (a === "staff") return Staff.go(tab); if (a === "notices") return Notices.go(); if (a === "myflat") return MyFlat.go(tab); if (["pay", "bookings", "more", "inbox", "profile"].includes(a)) return Shell.go(a, tab); if (a === "apps") return Apps.go(); if (a === "meal") return Meal.go(tab || Meal.tab()); if (a === "score") return Score.go(tab); render(); window.scrollTo({ top: 0 }); }
+function openApp(a, tab) { APP = a; localStorage.setItem("res_app", a); if (a === "events" && tab) TAB = tab; if (a === "gate") return Gate.go(tab); if (a === "acc") return AccRes.go(); if (a === "evc") return Evc.go(tab); if (a === "vb") return Vb.go(tab); if (a === "noc") return Noc.go(tab); if (a === "staff") return Staff.go(tab); if (a === "notices") return Notices.go(); if (a === "board") return Board.go(tab); if (a === "docs") return Docs.go(tab); if (a === "myflat") return MyFlat.go(tab); if (["pay", "bookings", "more", "inbox", "profile"].includes(a)) return Shell.go(a, tab); if (a === "apps") return Apps.go(); if (a === "meal") return Meal.go(tab || Meal.tab()); if (a === "score") return Score.go(tab); render(); window.scrollTo({ top: 0 }); }
 function render() {
   localStorage.setItem("res_app", APP); setBack();
   if (APP === "home") return renderHome();
@@ -257,6 +260,8 @@ function render() {
   if (APP === "noc") return typeof Noc !== "undefined" ? Noc.render() : renderHome();
   if (APP === "staff") return typeof Staff !== "undefined" ? Staff.render() : renderHome();
   if (APP === "notices") return typeof Notices !== "undefined" ? Notices.render() : renderHome();
+  if (APP === "board") { if (BOARD_Q && typeof Board !== "undefined" && Board.open()) { const id = BOARD_Q; history.replaceState(null, "", location.pathname); return Board.go(id); } return typeof Board !== "undefined" ? Board.render() : renderHome(); }
+  if (APP === "docs") return typeof Docs !== "undefined" ? Docs.render() : renderHome();
   if (APP === "myflat") return typeof MyFlat !== "undefined" ? MyFlat.render() : renderHome();
   if (["pay", "bookings", "more", "inbox", "profile"].includes(APP)) return typeof Shell !== "undefined" && Shell.on() ? Shell.render(APP) : renderHome();
   if (APP === "apps") return typeof Apps !== "undefined" ? Apps.render() : renderHome();
@@ -306,20 +311,27 @@ const dueTotal = () => dueRegs().reduce((a, r) => a + (Number(r.fee_due) || 0), 
 // the service tiles (each module decides on the server whether this flat may see it)
 function homeTiles() {
   const evMine = MY.filter((r) => r.status !== "cancelled").length, evDue = dueRegs().length, mpDue = typeof Meal !== "undefined" ? Meal.due().length : 0, mpPass = typeof Meal !== "undefined" ? Meal.paidCount() : 0;
-  const tile = (o) => `<button class="tile ${o.off ? "off" : ""}" ${o.off ? "disabled" : `onclick="${o.go}"`} style="--g1:${o.c1};--g2:${o.c2}">
-      <span class="ti">${o.icon}</span><span class="tn">${o.name}</span><span class="ts">${o.sub}</span>${o.badge ? `<span class="tb ${o.bad ? "due" : ""}">${o.badge}</span>` : ""}${o.off ? `<span class="tb">${t("soon")}</span>` : ""}</button>`;
-  return `<div class="tiles">
-      ${typeof AccRes !== "undefined" && AccRes.open() ? tile({ icon: "📊", name: t("tAcc"), sub: t("tAccSub"), go: "openApp('acc')", c1: "#4f46e5", c2: "#1e3a8a" }) : ""}
-      ${typeof MyFlat !== "undefined" && MyFlat.open() ? tile({ icon: "🏠", name: t("tMyFlat"), sub: t("tMyFlatSub"), go: "openApp('myflat')", c1: "#0f766e", c2: "#1e3a8a", badge: MyFlat.needs() ? `🔔 ${MyFlat.needs()}` : "", bad: MyFlat.needs() > 0 }) : ""}
-      ${typeof Notices !== "undefined" && Notices.open() ? tile({ icon: "📨", name: t("tNotices"), sub: t("tNoticesSub"), go: "openApp('notices')", c1: "#6d28d9", c2: "#1e3a8a", badge: Notices.unread() ? t("ntUnread", { n: Notices.unread() }) : "", bad: Notices.unread() > 0 }) : ""}
-      ${typeof Staff !== "undefined" && Staff.open() ? tile({ icon: "🧹", name: t("tStaff"), sub: t("tStaffSub"), go: "openApp('staff')", c1: "#0f766e", c2: "#155e75" }) : ""}
-      ${typeof Apps !== "undefined" && Apps.open() ? tile({ icon: "📝", name: t("tApps"), sub: t("tAppsSub"), go: "openApp('apps')", c1: "#0f172a", c2: "#1e3a8a", badge: Apps.sentBack() ? `↩️ ${Apps.sentBack()}` : "", bad: Apps.sentBack() > 0 }) : ""}
-      ${typeof Gate !== "undefined" && Gate.open() ? tile({ icon: "🚪", name: t("tGate"), sub: t("tGateSub"), go: "openApp('gate')", c1: "#0f766e", c2: "#134e4a", badge: Gate.waiting() ? `🔔 ${Gate.waiting()}` : "", bad: Gate.waiting() }) : ""}
-      ${tile({ icon: "🏆", name: t("tEvents"), sub: t("tEventsSub"), go: "openApp('events','sport')", c1: "#ea580c", c2: "#9a3412", badge: evDue ? `💳 ${evDue}` : evMine ? `✓ ${evMine}` : "", bad: evDue })}
-      ${tile({ icon: "🍽️", name: t("tMeal"), sub: t("tMealSub"), go: "openApp('meal')", c1: "#16a34a", c2: "#166534", badge: mpDue ? `💳 ${mpDue}` : mpPass ? `🎫 ${mpPass}` : "", bad: mpDue })}
-      ${tile({ icon: "🗓️", name: t("nDates"), sub: t("tDatesSub"), go: "openApp('events','dates')", c1: "#2563eb", c2: "#1e3a8a" })}
-      ${tile({ icon: "🥇", name: t("tScore"), sub: t("tScoreSub"), go: "openApp('score','live')", c1: "#7c3aed", c2: "#4c1d95" })}
-    </div>`;
+  // small icons with short labels, grouped and sorted A–Z inside each group (easy to find)
+  const tile = (o) => `<button class="tile ic ${o.off ? "off" : ""}" ${o.off ? "disabled" : `onclick="${o.go}"`} style="--g1:${o.c1};--g2:${o.c2}" title="${esc(o.sub)}" aria-label="${esc(o.name)}${o.badge ? " – " + esc(String(o.badge).replace(/<[^>]+>/g, "")) : ""}">
+      <span class="ti" aria-hidden="true">${o.icon}</span><span class="tn">${o.name}</span><span class="ts">${o.sub}</span>${o.badge ? `<span class="tb ${o.bad ? "due" : ""}">${o.badge}</span>` : ""}${o.off ? `<span class="tb">${t("soon")}</span>` : ""}</button>`;
+  const T = [];
+  const add = (grp, o) => T.push({ grp, ...o });
+  if (typeof MyFlat !== "undefined" && MyFlat.open()) add("home", { icon: "🏠", name: t("tMyFlat"), sub: t("tMyFlatSub"), go: "openApp('myflat')", c1: "#0f766e", c2: "#1e3a8a", badge: MyFlat.needs() ? `🔔 ${MyFlat.needs()}` : "", bad: MyFlat.needs() > 0 });
+  if (typeof Board !== "undefined" && Board.open()) add("home", { icon: "📌", name: t("tBoard"), sub: t("tBoardSub"), go: "openApp('board')", c1: "#1d4ed8", c2: "#0f766e", badge: Board.unread() ? t("bdUnread", { n: Board.unread() }) : "", bad: Board.unread() > 0 });
+  if (typeof Notices !== "undefined" && Notices.open()) add("home", { icon: "📨", name: t("tNotices"), sub: t("tNoticesSub"), go: "openApp('notices')", c1: "#6d28d9", c2: "#1e3a8a", badge: Notices.unread() ? t("ntUnread", { n: Notices.unread() }) : "", bad: Notices.unread() > 0 });
+  if (typeof Docs !== "undefined" && Docs.open()) add("home", { icon: "📁", name: t("tDocs"), sub: t("tDocsSub"), go: "openApp('docs')", c1: "#0f766e", c2: "#1e3a8a" });
+  if (typeof Gate !== "undefined" && Gate.open()) add("daily", { icon: "🚪", name: t("tGate"), sub: t("tGateSub"), go: "openApp('gate')", c1: "#0f766e", c2: "#134e4a", badge: Gate.waiting() ? `🔔 ${Gate.waiting()}` : "", bad: Gate.waiting() > 0 });
+  if (typeof Staff !== "undefined" && Staff.open()) add("daily", { icon: "🧹", name: t("tStaff"), sub: t("tStaffSub"), go: "openApp('staff')", c1: "#0f766e", c2: "#155e75" });
+  if (typeof AccRes !== "undefined" && AccRes.open()) add("pay", { icon: "📊", name: t("tAcc"), sub: t("tAccSub"), go: "openApp('acc')", c1: "#4f46e5", c2: "#1e3a8a" });
+  if (typeof Apps !== "undefined" && Apps.open()) add("pay", { icon: "📝", name: t("tApps"), sub: t("tAppsSub"), go: "openApp('apps')", c1: "#0f172a", c2: "#1e3a8a", badge: Apps.sentBack() ? `↩️ ${Apps.sentBack()}` : "", bad: Apps.sentBack() > 0 });
+  add("fun", { icon: "🏆", name: t("tEvents"), sub: t("tEventsSub"), go: "openApp('events','sport')", c1: "#ea580c", c2: "#9a3412", badge: evDue ? `💳 ${evDue}` : evMine ? `✓ ${evMine}` : "", bad: evDue });
+  add("fun", { icon: "🍽️", name: t("tMeal"), sub: t("tMealSub"), go: "openApp('meal')", c1: "#16a34a", c2: "#166534", badge: mpDue ? `💳 ${mpDue}` : mpPass ? `🎫 ${mpPass}` : "", bad: mpDue });
+  add("fun", { icon: "🗓️", name: t("nDates"), sub: t("tDatesSub"), go: "openApp('events','dates')", c1: "#2563eb", c2: "#1e3a8a" });
+  add("fun", { icon: "🥇", name: t("tScore"), sub: t("tScoreSub"), go: "openApp('score','live')", c1: "#7c3aed", c2: "#4c1d95" });
+  const GRP = [["home", t("grpHome")], ["daily", t("grpDaily")], ["pay", t("grpPay")], ["fun", t("grpFun")]];
+  const used = GRP.filter(([k]) => T.some((x) => x.grp === k));
+  return `<div class="icgroups">${used.map(([k, label]) => `<div class="icgrp">${used.length > 1 ? `<div class="icgh">${label}</div>` : ""}<div class="tiles icons">${T.filter((x) => x.grp === k)
+      .sort((a, b) => String(a.name).localeCompare(String(b.name), L === "gu" ? "gu" : "en")).map(tile).join("")}</div></div>`).join("")}</div>`;
 }
 function renderHome() {
   if (typeof Shell !== "undefined" && Shell.on()) return Shell.render("home");

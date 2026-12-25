@@ -25,7 +25,10 @@
   nav button { border:0; background:none; padding:10px 14px; font-size:14px; color:var(--muted); border-bottom:3px solid transparent; cursor:pointer; white-space:nowrap; }
   nav button.on { color:var(--brand); border-color:var(--brand); font-weight:600; }
   .secs { display:flex; gap:8px; padding:10px 20px; background:#0f172a; overflow-x:auto; }
-  .secs button { border:1px solid #334155; background:#1e293b; color:#cbd5e1; padding:10px 18px; border-radius:10px; font-size:15px; font-weight:600; cursor:pointer; white-space:nowrap; }
+  .secs button { border:1px solid #334155; background:#1e293b; color:#cbd5e1; padding:6px 10px; border-radius:12px; font-size:11.5px; font-weight:700; cursor:pointer; white-space:nowrap;
+    display:inline-flex; flex-direction:column; align-items:center; gap:2px; min-width:64px; line-height:1.15; }
+  .secs button .si { font-size:18px; line-height:1; } .secs button .sl { max-width:96px; overflow:hidden; text-overflow:ellipsis; }
+  .secs button { position:relative; } .secs button .badge { position:absolute; top:2px; right:4px; margin:0; }
   .secs button.on { background:#fff; color:#0f172a; border-color:#fff; }
   .secs .badge { margin-left:6px; }
   nav .badge { background:var(--red); color:#fff; border-radius:99px; padding:1px 7px; font-size:11px; margin-left:4px; }
@@ -82,7 +85,8 @@
   .forroute { background:#e0f2fe; color:#075985; padding:2px 10px; border-radius:8px; }
   .colh { margin:4px 0 10px; font-size:14px; color:#334155; }
   .seqn { display:inline-grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--brand); color:#fff; font-weight:700; font-size:13px; }
-  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; } @media (max-width:800px){ .grid2 { grid-template-columns:1fr; } }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .bdform [data-f] :is(input:not([type=checkbox]):not([type=radio]), textarea, select) { width:100%; box-sizing:border-box; } .bdform [data-f] { margin-bottom:10px; } @media (max-width:800px){ .grid2 { grid-template-columns:1fr; } }
   .days label { display:inline-flex; align-items:center; gap:3px; margin-right:6px; color:var(--text); font-size:13px; }
   .modal { position:fixed; inset:0; background:rgba(15,23,42,.55); display:flex; align-items:center; justify-content:center; z-index:30; padding:16px; }
   .modal .box { background:#fff; border-radius:14px; max-width:860px; width:100%; max-height:92vh; overflow:auto; padding:20px; }
@@ -186,7 +190,7 @@
   @media (max-width:700px) {
     header { flex-wrap:nowrap; gap:8px; padding:8px 12px; } header b { font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } header .clk { display:none; } header .chip { display:none; }
     header a { font-size:12px !important; white-space:nowrap; } header button { padding:5px 8px; font-size:12px; }
-    .secs { padding:8px 10px; gap:6px; } .secs button { padding:8px 12px; font-size:13.5px; border-radius:9px; }
+    .secs { padding:8px 10px; gap:6px; } .secs button { padding:5px 8px; font-size:11px; border-radius:10px; min-width:58px; } .secs button .si { font-size:17px; }
     nav { padding:2px 6px 0; } nav button { padding:10px 10px; font-size:13.5px; }
     input, select, textarea { font-size:16px !important; }      /* stops the phone zooming in when typing */
     .row { gap:8px; } .row > * { flex:1 1 auto; } .row > .btn, .row > button { flex:0 1 auto; }
@@ -294,7 +298,7 @@ const canEditMod = (m) => !m || (m === "cshell" ? (typeof CSH !== "undefined" &&
 // ---- view-only mode: nothing can be changed from a page the admin may only see ----
 let RO = false;
 const RO_MSG = "You have view-only access here – you cannot change anything. Ask the chairman for edit access.";
-const READ_RPC = new Set(["is_admin", "my_role", "server_now", "solar_today", "hk_today", "plant_today", "duty_today", "ev_scoreboard", "ev_ref_names", "ev_ref_name", "ensure_rounds", "ev_catalog", "gate_board", "acc_year", "acc_books", "acc_ledger_txns", "acc_members", "acc_bank_suggest", "acc_bill_payments", "acc_pay_options", "acc_cash_position", "cshell_me", "cshell_home", "cshell_search", "cshell_flat", "res_admin_flat", "gate_staff_dups", "acl_print_contacts", "res_admin_role_list"]);
+const READ_RPC = new Set(["is_admin", "my_role", "server_now", "solar_today", "hk_today", "plant_today", "duty_today", "ev_scoreboard", "ev_ref_names", "ev_ref_name", "ensure_rounds", "ev_catalog", "gate_board", "acc_year", "acc_books", "acc_ledger_txns", "acc_members", "acc_bank_suggest", "acc_bill_payments", "acc_pay_options", "acc_cash_position", "cshell_me", "cshell_home", "cshell_search", "cshell_flat", "res_admin_flat", "gate_staff_dups", "acl_print_contacts", "res_admin_role_list", "board_admin_home", "board_report", "comm_preview", "comm_admin_people", "doc_list", "doc_download", "doc_history"]);
 const RO_ACT = /\b(save|add|new|delete|remove|confirm|approve|reject|mark|create|upload|generate|draw|refund|cancel|restore|give|record|reset|re-?key|edit|undo|publish|set|book|clear|import|apply|lock|unlock|send|paid|rename|move|start|stop|close|open registration|copy|fee)\b|💾|🗑|➕|✏️|^\s*✓\s*$/i;
 function roBlocked() { toast(RO_MSG, "err"); const e = { message: RO_MSG }; return e; }
 function installReadOnlyGuard() {
@@ -321,22 +325,22 @@ function roHide(root) {
 new MutationObserver((ms) => { if (RO) ms.forEach((m) => m.addedNodes.forEach((n) => n.nodeType === 1 && roHide(n.parentElement || n))); }).observe(document.documentElement, { childList: true, subtree: true });
 const SECTIONS_ALL = [
   { k: "home", mod: "cshell", label: "🏠 Home", tabs: [["csHome","🏠 Home"]] },
-  { k: "acc", mod: "super", label: "📊 Accounts", tabs: [["accDash","✨ Dashboard"],["accBudget","🧮 Budget"],["accIncome","🔮 Income & what-if"],["accActuals","✍️ Actuals"],["accVouchers","🧾 Vouchers"],["accBank","🏦 Bank"],["accBooks","📒 Books"],["accMembers","👥 Member dues"],["accFunds","💎 FDs & funds"],["accAsk","🤖 Ask AI"],["accSettings","⚙️ Settings"]] },
+  { k: "notices", mod: "notices", label: "📨 Notices", tabs: [["bdList","📌 Notice board"],["bdNew","➕ New circular"],["bdGroups","👥 Groups"],["docLib","📁 Documents"],["ntcDash","📊 Letters dashboard"],["ntcNew","✉️ New letter to a flat"],["ntcList","📤 Outward register"],["ntcIn","📥 Inward register"],["ntcHolds","⛔ On hold"],["ntcFlat","🏠 Flat history"],["ntcSet","⚙️ Letter settings"],["bdSet","✉️ Email & board settings","super"]] },
   { k: "residents", mod: "residents", label: "🏠 Flats & residents", tabs: [["rsFlats","🏠 Flats"],["rsJoin","👤 Member requests"],["rsRoles","❔ Roles to confirm"],["rsMoves","🚚 Moves"],["rsTen","📄 Rent agreements"],["rsVeh","🚗 Vehicles"],["rsMerge","🔗 Merge report"],["rsJoinSet","⚙️ Joining settings"]] },
-  { k: "notices", mod: "notices", label: "📨 Notices", tabs: [["ntcDash","📊 Dashboard"],["ntcNew","➕ New notice"],["ntcList","📤 Outward register"],["ntcIn","📥 Inward register"],["ntcHolds","⛔ On hold"],["ntcFlat","🏠 Flat history"],["ntcSet","⚙️ Settings"]] },
+  { k: "gate", mod: "super", label: "🚪 Gate", tabs: [["gateBoard","🟢 Live board"],["gateLog","📜 Entry-exit register"],["gateStaff","🧹 Daily help"],["gateMembers","👨‍👩‍👧 Flat members"],["gateSettings","⚙️ Gate rules"]] },
   { k: "staff", mod: "staff", label: "🧹 Daily help & services", tabs: [["stfDir","📋 Directory & approvals"],["stfFlats","🏠 Flats & amounts"],["stfAtt","📅 Attendance"],["stfRev","⭐ Ratings"],["stfSet","⚙️ Settings"]] },
   { k: "apps", mod: "super|venue|noc", label: "📝 Applications", tabs: [["nocApps","📄 NOC","noc"],["vbDash","🏛️ Hall – board","venue"],["vbApps","🏛️ Hall – applications","venue"],
       ["evcDash","🔌 EV – dashboard","super"],["evcApps","🔌 EV – applications","super"],["appReg","📒 Inward / outward register","super|venue|noc"],
       ["nocSettings","⚙️ NOC settings","noc"],["vbSettings","⚙️ Hall settings & rules","venue"],["evcSettings","⚙️ EV settings & policy","super"]] },
-  { k: "gate", mod: "super", label: "🚪 Gate", tabs: [["gateBoard","🟢 Live board"],["gateLog","📜 Entry-exit register"],["gateStaff","🧹 Daily help"],["gateMembers","👨‍👩‍👧 Flat members"],["gateSettings","⚙️ Gate rules"]] },
-  { k: "patrol", mod: "patrol", label: "🛡️ Guard Patrol", tabs: [["today","Today"],["duties","📋 Daily duties"],["review","Review"],["checkpoints","Checkpoints & QR"],["routes","Routes & times"],["reports","Reports"]] },
-  { k: "solar", mod: "solar", label: "☀️ Solar Panels", tabs: [["solar","Today & summary"],["solarCharts","📈 Analysis"],["solarReading","Meter Reading"],["solarGen","Daily Generation"],["solarPanels","Panel details"]] },
-  { k: "plant", mod: "plant", label: "🔧 Water Plant", tabs: [["plant","Today"],["plantLog","Round register"],["plantSound","🎤 Pump sound"],["plantMotor","Borewell ON/OFF"],["plantSetup","Machines & round times"]] },
-  { k: "hk", mod: "housekeeping", label: "🧹 Housekeeping", tabs: [["hk","Today"],["hkReview","✅ Check work"],["hkAttendance","Attendance & bill"],["hkScore","📊 Monthly score"],["hkTasks","Task list"],["hkWorkers","Workers"]] },
-  { k: "billing", mod: "billing", label: "🧾 Billing", tabs: [["billDash","📊 Expense dashboard"],["bills","Bills"],["billRates","Rate list"],["billSetup","Heads & vendors"]] },
+  { k: "acc", mod: "super", label: "📊 Accounts", tabs: [["accDash","✨ Dashboard"],["accBudget","🧮 Budget"],["accIncome","🔮 Income & what-if"],["accActuals","✍️ Actuals"],["accVouchers","🧾 Vouchers"],["accBank","🏦 Bank"],["accBooks","📒 Books"],["accMembers","👥 Member dues"],["accFunds","💎 FDs & funds"],["accAsk","🤖 Ask AI"],["accSettings","⚙️ Settings"]] },
   { k: "events", mod: "events", label: "🏆 Events", tabs: [["evPlan","📐 Plan"],["evRegs","Registrations"],["evPay","💳 Payments"],["evTeams","🎲 Team draw"],["evFix","📅 Fixtures & times"],["evReports","📊 Reports"],["evItems","Games & venues"]] },
-  { k: "scoring", mod: "scoring|events", label: "🥇 Scoring", tabs: [["scLive","🥇 Live scoring"],["scSetup","⚙️ Scoring rules","events"]] },
   { k: "mealpass", mod: "mealpass", label: "🍽️ Meal Pass", tabs: [["mpHome","🏠 Overview"],["mpBook","📋 Bookings"],["mpPay","💳 Payments"],["mpCounter","📷 Food counter"],["mpReports","📊 Reports"],["mpEvents","⚙️ Events & menu"]] },
+  { k: "scoring", mod: "scoring|events", label: "🥇 Scoring", tabs: [["scLive","🥇 Live scoring"],["scSetup","⚙️ Scoring rules","events"]] },
+  { k: "patrol", mod: "patrol", label: "🛡️ Guard Patrol", tabs: [["today","Today"],["duties","📋 Daily duties"],["review","Review"],["checkpoints","Checkpoints & QR"],["routes","Routes & times"],["reports","Reports"]] },
+  { k: "hk", mod: "housekeeping", label: "🧹 Housekeeping", tabs: [["hk","Today"],["hkReview","✅ Check work"],["hkAttendance","Attendance & bill"],["hkScore","📊 Monthly score"],["hkTasks","Task list"],["hkWorkers","Workers"]] },
+  { k: "plant", mod: "plant", label: "🔧 Water Plant", tabs: [["plant","Today"],["plantLog","Round register"],["plantSound","🎤 Pump sound"],["plantMotor","Borewell ON/OFF"],["plantSetup","Machines & round times"]] },
+  { k: "solar", mod: "solar", label: "☀️ Solar Panels", tabs: [["solar","Today & summary"],["solarCharts","📈 Analysis"],["solarReading","Meter Reading"],["solarGen","Daily Generation"],["solarPanels","Panel details"]] },
+  { k: "billing", mod: "billing", label: "🧾 Billing", tabs: [["billDash","📊 Expense dashboard"],["bills","Bills"],["billRates","Rate list"],["billSetup","Heads & vendors"]] },
   { k: "settings", label: "⚙️ Settings", tabs: [["guards","Guards & logins","super"],["settings","Patrol rules","patrol"],["solarSettings","Solar rules","solar"],
       ["plantSettings","Water plant rules","plant"],["hkSettings","Housekeeping rules","housekeeping"],["society","Society","super"],["modules","🔌 Modules on / off","super"],["admins","👥 Roles & access","super"]] },
 ];
@@ -376,7 +380,7 @@ async function go(t) {
     sb.from("scans").select("id", { count:"exact", head:true }).is("reviewed_at", null).or("status.eq.review,flags.ov.{OLD_QR,UNKNOWN_QR}").gte("scanned_at", new Date(Date.now() - 14 * 864e5).toISOString())
       .then((r) => { if (r && typeof r.count === "number" && r.count !== PENDING_SCANS) { PENDING_SCANS = r.count; drawBadges(); } }, () => {}); }
   document.getElementById("secs").innerHTML = SECTIONS.map((x) =>
-    `<button class="${x.k === sec.k ? "on" : ""}" data-pk="${x.k}" onclick="go('${x.tabs[0][0]}')">${x.label}</button>`).join("");
+    `<button class="${x.k === sec.k ? "on" : ""}" data-pk="${x.k}" onclick="go('${x.tabs[0][0]}')" title="${esc(x.label.replace(/^\S+\s/, ""))}"><span class="si" aria-hidden="true">${x.label.split(" ")[0]}</span><span class="sl">${x.label.replace(/^\S+\s/, "")}</span></button>`).join("");
   document.getElementById("nav").innerHTML = sec.tabs.map(([k, l]) =>
     `<button class="${k === t ? "on" : ""}" data-pk="${k}" onclick="go('${k}')">${l}</button>`).join("");
   drawBadges();
@@ -1034,5 +1038,6 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 <script src="admin-joining.js"></script>
 <script src="admin-roles.js"></script>
 <script src="admin-cshell.js"></script>
+<script src="admin-board.js"></script>
 </body>
 </html>
