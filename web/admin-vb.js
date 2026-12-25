@@ -125,7 +125,7 @@ function vbaOpen(id) {
       <div class="row" style="margin-top:8px"><button class="btn" onclick="vbaRefund('${r.id}',this)">Save refund</button></div>`;
   modal(`<h3 style="margin-top:0">🏛️ Application #${r.app_no} · ${esc(r.block)}-${esc(r.flat)} ${vbaChip(r.status)}</h3>
     <table>${row("Inward / outward", `<span class="mono">${esc(r.inward_no || "–")}</span>${r.outward_no ? ` · <span class="mono">${esc(r.outward_no)}</span>` : ""}`)}
-      ${row("Applicant", `${esc(r.applicant_name || "")} ${r.mobile ? `· <a href="tel:${esc(r.mobile)}">${esc(r.mobile)}</a>` : ""} (${r.occupant})`)}
+      ${row("Applicant", `${esc(r.applicant_name || "")} ${r.mobile ? `· ${esc(r.mobile)}${phShow("vb", r.id, r.applicant_name, "venue")}` : ""} (${r.occupant})`)}
       ${row(vbaPl(r).length > 1 ? `Places (${vbaPl(r).length})` : "Place", vbaPl(r).map((p) => `<b>${esc(p.venue_name || vbaPlace(r))}</b>`).join("<br>+ "))}
       ${row("Date & time", `<b>${fmtDate(r.on_date)}</b> · ${VB_SLOT[r.slot]} (${esc(d.cfg["slot_" + r.slot])})`)}
       ${row("Program", `${esc(VB_OCC[r.occasion])}${r.occasion_note ? ` – ${esc(r.occasion_note)}` : ""} · ${r.guests} guests`)}
@@ -142,7 +142,7 @@ function vbaOpen(id) {
     <details><summary class="muted">History</summary>${(r.log || []).map((l) => `<div class="muted" style="font-size:13px">${fmtDateTime(l.at)} · ${esc(l.action)} · ${esc(l.by_name || "")}${l.note ? ` – ${esc(l.note)}` : ""}</div>`).join("")}</details>
     ${act}<div class="row" style="margin-top:12px"><button class="btn s" data-ro="ok" onclick="vbaPrint('${r.id}')">🖨️ Print / PDF</button><button class="btn s" data-ro="ok" onclick="this.closest('.modal').remove()">Close</button></div>`);
 }
-function vbaPrint(id) { const r = VBA.data?.bookings.find((x) => x.id === id); if (r) AppPrint.hall(r);
+async function vbaPrint(id) { let r = VBA.data?.bookings.find((x) => x.id === id); if (r) r = await phPrint("vb", r); if (r) AppPrint.hall(r);
 }
 async function vbaDecide(id, dcs, btn) {
   const note = document.getElementById("vbaNote")?.value.trim() || "", pay = document.getElementById("vbaPay");

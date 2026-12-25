@@ -44,7 +44,7 @@ owner("insert into acc_maint_rows(upload_id,block,flat,name,billed,received,outs
 owner("insert into gate_visits(kind,name,block,flat,status) values ('guest','Ravi','E','903','waiting'),('delivery','Swiggy','E','903','waiting'),('guest','Old','E','903','approved')")
 sid = o1("insert into gate_staff(name,kind,code) values ('Sita','Maid','S-101') returning id")
 owner("insert into gate_staff_flats(staff_id,block,flat) values (%s,'E','903')", sid)
-owner("insert into gate_visits(kind,name,block,flat,status,via,staff_id,in_at) values ('staff','Sita','E','903','inside','staff',%s,now() - interval '1 hour')", sid)
+owner("insert into gate_visits(kind,name,block,flat,status,via,staff_id,in_at) values ('staff','Sita','E','903','inside','staff',%s,now() - interval '1 minute')", sid)
 n1 = o1("insert into notices(out_no,block,flat,owner_name,lang,subject,body,created_by_name) values ('SS/NOTICE/OUT/2026-27/0001','E','903','Biren','en','Dues reminder for E-903','Please pay the pending maintenance dues soon.','Akash') returning id")
 owner("insert into notice_recipients(notice_id,user_id,role,name) values (%s,%s,'owner','Biren')", n1, OWN)
 owner("select res_merge_run()")

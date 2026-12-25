@@ -17,12 +17,12 @@ VIEWS.stfDir = async (m) => {
   m.innerHTML = `${d.module_on ? "" : '<div class="card" style="border:2px solid #f59e0b"><b>⚠ This module is switched off for residents.</b> Turn it on in ⚙️ Settings → 🔌 Modules on / off.</div>'}
     <div class="kpis"><div class="kpi"><div class="v">${n((s) => s.status === "approved" && !s.blacklisted)}</div><div class="l">Approved</div></div><div class="kpi"><div class="v">${n((s) => s.status === "pending")}</div><div class="l">Waiting approval</div></div>
       <div class="kpi"><div class="v">${n((s) => s.blacklisted)}</div><div class="l">Blacklisted</div></div><div class="kpi"><div class="v">${n((s) => s.inside)}</div><div class="l">Inside now</div></div></div>
-    <div class="card"><div class="row"><div style="flex:1;min-width:180px"><label>Search</label><input id="staQ" value="${esc(STA.q)}" placeholder="Name, mobile or gate code" onchange="STA.q=this.value;go('stfDir')"></div>
+    <div class="card"><div class="row"><div style="flex:1;min-width:180px"><label>Search</label><input id="staQ" value="${esc(STA.q)}" placeholder="Name, last 4 digits of mobile or gate code" onchange="STA.q=this.value;go('stfDir')"></div>
       <div><label>Work</label><select onchange="STA.tr=this.value;go('stfDir')"><option value="">All</option>${(d.cfg.trades || []).map((x) => `<option value="${x.k}" ${STA.tr === x.k ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></div>
       <div><label>Status</label><select onchange="STA.st=this.value;go('stfDir')">${[["", "All"], ["pending", "Waiting approval"], ["approved", "Approved"], ["rejected", "Rejected"], ["black", "Blacklisted"]].map(([v, l]) => `<option value="${v}" ${STA.st === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
       <button class="btn" onclick="staEdit()">➕ Register a person</button><button class="btn s" data-ro="ok" onclick="staCsv()">⬇ CSV</button></div></div>
     <div class="card"><h3>🧹 Daily help & services (${rows.length})</h3>${rows.length ? `<table class="btable"><thead><tr><th>Name</th><th>Work</th><th>Rates</th><th>Flats</th><th>Rating</th><th>Attendance</th><th>Status</th><th></th></tr></thead><tbody>
-      ${rows.map((s) => `<tr><td><b>${esc(s.name)}</b><div class="muted">${esc(s.mobile || "–")} · code <span class="mono">${esc(s.code)}</span></div><div class="muted">Added by ${esc(s.added_by_name || (s.added_by_guard ? "guard" : "–"))}</div></td>
+      ${rows.map((s) => `<tr><td><b>${esc(s.name)}</b><div class="muted">${esc(s.mobile || "–")}${s.mobile ? phShow("staff", s.id, s.name, "staff") : ""} · code <span class="mono">${esc(s.code)}</span></div><div class="muted">Added by ${esc(s.added_by_name || (s.added_by_guard ? "guard" : "–"))}</div></td>
         <td>${(s.trades || []).map((k) => esc(staTr(k))).join(", ")}</td><td>${(s.rates || []).length ? s.rates.map((r) => `${esc(r.label)} ${staRs(r.rate)}`).join("<br>") : '<span class="chip pending">No rates</span>'}</td>
         <td>${(s.flats || []).length}${(s.flats || []).some((f) => f.above) ? ` <span class="chip pending">⬆ ${(s.flats || []).filter((f) => f.above).length} higher</span>` : ""}</td>
         <td>${s.avg_rating != null ? `★ ${s.avg_rating} (${s.ratings.length})` : "–"}</td><td>${s.att?.avg != null ? `${s.att.avg} d/mo` : "–"}${s.inside ? ' <span class="chip approved">Inside</span>' : ""}</td>
@@ -37,7 +37,7 @@ function staOpen(id) {
   const s = STA.data.staff.find((x) => x.id === id); if (!s) return;
   const ed = canEditMod("staff"), a = s.att || {}, row = (l, v) => `<tr><td class="muted" style="width:34%">${l}</td><td>${v || "–"}</td></tr>`;
   modal(`<h3 style="margin-top:0">🧹 ${esc(s.name)} ${staChip(s)}</h3>
-    <table>${row("Mobile / gate code", `${esc(s.mobile || "–")} · <span class="mono">${esc(s.code)}</span>`)}${row("Work", (s.trades || []).map((k) => esc(staTr(k))).join(", "))}
+    <table>${row("Mobile / gate code", `${esc(s.mobile || "–")}${s.mobile ? phShow("staff", s.id, s.name, "staff") : ""} · <span class="mono">${esc(s.code)}</span>`)}${row("Work", (s.trades || []).map((k) => esc(staTr(k))).join(", "))}
       ${row("Added by", `${esc(s.added_by_name || "–")} · ${fmtDateTime(s.created_at)}`)}${s.decided_by_name ? row(s.status === "rejected" ? "Rejected by" : "Approved by", `${esc(s.decided_by_name)} · ${fmtDateTime(s.decided_at)}${s.decision_note ? ` – ${esc(s.decision_note)}` : ""}`) : ""}
       ${s.blacklisted ? row("⛔ Blacklisted", `<b>${esc(s.bl_reason || "")}</b><div class="muted">${esc(s.bl_by_name || "")} · ${fmtDateTime(s.bl_at)}</div>`) : ""}${s.note ? row("Note", esc(s.note)) : ""}
       ${row("Identity", `${s.id_type ? `${esc(STA_ID[s.id_type] || s.id_type)} ending <b class="mono">${esc(s.id_last4 || "")}</b>` : '<span class="chip pending">No government ID</span>'}
@@ -95,7 +95,7 @@ function staEdit(id) {
   const el = modal(`<h3 style="margin-top:0">${s ? "✏️ Edit " + esc(s.name) : "➕ Register a person"}</h3><p class="muted" style="margin:0 0 8px"><span class="req">*</span> = required. People registered by the committee are approved at once.</p>
     <div id="staErrTop"></div>
     <div class="row"><div style="flex:1;min-width:200px" id="sf_name"><label>Full name <span class="req">*</span></label><input id="sfN" value="${esc(s?.name || "")}" maxlength="80"></div>
-      <div id="sf_mobile"><label>Mobile <span class="req">*</span> ${staInfo("10-digit number starting with 6, 7, 8 or 9. One person per mobile number – it is how the gate finds them.")}</label><input id="sfM" inputmode="tel" maxlength="16" value="${esc(s?.mobile || "")}"></div></div>
+      <div id="sf_mobile"><label>Mobile <span class="req">*</span> ${staInfo(s ? "The number is hidden for privacy. Leave it empty to keep the saved number, or type a new 10-digit number to change it." : "10-digit number starting with 6, 7, 8 or 9. One person per mobile number – it is how the gate finds them.")}</label><input id="sfM" inputmode="tel" maxlength="16" value="" placeholder="${s?.mobile ? "Unchanged (" + esc(s.mobile) + ")" : "98250 12345"}"></div></div>
     <div id="sf_trades" style="margin-top:8px"><label>Work <span class="req">*</span></label><div class="row" style="gap:10px">${(cfg.trades || []).map((x) => `<label style="display:flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" class="sfT" value="${x.k}" ${(s?.trades || []).includes(x.k) ? "checked" : ""}> ${esc(x.name)}</label>`).join("")}</div></div>
     <div style="margin-top:10px"><label>Rate card ${staInfo("The society's fixed rate for each service. Members compare what they pay with these; only monthly services are added up for the 'higher rate' check. Use 'Add suggested' to start from the usual services for the chosen work.")}</label>
       <div id="sfRates"></div><div class="row" style="margin-top:6px"><button class="btn s" type="button" onclick="staRateAdd()">➕ Add service</button><button class="btn s" type="button" onclick="staRateSuggest()">✨ Add suggested</button></div></div>
@@ -132,7 +132,8 @@ async function staSave(b) {
   const v = (id) => document.getElementById(id).value.trim(), errs = {}, rerr = {}, mob = v("sfM").replace(/^(\+?91)|[^0-9]/g, "");
   const tr = [...document.querySelectorAll(".sfT:checked")].map((x) => x.value);
   if (v("sfN").length < 2) errs.name = "Please enter the full name (at least 2 letters).";
-  if (!/^[6-9][0-9]{9}$/.test(mob)) errs.mobile = "Please enter a 10-digit mobile number starting with 6, 7, 8 or 9.";
+  const keepMob = !!STA.f.id && !mob;   // editing: empty keeps the saved (hidden) number
+  if (!keepMob && !/^[6-9][0-9]{9}$/.test(mob)) errs.mobile = STA.f.id ? "Leave empty to keep the saved number, or enter a new 10-digit mobile number starting with 6, 7, 8 or 9." : "Please enter a 10-digit mobile number starting with 6, 7, 8 or 9.";
   if (!tr.length) errs.trades = "Please tick at least one type of work.";
   const it = UICam.ID_TYPES.find((x) => x[0] === v("sfIT")), idn = UICam.idNorm(v("sfIN")), ad = v("sfAd").replace(/\s+/g, " "), F = STA.f;
   const idTouched = !!(it || idn || F.iddoc);

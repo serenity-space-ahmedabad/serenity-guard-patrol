@@ -35,6 +35,7 @@ VIEWS.csHome = async (m) => {
   CSH.home = await q(sb.rpc("cshell_home")); CSH.at = Date.now(); const h = CSH.home;
   const hr = +new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone: "Asia/Kolkata" }).format(SSP.serverNow());
   const hi = hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
+  h.items.forEach((x) => { if (x.key === "res_role") x.go = "rsRoles"; });
   const todo = h.items.filter((x) => x.n > 0).sort((a, b) => (b.urgent - a.urgent) || (b.n - a.n)), clear = h.items.filter((x) => !x.n);
   const nums = h.nums.map((x) => {
     const c = ({ units: ["🏢", "Units", csN(Number(x.n) + Number(x.n2 || 0)), `${csN(x.n)} flats · ${csN(x.n2)} shops`],
@@ -167,7 +168,7 @@ function csFlatDraw() {
       ${f.res && act.length ? `<h4>Living here</h4><div class="row" style="gap:6px;flex-wrap:wrap">${act.map((p) => `<span class="chip ${p.role === "owner" ? "approved" : p.role === "tenant" ? "info" : ""}">${esc(p.name)} · ${esc(p.role || "role to confirm")}</span>`).join("")}</div>` : ""}
       ${f.note ? `<p class="muted">📝 ${esc(f.note)}</p>` : ""}
       ${!f.res ? `<p class="muted">Your role does not include Flats &amp; residents, so people and vehicles are not shown.</p>` : ""}`,
-    people: () => csTable(["Name", "Role", "Relation", "Mobile", "App", "Status"], (R.people || []).map((p) => [`<b>${esc(p.name)}</b>${p.is_primary ? ' <span class="chip approved">Primary</span>' : ""}`, esc(p.role || "To confirm"), esc(p.relation || "–"), p.mobile ? `${esc(p.mobile)}${show(p)}` : "–", p.user_id ? "✅ Joined" : "–", csSt(p.status)]), "No people recorded for this flat.")
+    people: () => csTable(["Name", "Role", "Relation", "Mobile", "App", "Status"], (R.people || []).map((p) => [`<b>${esc(p.name)}</b>${p.is_primary ? ' <span class="chip approved">Primary</span>' : ""}`, esc(typeof rsRoleTxt === "function" ? rsRoleTxt(p) : p.role || "To confirm"), esc(p.relation || "–"), p.mobile ? `${esc(p.mobile)}${show(p)}` : "–", p.user_id ? "✅ Joined" : "–", csSt(p.status)]), "No people recorded for this flat.")
       + ((R.tenancies || []).length ? `<h4>📄 Rent agreements</h4>` + csTable(["Tenants", "From", "To", "Status"], R.tenancies.map((t) => [esc(t.tenant_names || "–"), csD(t.start_on), csD(t.end_on), csSt(t.status)]), "") : "")
       + ((R.emergency || []).length ? `<h4>🆘 Emergency contacts</h4>` + csTable(["Name", "Relation", "Mobile"], R.emergency.map((e) => [esc(e.name), esc(e.relation || "–"), esc(e.mobile || "–")]), "") : ""),
     vehicles: () => csTable(["Number", "Type", "Person", "Sticker", "Slot", "Status"], (R.vehicles || []).map((v) => [`<b>${esc(v.number)}</b>`, esc(v.type), esc(v.person || "–"), esc(v.sticker || "–"), esc(v.slot || "–"), v.active ? csSt("active") : csSt("removed")]), "No vehicles registered.") ,

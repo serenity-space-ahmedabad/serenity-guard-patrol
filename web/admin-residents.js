@@ -82,7 +82,7 @@ function rsDraw() {
   const f = RS.cur, ed = canEditMod("residents") && rsInBlock(f.block), P = f.people.filter((p) => p.status !== "left"), left = f.people.filter((p) => p.status === "left");
   const tabs = [["people", `👥 People (${P.length})`], ["tenancy", `📄 Tenancy (${f.tenancies.filter((t) => t.status === "active").length})`], ["vehicles", `🚗 Vehicles (${f.vehicles.filter((v) => v.active).length})`], ["emergency", `🆘 Emergency (${f.emergency.length})`], ["history", "🕘 History"]];
   const person = (p) => `<div class="rsp ${p.status === "left" ? "left" : ""}"><div class="rspa">${p.photo_path ? "🖼️" : p.role === "tenant" ? "🔑" : p.role === "family" ? "👪" : p.role === "owner" ? "🏠" : "❔"}</div>
-    <div style="flex:1;min-width:0"><b>${esc(p.name)}</b> ${p.is_primary ? rsChip("★ Primary", "approved") : ""} ${p.role ? rsChip(p.role === "owner" ? "Owner" : p.role === "tenant" ? "Tenant" : "Family", p.role === "tenant" ? "info" : "") : rsChip("⚠ Role to confirm", "pending")}
+    <div style="flex:1;min-width:0"><b>${esc(p.name)}</b> ${p.is_primary ? rsChip("★ Primary", "approved") : ""} ${p.role ? rsChip(rsRoleTxt(p), p.role === "tenant" ? "info" : "") : rsChip("⚠ Role to confirm", "pending")}
       ${p.status === "not_joined" ? rsChip("Not yet joined", "") : p.status === "left" ? rsChip("Left " + fmtDate(p.move_out), "") : rsChip("📱 Joined", "approved")}
       <div class="muted">${esc(p.relation || "–")} · ${rsMask(p.mobile)}${p.has_mobile ? rsShow("person", p.id, p.name) : ""}${p.email ? " · " + esc(p.email) : ""}${p.move_in ? " · moved in " + fmtDate(p.move_in) : ""}${p.dob ? " · born " + fmtDate(p.dob) : ""}</div>
       ${Object.keys(p.links || {}).length ? `<div class="rslinks" aria-label="Linked modules">${Object.entries(p.links).map(([k, v]) => `<span class="chip info">${RS_LINK[k] || k}${v === true ? "" : ` ${esc(v)}`}</span>`).join("")}</div>` : ""}
@@ -275,3 +275,65 @@ VIEWS.rsMerge = async (m) => {
         ${canEditMod("residents") ? `<button class="btn s xs" onclick="rsIssueDone(${i.id})">Mark checked</button>` : ""}</td></tr>`).join("")}</tbody></table>` : '<div class="empty">Nothing to check. 🎉</div>'}</div>`;
 };
 async function rsIssueDone(id) { await q(sb.rpc("res_admin_issue_done", { p_id: id })); toast("Marked as checked"); go("rsMerge"); }
+
+// ---------- ❔ Roles to confirm: the committee sets the role of current logins itself ----------
+const RL2 = { d: null, bl: "", q: "", pick: {}, errs: {} };
+const RL2_CH = [["owner", "Owner"], ["owner_family", "Owner's family"], ["tenant", "Tenant"], ["tenant_family", "Tenant's family"]];
+const RL2_FAM = ["Spouse", "Son", "Daughter", "Father", "Mother", "Brother", "Sister", "Daughter-in-law", "Son-in-law", "Grandchild", "Other"];
+const rsRoleTxt = (p) => (p.role === "family" ? (p.family_of === "tenant" ? "Tenant's family" : p.family_of === "owner" ? "Owner's family" : "Family") : p.role ? p.role[0].toUpperCase() + p.role.slice(1) : "To confirm");
+VIEWS.rsRoles = async (m) => {
+  RL2.d = await q(sb.rpc("res_admin_role_list")); RL2.errs = {};
+  const ed = canEditMod("residents"), blocks = [...new Set(RL2.d.map((x) => x.block))].sort();
+  m.innerHTML = `<div class="card"><h3 style="margin-top:0">❔ Roles to confirm ${rsI("These logins came in from older modules without a role. Choose the role for each person and tick it, then save. The person's own question in the app disappears once a role is set. Block representatives can save only for their own block.")}</h3>
+      <p class="muted" style="margin:0 0 8px">${RL2.d.length} people · ${rsR} role is required; relation is required for family members.</p>
+      <div class="row" style="gap:10px;flex-wrap:wrap"><div><label for="rl2Bl">Block</label><select id="rl2Bl" onchange="RL2.bl=this.value;rl2Draw()"><option value="">All blocks</option>${blocks.map((b) => `<option ${RL2.bl === b ? "selected" : ""}>${esc(b)}</option>`).join("")}</select></div>
+        <div style="flex:1;min-width:200px"><label for="rl2Q">Search</label><input id="rl2Q" value="${esc(RL2.q)}" placeholder="Flat or name" oninput="RL2.q=this.value;rl2Draw()"></div>
+        ${ed ? `<div><label>Quick fill ${rsI("Sets the choice on every ticked row that has no choice yet. You can still change single rows before saving.")}</label><div class="row" style="gap:6px">${RL2_CH.map(([k, l]) => `<button class="btn s xs" onclick="rl2Fill('${k}')">${l}</button>`).join("")}</div></div>` : ""}</div></div>
+    <div id="rl2Top"></div><div class="card" id="rl2Tbl"></div>
+    ${ed ? `<div class="row" style="position:sticky;bottom:8px;gap:8px"><button class="btn" id="rl2Save" onclick="rl2Save(this)">💾 Save ticked</button><span class="muted" id="rl2N"></span></div>` : ""}`;
+  rl2Draw();
+};
+function rl2Rows() { const s = RL2.q.trim().toLowerCase(); return RL2.d.filter((x) => (!RL2.bl || x.block === RL2.bl) && (!s || `${x.unit} ${x.name}`.toLowerCase().includes(s))); }
+function rl2Draw() {
+  const el = document.getElementById("rl2Tbl"); if (!el) return;
+  const rows = rl2Rows(), ed = canEditMod("residents");
+  el.innerHTML = rows.length ? `<table class="btable"><thead><tr>${ed ? `<th><input type="checkbox" aria-label="Tick all shown" onchange="rl2All(this.checked)"></th>` : ""}<th>Flat</th><th>Name</th><th>Already in the flat</th><th>Asked in the app</th><th>Role ${rsR}</th><th>Relation</th></tr></thead><tbody>
+    ${rows.map((x) => { const pk = RL2.pick[x.id] || {}, er = RL2.errs[x.id] || {}, own = rsInBlock(x.block) && ed, fam = /family$/.test(pk.choice || "");
+      return `<tr data-id="${x.id}">${ed ? `<td><input type="checkbox" aria-label="Tick ${esc(x.name)}" ${pk.on ? "checked" : ""} ${own ? "" : "disabled title='Not your block'"} onchange="rl2Set('${x.id}','on',this.checked)"></td>` : ""}
+        <td><b>${esc(x.unit)}</b><div class="muted" style="font-size:12px">${esc(x.type || "")}${x.flat_status && RS_ST[x.flat_status] ? " · " + RS_ST[x.flat_status][0] : ""}</div></td>
+        <td>${esc(x.name)}<div class="muted" style="font-size:12px">${x.joined ? "📱 On the app" : "Not yet joined"}${x.mobile ? " · " + esc(x.mobile) : ""}</div></td>
+        <td style="font-size:13px">${x.others.length ? x.others.map((o) => `${esc(o.name)} <span class="muted">(${rsRoleTxt(o)})</span>`).join("<br>") : '<span class="muted">Nobody yet</span>'}</td>
+        <td style="font-size:13px">${x.asked ? `${esc(rsRoleTxt({ role: x.asked.role }))}${x.asked.relation ? ` · ${esc(x.asked.relation)}` : ""}<div class="muted">waiting with ${x.asked.stage === "owner" ? "the owner" : "the committee"}</div>` : '<span class="muted">–</span>'}</td>
+        <td data-f><select id="rl2c_${x.id}" class="${er.choice ? "inv" : ""}" ${own ? "" : "disabled"} onchange="rl2Set('${x.id}','choice',this.value)" aria-label="Role of ${esc(x.name)}"><option value="">Choose…</option>${RL2_CH.map(([k, l]) => `<option value="${k}" ${pk.choice === k ? "selected" : ""}>${l}</option>`).join("")}</select>${er.choice ? `<div class="ferr" role="alert">⚠ ${esc(er.choice)}</div>` : ""}</td>
+        <td data-f>${fam ? `<select id="rl2r_${x.id}" class="${er.relation ? "inv" : ""}" onchange="rl2Set('${x.id}','relation',this.value)" aria-label="Relation of ${esc(x.name)}"><option value="">Choose… *</option>${RL2_FAM.map((r) => `<option ${pk.relation === r ? "selected" : ""}>${r}</option>`).join("")}</select>` : `<span class="muted">${pk.choice === "owner" ? "Self" : pk.choice === "tenant" ? "Tenant" : "–"}</span>`}${er.relation ? `<div class="ferr" role="alert">⚠ ${esc(er.relation)}</div>` : ""}</td></tr>`; }).join("")}</tbody></table>`
+    : `<div class="empty">${RL2.d.length ? "Nobody matches the filter." : "🎉 Every login has a role."}</div>`;
+  const n = Object.values(RL2.pick).filter((p) => p.on).length, c = document.getElementById("rl2N"); if (c) c.textContent = n ? `${n} ticked` : "Tick the people to save";
+  tidy(el);
+}
+function rl2Set(id, k, v) {
+  const p = (RL2.pick[id] ||= {}); p[k] = v; if (k === "choice" && v) p.on = true; if (k === "choice" && !/family$/.test(v)) delete p.relation;
+  if (RL2.errs[id]) delete RL2.errs[id][k === "on" ? "x" : k];
+  if (k !== "on" || (k === "on" && !v)) rl2Draw(); else { const c = document.getElementById("rl2N"); if (c) c.textContent = `${Object.values(RL2.pick).filter((p) => p.on).length} ticked`; }
+}
+function rl2All(on) { rl2Rows().filter((x) => rsInBlock(x.block)).forEach((x) => { (RL2.pick[x.id] ||= {}).on = on; }); rl2Draw(); }
+function rl2Fill(ch) {
+  const ticked = rl2Rows().filter((x) => RL2.pick[x.id]?.on);
+  if (!ticked.length) return toast("Tick the people first, then choose the quick fill.", "err");
+  ticked.forEach((x) => { const p = RL2.pick[x.id]; if (!p.choice) p.choice = ch; }); rl2Draw();
+}
+async function rl2Save(b) {
+  const list = Object.entries(RL2.pick).filter(([, p]) => p.on).map(([id, p]) => ({ id, choice: p.choice || "", relation: p.relation || "" }));
+  RL2.errs = {};
+  if (!list.length) { document.getElementById("rl2Top").innerHTML = `<div class="ferr" role="alert" style="font-weight:700">⚠ Tick at least one person and choose a role.</div>`; return; }
+  list.forEach((x) => { if (!x.choice) (RL2.errs[x.id] ||= {}).choice = "Choose the role."; else if (/family$/.test(x.choice) && !x.relation) (RL2.errs[x.id] ||= {}).relation = "Choose the relation."; });
+  const bad = Object.keys(RL2.errs).length;
+  if (bad) { rl2Draw(); document.getElementById("rl2Top").innerHTML = `<div class="ferr" role="alert" style="font-weight:700">⚠ Please correct the ${bad} row(s) marked in red.</div>`; document.querySelector("#rl2Tbl .inv")?.focus(); return; }
+  b.disabled = true;
+  const { data, error } = await sb.rpc("res_admin_set_roles", { p: list }); b.disabled = false;
+  if (error) {
+    let rows = []; try { rows = JSON.parse(error.details || "[]"); } catch (_) {}
+    rows.forEach((r) => { (RL2.errs[r.id] ||= {})[r.f] = r.msg; });
+    rl2Draw(); document.getElementById("rl2Top").innerHTML = `<div class="ferr" role="alert" style="font-weight:700">⚠ ${esc(friendly(error))}</div>`; document.querySelector("#rl2Tbl .inv")?.focus(); return;
+  }
+  RL2.pick = {}; RS.at = 0; toast(`Saved ✓ – ${data.saved} role(s) set. They will no longer be asked in the app.`); go("rsRoles");
+}

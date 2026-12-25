@@ -291,7 +291,7 @@ const canEditMod = (m) => !m || (m === "cshell" ? (typeof CSH !== "undefined" &&
 // ---- view-only mode: nothing can be changed from a page the admin may only see ----
 let RO = false;
 const RO_MSG = "You have view-only access here – you cannot change anything. Ask the chairman for edit access.";
-const READ_RPC = new Set(["is_admin", "my_role", "server_now", "solar_today", "hk_today", "plant_today", "duty_today", "ev_scoreboard", "ev_ref_names", "ev_ref_name", "ensure_rounds", "ev_catalog", "gate_board", "acc_year", "acc_books", "acc_ledger_txns", "acc_members", "acc_bank_suggest", "acc_bill_payments", "acc_pay_options", "acc_cash_position", "cshell_me", "cshell_home", "cshell_search", "cshell_flat", "res_admin_flat"]);
+const READ_RPC = new Set(["is_admin", "my_role", "server_now", "solar_today", "hk_today", "plant_today", "duty_today", "ev_scoreboard", "ev_ref_names", "ev_ref_name", "ensure_rounds", "ev_catalog", "gate_board", "acc_year", "acc_books", "acc_ledger_txns", "acc_members", "acc_bank_suggest", "acc_bill_payments", "acc_pay_options", "acc_cash_position", "cshell_me", "cshell_home", "cshell_search", "cshell_flat", "res_admin_flat", "gate_staff_dups", "acl_print_contacts", "res_admin_role_list"]);
 const RO_ACT = /\b(save|add|new|delete|remove|confirm|approve|reject|mark|create|upload|generate|draw|refund|cancel|restore|give|record|reset|re-?key|edit|undo|publish|set|book|clear|import|apply|lock|unlock|send|paid|rename|move|start|stop|close|open registration|copy|fee)\b|💾|🗑|➕|✏️|^\s*✓\s*$/i;
 function roBlocked() { toast(RO_MSG, "err"); const e = { message: RO_MSG }; return e; }
 function installReadOnlyGuard() {
@@ -319,7 +319,7 @@ new MutationObserver((ms) => { if (RO) ms.forEach((m) => m.addedNodes.forEach((n
 const SECTIONS_ALL = [
   { k: "home", mod: "cshell", label: "🏠 Home", tabs: [["csHome","🏠 Home"]] },
   { k: "acc", mod: "super", label: "📊 Accounts", tabs: [["accDash","✨ Dashboard"],["accBudget","🧮 Budget"],["accIncome","🔮 Income & what-if"],["accActuals","✍️ Actuals"],["accVouchers","🧾 Vouchers"],["accBank","🏦 Bank"],["accBooks","📒 Books"],["accMembers","👥 Member dues"],["accFunds","💎 FDs & funds"],["accAsk","🤖 Ask AI"],["accSettings","⚙️ Settings"]] },
-  { k: "residents", mod: "residents", label: "🏠 Flats & residents", tabs: [["rsFlats","🏠 Flats"],["rsJoin","👤 Member requests"],["rsMoves","🚚 Moves"],["rsTen","📄 Rent agreements"],["rsVeh","🚗 Vehicles"],["rsMerge","🔗 Merge report"],["rsJoinSet","⚙️ Joining settings"]] },
+  { k: "residents", mod: "residents", label: "🏠 Flats & residents", tabs: [["rsFlats","🏠 Flats"],["rsJoin","👤 Member requests"],["rsRoles","❔ Roles to confirm"],["rsMoves","🚚 Moves"],["rsTen","📄 Rent agreements"],["rsVeh","🚗 Vehicles"],["rsMerge","🔗 Merge report"],["rsJoinSet","⚙️ Joining settings"]] },
   { k: "notices", mod: "notices", label: "📨 Notices", tabs: [["ntcDash","📊 Dashboard"],["ntcNew","➕ New notice"],["ntcList","📤 Outward register"],["ntcIn","📥 Inward register"],["ntcHolds","⛔ On hold"],["ntcFlat","🏠 Flat history"],["ntcSet","⚙️ Settings"]] },
   { k: "staff", mod: "staff", label: "🧹 Daily help & services", tabs: [["stfDir","📋 Directory & approvals"],["stfFlats","🏠 Flats & amounts"],["stfAtt","📅 Attendance"],["stfRev","⭐ Ratings"],["stfSet","⚙️ Settings"]] },
   { k: "apps", mod: "super|venue|noc", label: "📝 Applications", tabs: [["nocApps","📄 NOC","noc"],["vbDash","🏛️ Hall – board","venue"],["vbApps","🏛️ Hall – applications","venue"],

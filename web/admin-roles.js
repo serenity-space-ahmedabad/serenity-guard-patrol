@@ -160,3 +160,28 @@ function rlReveal(kind, id, label) {
     } catch (e) { rlHint(e, { acReason: "rvR", denied: "rvR" }, "rvTop"); }
   };
 }
+
+// ---------- hidden phone numbers in the other modules (Gate, Daily help, NOC, Hall, EV, Events, Meal Pass) ----------
+// The server sends xxxxxx1234 (column mobile_m); the full number only through 👁 Show with a reason, logged.
+const PH_COLS = {
+  gate_visits: "id,kind,name,mobile_m,company,vehicle,purpose,photo_path,block,flat,status,via,decided_by,decided_name,decided_at,pass_id,staff_id,guard_id,private,in_at,out_at,note,created_at",
+  gate_staff: "id,name,kind,photo_path,code,active,added_by,added_by_guard,created_at,trades,status,decided_by_name,decided_at,decision_note,blacklisted,bl_reason,bl_at,bl_by_name,note,added_by_name,address,id_type,id_last4,id_doc_path,photo_at,mobile_m",
+  gate_members: "user_id,block,flat,name,mobile_m,role,status,decided_by,decided_at,created_at",
+  ev_profiles: "user_id,name,mobile_m,block,flat,updated_at",
+  ev_people: "id,reg_id,name,mobile_m,age,gender,block,flat,parent_mobile_m,captain_wish,sort",
+  mp_bookings: "id,event_id,user_id,pass_no,token,block,flat,name,adults,children,amount,late_fee,is_package,status,pay_mode,pay_ref,paid_at,paid_by,by_committee,created_by,created_at,cancelled_at,cancel_note,pay_note,collected_name,paid_by_name,cancelled_by,refund_status,refund_note,refund_by_name,refund_at,mobile_m",
+};
+// rows read straight from a table: put the masked copy where the screens expect the number
+function phMask(rows) {
+  const fix = (r) => { if (!r || typeof r !== "object") return; if ("mobile_m" in r) r.mobile = r.mobile_m; if ("parent_mobile_m" in r) r.parent_mobile = r.parent_mobile_m;
+    for (const v of Object.values(r)) if (Array.isArray(v)) v.forEach(fix); };
+  (Array.isArray(rows) ? rows : [rows]).forEach(fix); return rows;
+}
+// 👁 Show button (super admin, or edit access to the module; "super" = super admin only)
+const phShow = (kind, id, label, mod) => (id && canEditMod(mod) && typeof rlReveal === "function"
+  ? ` <button class="btn s xs" data-ro="ok" aria-label="Show number of ${esc(label || "")}" onclick="event.stopPropagation();rlReveal('${esc(kind)}','${esc(id)}','${esc(String(label || "").replace(/'/g, ""))}')">👁 Show</button>` : "");
+// printed NOC / Hall / EV forms keep the full number (each print is logged); without the right the form prints masked
+async function phPrint(kind, r) {
+  try { const { data, error } = await sb.rpc("acl_print_contacts", { p_kind: kind, p_id: r.id }); if (!error && data) return { ...r, ...data }; } catch (_) {}
+  toast("The form prints with hidden phone numbers – only admins who can change or export this module print full numbers.", "info"); return r;
+}

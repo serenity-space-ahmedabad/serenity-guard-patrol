@@ -19,7 +19,7 @@ const mpSessOf = (eid) => MPC.sessions.filter((s) => s.event_id === eid);
 const mpSessTxt = (s) => `${fmtDate(s.date + "T12:00:00+05:30")} · ${esc(s.label || s.meal)}${s.time_text ? ` · ${esc(s.time_text)}` : ""}`;
 const mpEvPick = (back, all) => `<div><label>Event</label><select onchange="MPS.event=this.value;go('${back}')">${all ? `<option value="">All</option>` : ""}${MPC.events.map((e) => `<option value="${e.id}" ${MPS.event === e.id ? "selected" : ""}>${esc(e.icon)} ${esc(e.name)}${e.published ? "" : " (draft)"}</option>`).join("")}</select></div>`;
 async function mpBookingsOf(eid) {
-  const rows = await q(sb.from("mp_bookings").select("*, mp_booking_sessions(session_id)").eq("event_id", eid).order("created_at", { ascending: false }));
+  const rows = await phMask(await q(sb.from("mp_bookings").select(`${PH_COLS.mp_bookings}, mp_booking_sessions(session_id)`).eq("event_id", eid).order("created_at", { ascending: false })));
   return rows;
 }
 
@@ -39,14 +39,14 @@ VIEWS.mpBook = async (m) => {
   m.innerHTML = `<div class="card"><div class="row">${mpEvPick("mpBook")}
       <div><label>Status</label><select onchange="MPS.status=this.value;go('mpBook')"><option value="">All</option>${Object.entries(MP_ST).map(([k, [l]]) => `<option value="${k}" ${MPS.status === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
       <div><label>Block</label><select onchange="MPS.block=this.value;go('mpBook')"><option value="">All</option>${"ABCDEFGHI".split("").map((b) => `<option ${MPS.block === b ? "selected" : ""}>${b}</option>`).join("")}</select></div>
-      <div><label>Search</label><input value="${esc(MPS.q)}" placeholder="pass / name / mobile / flat" onchange="MPS.q=this.value;go('mpBook')"></div>
+      <div><label>Search</label><input value="${esc(MPS.q)}" placeholder="pass / name / last 4 digits of mobile / flat" onchange="MPS.q=this.value;go('mpBook')"></div>
       <span style="flex:1"></span><button class="btn g" id="mpBulkBtn" style="display:none" onclick="mpPaidDlg(null)">₹ Mark selected paid</button><button class="btn" onclick="mpDesk()">➕ Desk booking</button><button class="btn s" onclick="mpPrint()">🖨️ Print passes</button><button class="btn s" onclick="mpExport()">⬇️ Excel</button></div></div>
     <div class="kpis"><div class="kpi"><div class="v">${live.length}</div><div class="l">Bookings</div></div><div class="kpi"><div class="v">${persons}${e.capacity ? ` / ${e.capacity}` : ""}</div><div class="l">Persons booked</div></div>
       <div class="kpi ka"><div class="v">₹${due}</div><div class="l">To collect</div></div><div class="kpi kg"><div class="v">₹${got}</div><div class="l">Received</div></div></div>
     <div class="card">${rows.length ? `<table class="btable"><thead><tr><th><input type="checkbox" title="Select all unpaid" onchange="document.querySelectorAll('.mpSel').forEach((x)=>x.checked=this.checked);mpSelCount()"></th><th>Pass</th><th>Flat · name</th><th>Persons</th><th>Sessions</th><th class="r">Amount</th><th>Status</th><th>Food given</th><th></th></tr></thead><tbody>
       ${rows.map((b) => { const n = b.adults + b.children, mySess = b.mp_booking_sessions.map((x) => x.session_id), giv = checks.filter((c) => c.booking_id === b.id).length;
         return `<tr><td>${b.status === "pending" ? `<input type="checkbox" class="mpSel" value="${b.id}" onchange="mpSelCount()">` : ""}</td><td data-l="Pass" style="font-family:monospace">${esc(b.pass_no)}${b.by_committee ? '<br><small class="muted">desk</small>' : ""}</td>
-          <td data-l="Flat"><b>${esc(b.block)}-${esc(b.flat)}</b> ${esc(b.name)}<br><small class="muted">${esc(b.mobile || "")} · ${fmtDateTime(b.created_at)}</small></td>
+          <td data-l="Flat"><b>${esc(b.block)}-${esc(b.flat)}</b> ${esc(b.name)}<br><small class="muted">${esc(b.mobile || "")}${b.mobile ? phShow("mp_booking", b.id, b.name, "mealpass") : ""} · ${fmtDateTime(b.created_at)}</small></td>
           <td data-l="Persons">${b.adults} A${b.children ? ` + ${b.children} C` : ""}</td>
           <td data-l="Sessions" style="font-size:12px">${ss.filter((s) => mySess.includes(s.id)).map((s) => esc(s.label || s.meal)).join(", ")}${b.is_package ? " 🎁" : ""}</td>
           <td class="r" data-l="Amount">₹${Number(b.amount)}${Number(b.late_fee) ? `<br><small class="muted">incl. late ₹${Number(b.late_fee)}</small>` : ""}</td>
@@ -124,7 +124,7 @@ function mpPrint() {
 // =====================================================================
 VIEWS.mpPay = async (m) => {
   await mpLoad();
-  const [pays, profs] = await Promise.all([q(sb.from("mp_payments").select("*").order("submitted_at", { ascending: MPS.pay === "submitted" })), q(sb.from("ev_profiles").select("*"))]);
+  const [pays, profs] = await Promise.all([q(sb.from("mp_payments").select("*").order("submitted_at", { ascending: MPS.pay === "submitted" })), q(sb.from("ev_profiles").select(PH_COLS.ev_profiles)).then(phMask)]);
   const prof = Object.fromEntries(profs.map((p) => [p.user_id, p])), ids = [...new Set(pays.flatMap((y) => y.booking_ids))];
   const bks = ids.length ? (await Promise.all(chunkE(ids, 80).map((c) => q(sb.from("mp_bookings").select("id, event_id, pass_no, adults, children, amount").in("id", c))))).flat() : [];
   const bk = Object.fromEntries(bks.map((b) => [b.id, b])), now = Date.now(), H = (y) => (now - new Date(y.submitted_at)) / 36e5;
@@ -139,7 +139,7 @@ VIEWS.mpPay = async (m) => {
     <div class="card">${rows.length ? `<table class="btable"><thead><tr><th>Sent</th><th>Resident</th><th class="r">Amount</th><th>Reference</th><th>Screenshot</th><th>Bookings</th><th></th></tr></thead><tbody>
       ${rows.map((y) => { const b = prof[y.user_id] || {}, h = H(y);
         return `<tr><td data-l="Sent">${fmtDateTime(y.submitted_at)}<br>${y.status === "submitted" ? `<span class="chip ${h > 48 ? "missed" : h > 24 ? "due" : ""}">${h < 1 ? "just now" : Math.floor(h) + " h ago"}${h > 48 ? " · late" : ""}</span>` : `<span class="chip ${y.status === "confirmed" ? "ok" : "missed"}">${y.status}</span>${y.note ? `<br><small>${esc(y.note)}</small>` : ""}`}</td>
-          <td data-l="Resident"><b>${esc(b.name || "?")}</b><br><small>${esc(b.block || "")}-${esc(b.flat || "")} · ${esc(b.mobile || "")}</small></td>
+          <td data-l="Resident"><b>${esc(b.name || "?")}</b><br><small>${esc(b.block || "")}-${esc(b.flat || "")} · ${esc(b.mobile || "")}${b.mobile ? phShow("ev_profile", b.user_id, b.name, "mealpass") : ""}</small></td>
           <td class="r" data-l="Amount"><b>₹${Number(y.amount)}</b></td><td data-l="Reference" style="font-family:monospace">${esc(y.ref)}</td>
           <td data-l="Screenshot">${y.proof_path ? `<button class="btn s xs" onclick="evShowProof('${esc(y.proof_path)}')">🖼️ View</button>` : "–"}</td>
           <td data-l="Bookings" style="font-size:12px">${y.booking_ids.map((id) => { const x = bk[id]; return x ? `${esc(mpEv(x.event_id).icon || "")} ${esc(x.pass_no)} · ${x.adults + x.children} persons · ₹${Number(x.amount)}` : "?"; }).join("<br>")}</td>

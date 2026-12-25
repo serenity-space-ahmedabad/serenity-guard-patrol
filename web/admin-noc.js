@@ -61,8 +61,8 @@ async function nocaOpen(id) {
   const el = modal(`<h3 style="margin-top:0">📄 NOC #${r.app_no} · ${esc(r.block)}-${esc(r.flat)} ${nocaChip(r.status)}</h3>
     <table>${row("Inward / outward", `<span class="mono">${esc(r.inward_no)}</span>${r.outward_no ? ` · <span class="mono">${esc(r.outward_no)}</span>` : ""}`)}
       ${row("Transaction", `<b>${esc(NOC_TX[r.txn_type])}</b>${r.txn_other ? ` – ${esc(r.txn_other)}` : ""}${r.txn_type === "rent" ? ` · ${fmtDate(r.rent_from)} – ${fmtDate(r.rent_to)}` : r.deal_date ? ` · expected ${fmtDate(r.deal_date)}` : ""}`)}
-      ${row("Owner / applicant", `<b>${esc(r.owner_name)}</b> · <a href="tel:${esc(r.owner_mobile)}">${esc(r.owner_mobile)}</a>${r.owner_email ? ` · ${esc(r.owner_email)}` : ""}${r.co_owners ? `<div class="muted">Co-owners: ${esc(r.co_owners)}</div>` : ""}${r.share_cert_no ? `<div class="muted">Share cert.: ${esc(r.share_cert_no)}</div>` : ""}${r.owner_new_address ? `<div class="muted">New address: ${esc(r.owner_new_address)}</div>` : ""}`)}
-      ${row("Purchaser / tenant", `<b>${esc(r.in_name)}</b> · <a href="tel:${esc(r.in_mobile)}">${esc(r.in_mobile)}</a>${r.in_email ? ` · ${esc(r.in_email)}` : ""}<div class="muted">${esc(r.in_address)}</div>`)}
+      ${row("Owner / applicant", `<b>${esc(r.owner_name)}</b> · ${esc(r.owner_mobile || "–")}${r.owner_mobile ? phShow("noc_owner", r.id, r.owner_name, "noc") : ""}${r.owner_email ? ` · ${esc(r.owner_email)}` : ""}${r.co_owners ? `<div class="muted">Co-owners: ${esc(r.co_owners)}</div>` : ""}${r.share_cert_no ? `<div class="muted">Share cert.: ${esc(r.share_cert_no)}</div>` : ""}${r.owner_new_address ? `<div class="muted">New address: ${esc(r.owner_new_address)}</div>` : ""}`)}
+      ${row("Purchaser / tenant", `<b>${esc(r.in_name)}</b> · ${esc(r.in_mobile || "–")}${r.in_mobile ? phShow("noc_in", r.id, r.in_name, "noc") : ""}${r.in_email ? ` · ${esc(r.in_email)}` : ""}<div class="muted">${esc(r.in_address)}</div>`)}
       ${row("Background", [r.in_occupation, r.in_workplace, r.in_native && `native: ${r.in_native}`, r.in_religion && `religion: ${r.in_religion}`].filter(Boolean).map(esc).join(" · "))}
       ${r.unit_use === "business" ? row("Business in the shop", esc(r.business)) : row("Coming as", `${r.coming_as === "bachelor" && r.txn_type === "rent" ? '<span class="chip rejected">Bachelor</span>' : esc(NOC_CA[r.coming_as] || "")}${r.coming_other ? ` – ${esc(r.coming_other)}` : ""} · ${r.adults} adults, ${r.children || 0} children${r.members ? `<div class="muted">${esc(r.members)}</div>` : ""}`)}
       ${row("Ashant Dhara", esc(NOC_ASH[r.ashant]) + (r.ashant_note ? ` – ${esc(r.ashant_note)}` : ""))}
@@ -81,7 +81,7 @@ async function nocaDoc(a) {
   if (error || !data?.signedUrl) { w?.close(); return toast("Could not open the document.", "err"); }
   if (w) w.location = data.signedUrl; else location.href = data.signedUrl;
 }
-function nocaPrint(id) { const r = NOCA.data?.apps.find((x) => x.id === id); if (r) AppPrint.noc(r, { letterhead: NOCA.data.letterhead, validity: NOCA.data.cfg.validity_days }); }
+async function nocaPrint(id) { let r = NOCA.data?.apps.find((x) => x.id === id); if (r) r = await phPrint("noc", r); if (r) AppPrint.noc(r, { letterhead: NOCA.data.letterhead, validity: NOCA.data.cfg.validity_days }); }
 async function nocaDecide(id, dcs, btn) {
   const note = document.getElementById("nocNote")?.value.trim() || "", fee = document.getElementById("nocFee")?.value ?? "", ref = document.getElementById("nocFeeRef")?.value.trim() || "";
   const dok = document.getElementById("nocDuesOk"), dnote = document.getElementById("nocDuesNote")?.value.trim() || "";

@@ -101,7 +101,7 @@ async function evaOpen(id) {
   const ed = canEditMod("evc") && r.status === "submitted";
   const el = modal(`<h3 style="margin-top:0">🔌 Form #${r.app_no} · ${esc(r.block)}-${esc(r.flat)} <span class="chip ${EVCH.ST[r.status][1]}">${EVCH.ST[r.status][0]}</span></h3>
     <table>${row("Inward / outward", `<span class="mono">${esc(r.inward_no || "–")}</span>${r.outward_no ? ` · <span class="mono">${esc(r.outward_no)}</span>` : ""}`)}
-      ${row("Applicant", `${esc(r.applicant_name || "")} ${r.mobile ? `· <a href="tel:${esc(r.mobile)}">${esc(r.mobile)}</a>` : ""} (${esc(EVCH.OCC[r.occupant])})`)}
+      ${row("Applicant", `${esc(r.applicant_name || "")} ${r.mobile ? `· ${esc(r.mobile)}${phShow("evc", r.id, r.applicant_name, "super")}` : ""} (${esc(EVCH.OCC[r.occupant])})`)}
       ${row("Form type", esc(EVCH.REQ[r.request_type]) + (r.installed_on ? ` – installed ${fmtDate(r.installed_on)}` : ""))}
       ${row("Vehicle", `${esc(EVCH.VT[r.vehicle_type])} · ${esc(r.vehicle_model)}${r.vehicle_no ? ` · ${esc(r.vehicle_no)}` : ""}`)}
       ${row("Charger", `${esc(EVCH.CT[r.charger_type])} · <b>${Number(r.kw)} kW</b>`)}
@@ -123,7 +123,7 @@ async function evaOpen(id) {
     if (data?.signedUrl) s.outerHTML = `<a href="${data.signedUrl}" target="_blank" rel="noopener"><img src="${data.signedUrl}" style="width:96px;height:96px;object-fit:cover;border-radius:10px"></a>`;
   }
 }
-function evaPrint(id) { const r = EVA.data?.chargers.find((x) => x.id === id); if (r) AppPrint.ev(r); }
+async function evaPrint(id) { let r = EVA.data?.chargers.find((x) => x.id === id); if (r) r = await phPrint("evc", r); if (r) AppPrint.ev(r); }
 async function evaDecide(id, d, btn) {
   const note = document.getElementById("evaNote")?.value.trim() || "";
   if (d !== "approved" && !note) return toast("Please write a note for the resident.", "err");

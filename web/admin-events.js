@@ -289,7 +289,7 @@ async function evDelItem(id) {
 // =====================================================================
 async function evRegsData(itemIds) {
   if (!itemIds.length) return [];
-  return (await Promise.all(chunkE(itemIds, 80).map((c) => q(sb.from("ev_regs").select("*, ev_people(*)").in("item_id", c).order("created_at"))))).flat();
+  return (await Promise.all(chunkE(itemIds, 80).map((c) => q(sb.from("ev_regs").select(`*, ev_people(${PH_COLS.ev_people})`).in("item_id", c).order("created_at")).then(phMask)))).flat();
 }
 const chunkE = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
 // game-wise tiles: one tile per category with entries, persons and places; tap a tile to see only that category
@@ -359,7 +359,7 @@ async function evOpenSlots(id, n) {
 VIEWS.evRegs = async (m) => {
   await evLoad(true);
   const items = evItemsOf(), ids = items.map((i) => i.id);
-  const [all, profs] = await Promise.all([evRegsData(ids), q(sb.from("ev_profiles").select("*"))]);
+  const [all, profs] = await Promise.all([evRegsData(ids), q(sb.from("ev_profiles").select(PH_COLS.ev_profiles)).then(phMask)]);
   const regs = EVS.item ? all.filter((r) => r.item_id === EVS.item) : all;
   const prof = Object.fromEntries(profs.map((p) => [p.user_id, p]));
   const qq = EVS.q.toLowerCase();
@@ -372,7 +372,7 @@ VIEWS.evRegs = async (m) => {
       <div><label>Game</label><select onchange="EVS.item=this.value;go('evRegs')"><option value="">All</option>${items.map((i) => `<option value="${i.id}" ${EVS.item === i.id ? "selected" : ""}>${i.icon} ${esc(i.game)} – ${esc(i.name)}</option>`).join("")}</select></div>
       <div><label>Status</label><select onchange="EVS.status=this.value;go('evRegs')"><option value="">All</option>${Object.entries(EV_ST).map(([k, [l]]) => `<option value="${k}" ${EVS.status === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
       <div><label>Block</label><select onchange="EVS.block=this.value;go('evRegs')"><option value="">All</option>${"ABCDEFGHI".split("").map((b) => `<option ${EVS.block === b ? "selected" : ""}>${b}</option>`).join("")}</select></div>
-      <div><label>Search</label><input value="${esc(EVS.q)}" placeholder="name / mobile" onchange="EVS.q=this.value;go('evRegs')"></div>
+      <div><label>Search</label><input value="${esc(EVS.q)}" placeholder="name / last 4 digits of mobile" onchange="EVS.q=this.value;go('evRegs')"></div>
       <span style="flex:1"></span><button class="btn s" onclick="evExportRegs()">⬇️ Excel</button></div></div>
     ${evCultTime(items, all)}
     ${evRegTiles(items, all)}
@@ -381,8 +381,8 @@ VIEWS.evRegs = async (m) => {
     <div class="card">${rows.length ? `<table class="btable"><thead><tr><th>Game</th><th>Entry / persons</th><th>Booked by</th><th>Status</th><th class="r">Fee</th><th>Details</th><th></th></tr></thead><tbody>
       ${rows.map((r) => { const i = evItem(r.item_id), b = prof[r.user_id];
         return `<tr><td data-l="Game">${evLabel(i)}<br><small class="muted">${fmtDateTime(r.created_at)}</small></td>
-        <td data-l="Persons">${r.entry_name ? `<b>${esc(r.entry_name)}</b><br>` : ""}${r.ev_people.sort((a, z) => a.sort - z.sort).map((p) => `${esc(p.name)} <small class="muted">${p.age}${p.gender} · ${esc(p.block)}${p.flat ? "-" + esc(p.flat) : ""} · ${esc(p.mobile || "parent " + (p.parent_mobile || ""))}</small>${p.captain_wish ? " ⭐" : ""}`).join("<br>")}</td>
-        <td data-l="Booked by"><small>${esc(b?.name || "")}<br>${esc(b?.mobile || "")} ${b ? `· ${esc(b.block)}-${esc(b.flat)}` : ""}</small></td>
+        <td data-l="Persons">${r.entry_name ? `<b>${esc(r.entry_name)}</b><br>` : ""}${r.ev_people.sort((a, z) => a.sort - z.sort).map((p) => `${esc(p.name)} <small class="muted">${p.age}${p.gender} · ${esc(p.block)}${p.flat ? "-" + esc(p.flat) : ""} · ${esc(p.mobile || "parent " + (p.parent_mobile || ""))}${p.mobile ? phShow("ev_person", p.id, p.name, "events") : p.parent_mobile ? phShow("ev_parent", p.id, p.name, "events") : ""}</small>${p.captain_wish ? " ⭐" : ""}`).join("<br>")}</td>
+        <td data-l="Booked by"><small>${esc(b?.name || "")}<br>${esc(b?.mobile || "")}${b?.mobile ? phShow("ev_profile", b.user_id, b.name, "events") : ""} ${b ? `· ${esc(b.block)}-${esc(b.flat)}` : ""}</small></td>
         <td data-l="Status"><span class="chip ${EV_ST[r.status][1]}">${EV_ST[r.status][0]}</span></td>
         <td class="r" data-l="Fee">${Number(r.fee_due) ? `₹${Number(r.fee_due)} ${r.status === "confirmed" ? `<label style="display:inline-flex;gap:4px;color:var(--text)"><input type="checkbox" ${r.paid ? "checked" : ""} onchange="evPaid('${r.id}',this.checked)"> paid</label>` : ""}` : "–"}</td>
         <td data-l="Details" style="font-size:12px">${Object.entries(r.perf || {}).filter(([, v]) => v).map(([k, v]) => `<b>${esc(k)}:</b> ${esc(v)}`).join("<br>") || '<span class="muted">–</span>'}</td>
@@ -395,7 +395,7 @@ VIEWS.evRegs = async (m) => {
 let EVP = { status: "submitted" };
 VIEWS.evPay = async (m) => {
   await evLoad(true);
-  const [pays, profs] = await Promise.all([q(sb.from("ev_payments").select("*").order("submitted_at", { ascending: EVP.status === "submitted" })), q(sb.from("ev_profiles").select("*"))]);
+  const [pays, profs] = await Promise.all([q(sb.from("ev_payments").select("*").order("submitted_at", { ascending: EVP.status === "submitted" })), q(sb.from("ev_profiles").select(PH_COLS.ev_profiles)).then(phMask)]);
   const prof = Object.fromEntries(profs.map((p) => [p.user_id, p])), regIds = [...new Set(pays.flatMap((y) => y.reg_ids))];
   const regs = regIds.length ? (await Promise.all(chunkE(regIds, 80).map((c) => q(sb.from("ev_regs").select("id, item_id, entry_name, fee_due, ev_people(name, sort)").in("id", c))))).flat() : [];
   const reg = Object.fromEntries(regs.map((r) => [r.id, r])), now = Date.now(), H = (y) => (now - new Date(y.submitted_at)) / 36e5;
@@ -410,7 +410,7 @@ VIEWS.evPay = async (m) => {
     <div class="card">${rows.length ? `<table class="btable"><thead><tr><th>Sent</th><th>Resident</th><th class="r">Amount</th><th>Reference</th><th>Screenshot</th><th>Entries</th><th></th></tr></thead><tbody>
       ${rows.map((y) => { const b = prof[y.user_id] || {}, h = H(y);
         return `<tr><td data-l="Sent">${fmtDateTime(y.submitted_at)}<br>${y.status === "submitted" ? `<span class="chip ${h > 48 ? "missed" : h > 24 ? "due" : ""}">${h < 1 ? "just now" : Math.floor(h) + " h ago"}${h > 48 ? " · late" : ""}</span>` : `<span class="chip ${y.status === "confirmed" ? "ok" : "missed"}">${y.status}</span>${y.note ? `<br><small>${esc(y.note)}</small>` : ""}`}</td>
-          <td data-l="Resident"><b>${esc(b.name || "?")}</b><br><small>${esc(b.block || "")}-${esc(b.flat || "")} · ${esc(b.mobile || "")}</small></td>
+          <td data-l="Resident"><b>${esc(b.name || "?")}</b><br><small>${esc(b.block || "")}-${esc(b.flat || "")} · ${esc(b.mobile || "")}${b.mobile ? phShow("ev_profile", b.user_id, b.name, "events") : ""}</small></td>
           <td class="r" data-l="Amount"><b>₹${Number(y.amount)}</b></td><td data-l="Reference" style="font-family:monospace">${esc(y.ref || "–")}</td>
           <td data-l="Screenshot">${y.proof_path ? `<button class="btn s xs" onclick="evShowProof('${esc(y.proof_path)}')">🖼️ View</button>` : "–"}</td>
           <td data-l="Entries" style="font-size:12px">${y.reg_ids.map((id) => { const r = reg[id]; if (!r) return "?"; return `${evLabel(evItem(r.item_id))} · ${esc(r.entry_name || (r.ev_people || []).sort((a, z) => a.sort - z.sort).map((p) => p.name).join(", "))} · ₹${Number(r.fee_due)}`; }).join("<br>")}</td>

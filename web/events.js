@@ -221,9 +221,8 @@ async function saveProfile() {
   if (!v("pn")) return fieldErr("pn", t("eProfName"));
   if (!MOB_OK(v("pm"))) return fieldErr("pm", t("eProfMob"));
   if (!v("pf")) return fieldErr("pf", t("eProfFlat"));
-  const { data: { user } } = await sb.auth.getUser();
-  const { error } = await sb.from("ev_profiles").upsert({ user_id: user.id, name: v("pn"), mobile: v("pm"), block: v("pb"), flat: v("pf"), updated_at: new Date().toISOString() });
-  if (error) return toast(E(error), "err");
+  const { error } = await sb.rpc("ev_profile_save", { p_name: v("pn"), p_mobile: v("pm"), p_block: v("pb"), p_flat: v("pf") });
+  if (error) { if (["pn", "pm", "pf"].includes(error.hint)) return fieldErr(error.hint, E(error)); return toast(E(error), "err"); }
   await loadAll(); render();
 }
 

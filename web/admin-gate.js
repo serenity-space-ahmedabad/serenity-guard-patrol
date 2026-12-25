@@ -61,10 +61,10 @@ async function gaOut(id) { await q(sb.rpc("gate_guard_set", { p_visit: id, p_sta
 // ---------- entry-exit register ----------
 VIEWS.gateLog = async (m) => {
   if (!GA.from) { GA.to = gaDay(new Date()); GA.from = gaDay(Date.now() - 6 * 864e5); }
-  let qq = sb.from("gate_visits").select("*").gte("created_at", new Date(GA.from + "T00:00:00+05:30").toISOString()).lt("created_at", new Date(new Date(GA.to + "T00:00:00+05:30").getTime() + 864e5).toISOString())
+  let qq = sb.from("gate_visits").select(PH_COLS.gate_visits).gte("created_at", new Date(GA.from + "T00:00:00+05:30").toISOString()).lt("created_at", new Date(new Date(GA.to + "T00:00:00+05:30").getTime() + 864e5).toISOString())
     .order("created_at", { ascending: false }).limit(5000);
   if (GA.kind) qq = qq.eq("kind", GA.kind); if (GA.status) qq = qq.eq("status", GA.status); if (GA.block) qq = qq.eq("block", GA.block);
-  const all = await q(qq), s = GA.q.toLowerCase();
+  const all = phMask(await q(qq)), s = GA.q.toLowerCase();
   const rows = all.filter((v) => !s || [v.name, v.mobile, v.company, v.vehicle, `${v.block}-${v.flat}`, v.decided_name].join(" ").toLowerCase().includes(s));
   window._gaRows = rows;
   const by = (k) => rows.filter((v) => v.kind === k).length;
@@ -74,12 +74,12 @@ VIEWS.gateLog = async (m) => {
       <div><label>Type</label><select onchange="GA.kind=this.value;go('gateLog')"><option value="">All</option>${Object.entries(GA_KIND).map(([k, l]) => `<option value="${k}" ${GA.kind === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
       <div><label>Status</label><select onchange="GA.status=this.value;go('gateLog')"><option value="">All</option>${Object.entries(GA_ST).map(([k, [l]]) => `<option value="${k}" ${GA.status === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
       <div><label>Block</label><select onchange="GA.block=this.value;go('gateLog')"><option value="">All</option>${"ABCDEFGHI".split("").map((b) => `<option ${GA.block === b ? "selected" : ""}>${b}</option>`).join("")}</select></div>
-      <div><label>Search</label><input value="${esc(GA.q)}" placeholder="name / mobile / flat / vehicle" onchange="GA.q=this.value;go('gateLog')"></div>
+      <div><label>Search</label><input value="${esc(GA.q)}" placeholder="name / last 4 digits of mobile / flat / vehicle" onchange="GA.q=this.value;go('gateLog')"></div>
       <span style="flex:1"></span><button class="btn s" onclick="gaExport()">⬇️ Excel</button></div></div>
     <div class="kpis"><div class="kpi"><div class="v">${rows.length}</div><div class="l">Entries</div></div>${["guest", "delivery", "cab", "help", "staff"].map((k) => `<div class="kpi"><div class="v">${by(k)}</div><div class="l">${GA_KIND[k]}</div></div>`).join("")}
       <div class="kpi ${empty ? "ka" : ""}"><div class="v">${empty}</div><div class="l">Not answered</div></div></div>
     <div class="card">${rows.length ? `<table class="btable"><thead><tr><th>Date</th><th>Type</th><th>Visitor</th><th>Flat</th><th>Status</th><th>In</th><th>Out</th><th>Allowed by</th><th>Photo</th></tr></thead><tbody>
-      ${rows.slice(0, 1000).map((v) => `<tr><td>${fmtDate(v.created_at)}</td><td>${GA_KIND[v.kind]}</td><td><b>${esc(v.name || "")}</b>${v.company ? ` ${esc(v.company)}` : ""}${v.mobile ? `<br><span class="muted">${esc(v.mobile)}</span>` : ""}${v.vehicle ? `<br>🚗 ${esc(v.vehicle)}` : ""}</td>
+      ${rows.slice(0, 1000).map((v) => `<tr><td>${fmtDate(v.created_at)}</td><td>${GA_KIND[v.kind]}</td><td><b>${esc(v.name || "")}</b>${v.company ? ` ${esc(v.company)}` : ""}${v.mobile ? `<br><span class="muted">${esc(v.mobile)}</span>${phShow("visit", v.id, v.name || v.company, "super")}` : ""}${v.vehicle ? `<br>🚗 ${esc(v.vehicle)}` : ""}</td>
         <td>${esc(v.block)}-${esc(v.flat)}</td><td><span class="chip">${(GA_ST[v.status] || [v.status])[0]}</span>${v.private ? " 🤫" : ""}</td><td>${v.in_at ? fmtTime(v.in_at) : "–"}</td><td>${v.out_at ? fmtTime(v.out_at) : "–"}</td>
         <td>${esc(v.decided_name || GA_VIA[v.via] || "")}</td><td>${gaPh(v.photo_path)}</td></tr>`).join("")}</tbody></table>${rows.length > 1000 ? `<p class="muted">Showing 1,000 of ${rows.length}. Download Excel for all.</p>` : ""}`
       : `<p class="muted">No entries for these filters.</p>`}</div>`;
@@ -97,21 +97,22 @@ async function gaExport() {
 // ---------- daily help register ----------
 VIEWS.gateStaff = async (m) => {
   const monthStart = new Date(new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }).slice(0, 8) + "01T00:00:00+05:30").toISOString();
-  const [staff, links, visits] = await Promise.all([q(sb.from("gate_staff").select("*").order("name")), q(sb.from("gate_staff_flats").select("*")),
-    q(sb.from("gate_visits").select("staff_id, in_at, status").eq("kind", "staff").gte("created_at", monthStart).limit(20000))]);
-  const s = GA.staffQ.toLowerCase(), dup = {};
-  staff.forEach((x) => { const k = String(x.mobile || "").replace(/\D/g, "").slice(-10); if (k) (dup[k] ||= []).push(x.id); });
+  const [staff0, links, visits, dupIds] = await Promise.all([q(sb.from("gate_staff").select(PH_COLS.gate_staff).order("name")), q(sb.from("gate_staff_flats").select("*")),
+    q(sb.from("gate_visits").select("staff_id, in_at, status").eq("kind", "staff").gte("created_at", monthStart).limit(20000)), q(sb.rpc("gate_staff_dups")).catch(() => [])]);
+  const staff = phMask(staff0), s = GA.staffQ.toLowerCase(), dup = {};
+  (dupIds || []).forEach((ids, i) => { dup["d" + i] = ids; });   // the server groups same numbers; the numbers themselves stay hidden
+  const dupOf = (id) => Object.values(dup).find((a) => a.includes(id)) || [];
   const rows = staff.filter((x) => !s || [x.name, x.mobile, x.kind, x.code, links.filter((l) => l.staff_id === x.id).map((l) => `${l.block}-${l.flat}`).join(" ")].join(" ").toLowerCase().includes(s));
   window._gaStaff = { rows, links, visits };
-  m.innerHTML = `<div class="card"><div class="row"><div><label>Search</label><input value="${esc(GA.staffQ)}" placeholder="name / mobile / flat / code" onchange="GA.staffQ=this.value;go('gateStaff')"></div>
+  m.innerHTML = `<div class="card"><div class="row"><div><label>Search</label><input value="${esc(GA.staffQ)}" placeholder="name / last 4 digits of mobile / flat / code" onchange="GA.staffQ=this.value;go('gateStaff')"></div>
       <span style="flex:1"></span><button class="btn s" onclick="gaStaffExport()">⬇️ Excel (attendance this month)</button></div></div>
     <div class="kpis"><div class="kpi"><div class="v">${staff.filter((x) => x.active).length}</div><div class="l">Active daily help</div></div>
       <div class="kpi"><div class="v">${new Set(visits.filter((v) => v.status === "inside").map((v) => v.staff_id)).size}</div><div class="l">Inside now</div></div>
       <div class="kpi ${Object.values(dup).some((a) => a.length > 1) ? "ka" : ""}"><div class="v">${Object.values(dup).filter((a) => a.length > 1).length}</div><div class="l">Same mobile twice</div></div></div>
     <div class="card">${rows.length ? `<table class="btable"><thead><tr><th>Photo</th><th>Name</th><th>Work</th><th>Mobile</th><th>Code</th><th>Flats</th><th class="r">Days this month</th><th>Status</th><th></th></tr></thead><tbody>
       ${rows.map((x) => { const fl = links.filter((l) => l.staff_id === x.id), days = new Set(visits.filter((v) => v.staff_id === x.id && v.in_at).map((v) => gaDay(v.in_at))).size;
-        const d2 = (dup[String(x.mobile || "").replace(/\D/g, "").slice(-10)] || []).length > 1;
-        return `<tr><td>${gaPh(x.photo_path)}</td><td><b>${esc(x.name)}</b>${x.added_by_guard ? `<br><span class="muted">added at gate</span>` : ""}</td><td>${esc(x.kind)}</td><td>${esc(x.mobile || "")}${d2 ? ` <span class="chip" style="background:var(--abg)">duplicate</span>` : ""}</td>
+        const d2 = dupOf(x.id).length > 1;
+        return `<tr><td>${gaPh(x.photo_path)}</td><td><b>${esc(x.name)}</b>${x.added_by_guard ? `<br><span class="muted">added at gate</span>` : ""}</td><td>${esc(x.kind)}</td><td>${esc(x.mobile || "")}${x.mobile ? phShow("staff", x.id, x.name, "super") : ""}${d2 ? ` <span class="chip" style="background:var(--abg)">duplicate</span>` : ""}</td>
           <td><b>${esc(x.code)}</b></td><td>${fl.map((l) => `${esc(l.block)}-${esc(l.flat)}`).join(", ") || "–"}</td><td class="r">${days}</td>
           <td>${x.active ? `<span class="chip">Active</span>` : `<span class="chip" style="background:var(--rbg)">Blocked</span>`}</td>
           <td><button class="btn s xs" onclick="gaStaffActive('${x.id}',${!x.active})">${x.active ? "Block entry" : "Allow again"}</button></td></tr>`; }).join("")}</tbody></table>` : `<p class="muted">No daily help registered yet. Guards add them at the gate, or residents add their own.</p>`}</div>`;
@@ -128,16 +129,16 @@ async function gaStaffExport() {
 
 // ---------- flat members (who can approve visitors) ----------
 VIEWS.gateMembers = async (m) => {
-  const all = await q(sb.from("gate_members").select("*").order("created_at", { ascending: false })), s = GA.memQ.toLowerCase();
+  const all = phMask(await q(sb.from("gate_members").select(PH_COLS.gate_members).order("created_at", { ascending: false }))), s = GA.memQ.toLowerCase();
   const rows = all.filter((x) => (!GA.memSt || x.status === GA.memSt) && (!s || [x.name, x.mobile, `${x.block}-${x.flat}`].join(" ").toLowerCase().includes(s)));
   const flats = new Set(all.filter((x) => x.status === "approved").map((x) => `${x.block}-${x.flat}`)).size;
   m.innerHTML = `<div class="kpis"><div class="kpi ${all.some((x) => x.status === "pending") ? "ka" : ""}"><div class="v">${all.filter((x) => x.status === "pending").length}</div><div class="l">Waiting for approval</div></div>
       <div class="kpi"><div class="v">${all.filter((x) => x.status === "approved").length}</div><div class="l">Approved members</div></div><div class="kpi"><div class="v">${flats}</div><div class="l">Flats on the gate app</div></div></div>
     <div class="card"><p class="help">Residents ask to join their flat from the app. Approve the first member of each flat here; after that, family members of the same flat can approve each other. Check the name against the society register before approving.</p>
       <div class="row"><div><label>Show</label><select onchange="GA.memSt=this.value;go('gateMembers')">${[["pending", "Waiting for approval"], ["approved", "Approved"], ["rejected", "Rejected"], ["", "All"]].map(([k, l]) => `<option value="${k}" ${GA.memSt === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
-      <div><label>Search</label><input value="${esc(GA.memQ)}" placeholder="name / mobile / flat" onchange="GA.memQ=this.value;go('gateMembers')"></div></div></div>
+      <div><label>Search</label><input value="${esc(GA.memQ)}" placeholder="name / last 4 digits of mobile / flat" onchange="GA.memQ=this.value;go('gateMembers')"></div></div></div>
     <div class="card">${rows.length ? `<table class="btable"><thead><tr><th>Flat</th><th>Name</th><th>Role</th><th>Mobile</th><th>Asked on</th><th>Status</th><th></th></tr></thead><tbody>
-      ${rows.map((x) => `<tr><td><b>${esc(x.block)}-${esc(x.flat)}</b></td><td>${esc(x.name)}</td><td>${esc(x.role)}</td><td>${esc(x.mobile || "")}</td><td>${fmtDate(x.created_at)}</td><td><span class="chip">${esc(x.status)}</span></td>
+      ${rows.map((x) => `<tr><td><b>${esc(x.block)}-${esc(x.flat)}</b></td><td>${esc(x.name)}</td><td>${esc(x.role)}</td><td>${esc(x.mobile || "")}${x.mobile ? phShow("member", x.user_id, x.name, "super") : ""}</td><td>${fmtDate(x.created_at)}</td><td><span class="chip">${esc(x.status)}</span></td>
         <td class="gact">${x.status !== "approved" ? `<button class="btn xs" onclick="gaMember('${x.user_id}','approved')">✅ Approve</button>` : ""}${x.status === "pending" ? ` <button class="btn s xs" onclick="gaMember('${x.user_id}','rejected')">Reject</button>` : ""}
           ${x.status === "approved" ? `<button class="btn s xs" onclick="gaMember('${x.user_id}','removed')">Remove</button>` : ""}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">No members here.</p>`}</div>`;
 };
