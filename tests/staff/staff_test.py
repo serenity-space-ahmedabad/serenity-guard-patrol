@@ -32,7 +32,7 @@ owner("insert into guards(id, code, name, role, active) values (%s, 'G7', 'Gate 
 owner("update gate_config set guards_enabled = true, pilot_flats = '{E-903}'")
 
 # ---- module switches ----
-check("all modules listed; older ones on, new modules (incl. notice board, documents) start off", {r["key"]: r["enabled"] for r in one(ADM, "select app_modules_list()")} == {**{k: True for k in ["accounts", "evc", "gate", "noc", "staff", "venue"]}, "notices": False, "residents": False, "shell": False, "cshell": False, "board": False, "docs": False, "helpdesk": False, "mpay": False, "amen": False, "gov": False, "ops": False})
+check("all modules listed; older ones on, new modules (incl. notice board, documents) start off", {r["key"]: r["enabled"] for r in one(ADM, "select app_modules_list()")} == {**{k: True for k in ["accounts", "evc", "gate", "noc", "staff", "venue"]}, "notices": False, "residents": False, "shell": False, "cshell": False, "board": False, "docs": False, "helpdesk": False, "mpay": False, "amen": False, "gov": False, "ops": False, "parking": False, "groups": False, "classifieds": False, "pets": False, "svc": False})
 e = err(COMM, "select app_module_set('venue', false)"); check("only the super admin can switch", e and e[1] == "denied", e)
 e = err(BIREN, "select app_modules_list()"); check("residents cannot read the switches", e and e[1] == "denied", e)
 owner("update vb_config set pilot_flats = '{E-903}'"); owner("update evc_config set pilot_flats = '{E-903}'"); owner("update acc_config set pilot_flats = '{E-903}'")
