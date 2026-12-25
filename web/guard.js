@@ -284,6 +284,7 @@ async function loadHome() {
   if (ROLE !== "guard" && typeof refreshHk === "function") await refreshHk();
   if (typeof refreshHd === "function") await refreshHd();
   if (typeof refreshOps === "function") await refreshOps();
+  if (typeof refreshPk === "function") await refreshPk();
   if (ROLE === "hk_supervisor") { detectModuleAlerts(); if ($("hk").style.display !== "block" && $("hd")?.style.display !== "block" && $("ops")?.style.display !== "block" && (!S || S.stopped)) renderHome(); return; }
   // solar is optional: never let it stop the home screen from loading
   try { const sol = await sb.rpc("solar_today"); home.solar = sol && !sol.error ? sol.data : prevSolar; }
@@ -292,7 +293,7 @@ async function loadHome() {
   if (typeof refreshDuty === "function") await refreshDuty();
   if (typeof refreshGate === "function") await refreshGate();
   detectNewRounds(); detectModuleAlerts();
-  if ((!$("result").style.display || $("result").style.display === "none") && $("solar").style.display !== "block" && $("plant").style.display !== "block" && $("hk").style.display !== "block" && $("duty").style.display !== "block" && $("gate")?.style.display !== "block" && $("hd")?.style.display !== "block" && $("ops")?.style.display !== "block") renderHome();
+  if ((!$("result").style.display || $("result").style.display === "none") && $("solar").style.display !== "block" && $("plant").style.display !== "block" && $("hk").style.display !== "block" && $("duty").style.display !== "block" && $("gate")?.style.display !== "block" && $("hd")?.style.display !== "block" && $("ops")?.style.display !== "block" && $("pk")?.style.display !== "block") renderHome();
 }
 const isComplete = (r) => r.checkpoints && r.checkpoints.length && r.checkpoints.every((c) => c.done);
 const currentRound = () => (home?.rounds || []).find((r) => r.open_now && !isComplete(r));
@@ -375,6 +376,7 @@ function homeTiles(cur, doneOpen, upcoming) {
   if (typeof hdTile === "function") out.push(hdTile());
   // Staff attendance (selfie) and the store
   if (typeof opsTiles === "function") out.push(...opsTiles());
+  if (typeof pkTile === "function" && pkTile()) out.push(pkTile());
   // Patrol
   if (cur) {
     const cp = nextPlaceOf(cur);
@@ -691,7 +693,7 @@ function showResult({ ico, title, sub = "", next = null, round = null, retry = n
                <button class="btn amber" onclick="openNoQr('${retry}')">⚠️ ${t("qrProblem")}</button>` : ""}
     ${waiting ? "" : `<button class="btn ghost" onclick="hidePanels();renderHome()">🏠 ${t("home")}</button>`}`;
 }
-function hidePanels() { $("result").style.display = "none"; $("flow").style.display = "none"; $("solar").style.display = "none"; if ($("plant")) $("plant").style.display = "none"; if ($("hk")) $("hk").style.display = "none"; if ($("duty")) $("duty").style.display = "none"; if ($("gate")) $("gate").style.display = "none"; if ($("hd")) $("hd").style.display = "none"; if ($("ops")) $("ops").style.display = "none"; }
+function hidePanels() { $("result").style.display = "none"; $("flow").style.display = "none"; $("solar").style.display = "none"; if ($("plant")) $("plant").style.display = "none"; if ($("hk")) $("hk").style.display = "none"; if ($("duty")) $("duty").style.display = "none"; if ($("gate")) $("gate").style.display = "none"; if ($("hd")) $("hd").style.display = "none"; if ($("ops")) $("ops").style.display = "none"; if ($("pk")) $("pk").style.display = "none"; }
 
 // ====================== QR NOT WORKING ======================
 let NQ = null;

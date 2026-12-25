@@ -127,7 +127,7 @@ const Meal = (() => {
     await load(); toast(data.status === "paid" ? "✓" : t("mDone")); go("passes");
   }
   // ---------- my passes ----------
-  const passLink = (tok) => `${location.origin}${location.pathname.replace(/[^/]*$/, "")}pass.html?t=${tok}`;
+  const passLink = (tok) => (typeof SSP !== "undefined" && SSP.publicUrl ? SSP.publicUrl("pass.html") : `${location.origin}${location.pathname.replace(/[^/]*$/, "")}pass.html`) + `?t=${tok}`;
   function qrSvg(text) { try { const q = qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (_) { return ""; } }
   function renderPasses() {
     const b = document.getElementById("body");

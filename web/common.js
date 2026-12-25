@@ -105,7 +105,9 @@ if (window.top !== window.self) { try { window.top.location = window.self.locati
   const hadLogin = () => Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k));
 
   window.SSP = { hadLogin, sb, domain, fmtDate, fmtTime, fmtDateTime, isoDateIST, syncServer, serverNow, esc, toast,
-                 FLAG_TEXT, FRAUD_FLAGS, guardEmail: (code) => `${code.trim().toLowerCase()}@${domain}` };
+                 FLAG_TEXT, FRAUD_FLAGS, guardEmail: (code) => `${code.trim().toLowerCase()}@${domain}`,
+                 // links shared outside the app (QR stickers, passes): the website address, also when the app runs packaged (Capacitor)
+                 publicUrl: (page) => (window.SSP_CONFIG?.PUBLIC_URL || (/^https?:$/.test(location.protocol) ? location.origin + location.pathname.replace(/[^/]*$/, "") : "https://serenity-space-ahmedabad.github.io/serenity-guard-patrol/")) + page };
 })();
 
 // ---------- "Install app" button (Android/desktop Chrome prompt, iPhone instructions) ----------

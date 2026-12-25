@@ -289,10 +289,10 @@ function adminLogin(msg, warn) {
 }
 
 // ---------------- Shell ----------------
-const SEC_SHORT = { residents: "Flats & residents", staff: "Daily help", patrol: "Guard patrol", mealpass: "Meal Pass", plant: "Water plant", solar: "Solar", acc: "Accounts", am: "Amenities", gv: "Committee", ops: "Staff & assets" };
+const SEC_SHORT = { residents: "Flats & residents", staff: "Daily help", patrol: "Guard patrol", mealpass: "Meal Pass", plant: "Water plant", solar: "Solar", acc: "Accounts", am: "Amenities", gv: "Committee", ops: "Staff & assets", pk: "Parking", cm: "Community", mis: "MIS" };
 // Three sections, each with its own tabs
-const ALL_MODS = ["patrol", "solar", "plant", "housekeeping", "billing", "events", "scoring", "mealpass", "venue", "noc", "staff", "notices", "helpdesk", "ops", "residents"];
-const MOD_LABEL = { residents: "🏠 Flats & residents", notices: "📨 Notices", helpdesk: "🛠️ Helpdesk", ops: "🏗️ Staff, vendors & assets", staff: "🧹 Daily help", gate: "🚪 Gate & visitors", patrol: "🛡️ Guard Patrol", solar: "☀️ Solar", plant: "🔧 Water Plant", housekeeping: "🧹 Housekeeping", billing: "🧾 Billing", events: "🏆 Events", scoring: "🥇 Scoring", mealpass: "🍽️ Meal Pass", venue: "🏛️ Hall booking", noc: "📄 NOC" };
+const ALL_MODS = ["patrol", "solar", "plant", "housekeeping", "billing", "events", "scoring", "mealpass", "venue", "noc", "staff", "notices", "helpdesk", "ops", "parking", "community", "residents"];
+const MOD_LABEL = { residents: "🏠 Flats & residents", notices: "📨 Notices", helpdesk: "🛠️ Helpdesk", ops: "🏗️ Staff, vendors & assets", parking: "🅿️ Parking", community: "🤝 Community", staff: "🧹 Daily help", gate: "🚪 Gate & visitors", patrol: "🛡️ Guard Patrol", solar: "☀️ Solar", plant: "🔧 Water Plant", housekeeping: "🧹 Housekeeping", billing: "🧾 Billing", events: "🏆 Events", scoring: "🥇 Scoring", mealpass: "🍽️ Meal Pass", venue: "🏛️ Hall booking", noc: "📄 NOC" };
 let MYROLE = null;
 // see = edit or view-only access; edit = may change things
 const canMod = (m) => !m || (m === "cshell" ? (typeof CSH !== "undefined" && CSH.on) : m === "super" ? MYROLE?.is_super : (MYROLE?.is_super || String(m).split("|").some((x) => (MYROLE?.modules || []).includes(x) || (MYROLE?.view_modules || []).includes(x))));
@@ -304,7 +304,7 @@ const canEditMod = (m) => !m || (m === "cshell" ? (typeof CSH !== "undefined" &&
 // ---- view-only mode: nothing can be changed from a page the admin may only see ----
 let RO = false;
 const RO_MSG = "You have view-only access here – you cannot change anything. Ask the chairman for edit access.";
-const READ_RPC = new Set(["op_admin_home", "op_att_day", "op_att_sheet", "op_roster_get", "op_asset_get", "op_asset_by_qr", "op_stock_report", "gv_admin_home", "gv_poll_report", "gv_quorum", "am_admin_home", "am_day", "am_report", "mp_admin_home", "mp_flat", "mp_reports", "acc_reports", "gate_admin_report", "hd_admin_home", "hd_admin_get", "hd_report", "hd_bills_pick", "is_admin", "my_role", "server_now", "solar_today", "hk_today", "plant_today", "duty_today", "ev_scoreboard", "ev_ref_names", "ev_ref_name", "ensure_rounds", "ev_catalog", "gate_board", "acc_year", "acc_books", "acc_ledger_txns", "acc_members", "acc_bank_suggest", "acc_bill_payments", "acc_pay_options", "acc_cash_position", "cshell_me", "cshell_home", "cshell_search", "cshell_flat", "res_admin_flat", "gate_staff_dups", "acl_print_contacts", "res_admin_role_list", "board_admin_home", "board_report", "comm_preview", "comm_admin_people", "doc_list", "doc_download", "doc_history"]);
+const READ_RPC = new Set(["pk_admin_home", "pk_rounds_report", "pk_lookup", "cm_admin_home", "mis_home", "op_admin_home", "op_att_day", "op_att_sheet", "op_roster_get", "op_asset_get", "op_asset_by_qr", "op_stock_report", "gv_admin_home", "gv_poll_report", "gv_quorum", "am_admin_home", "am_day", "am_report", "mp_admin_home", "mp_flat", "mp_reports", "acc_reports", "gate_admin_report", "hd_admin_home", "hd_admin_get", "hd_report", "hd_bills_pick", "is_admin", "my_role", "server_now", "solar_today", "hk_today", "plant_today", "duty_today", "ev_scoreboard", "ev_ref_names", "ev_ref_name", "ensure_rounds", "ev_catalog", "gate_board", "acc_year", "acc_books", "acc_ledger_txns", "acc_members", "acc_bank_suggest", "acc_bill_payments", "acc_pay_options", "acc_cash_position", "cshell_me", "cshell_home", "cshell_search", "cshell_flat", "res_admin_flat", "gate_staff_dups", "acl_print_contacts", "res_admin_role_list", "board_admin_home", "board_report", "comm_preview", "comm_admin_people", "doc_list", "doc_download", "doc_history"]);
 const RO_ACT = /\b(save|add|new|delete|remove|confirm|approve|reject|mark|create|upload|generate|draw|refund|cancel|restore|give|record|reset|re-?key|edit|undo|publish|set|book|clear|import|apply|lock|unlock|send|paid|rename|move|start|stop|close|open registration|copy|fee)\b|💾|🗑|➕|✏️|^\s*✓\s*$/i;
 function roBlocked() { toast(RO_MSG, "err"); const e = { message: RO_MSG }; return e; }
 function installReadOnlyGuard() {
@@ -337,6 +337,9 @@ const SECTIONS_ALL = [
   { k: "am", mod: "venue", label: "🏸 Amenities", tabs: [["amHome","🏸 Today"],["amBook","🗓️ Day board"],["amPasses","🎫 Passes"],["amSetup","⚙️ Amenities & rules"],["amRep","📊 Reports"],["amSet","🔧 Settings"]] },
   { k: "gv", label: "🗳️ Committee & polls", tabs: [["gvTasks","📋 Committee tasks"],["gvMeet","📅 Meetings"],["gvPolls","🗳️ Polls & elections"],["gvSet","⚙️ Settings","super"]] },
   { k: "ops", mod: "ops", label: "🏗️ Staff, vendors & assets", tabs: [["opHome","📊 Overview"],["opAtt","🕘 Attendance"],["opRoster","🗓️ Shifts & roster"],["opSheet","📄 Monthly sheet"],["opStaff","👷 Staff list"],["opVendors","🏢 Vendors"],["opBuy","🛒 Purchases"],["opAssets","🏷️ Assets"],["opStore","📦 Store"],["opSet","⚙️ Settings","super"]] },
+  { k: "pk", mod: "parking", label: "🅿️ Parking", tabs: [["pkHome","🅿️ Overview"],["pkSlots","🗂️ Slots & zones"],["pkFlats","🏠 Flats & stickers"],["pkReq","📨 Requests"],["pkRounds","🚗 Vehicle rounds"]] },
+  { k: "cm", mod: "community", label: "🤝 Community", tabs: [["cmHome","🤝 To check"],["cmGroups","👥 Groups"],["cmAds","🛍️ Buy & sell"],["cmPets","🐾 Pets"],["cmSvc","🧑‍🔧 Local services"],["cmSet","⚙️ Settings","super"]] },
+  { k: "mis", label: "📈 MIS", tabs: [["misMonth","📈 Monthly report"]] },
   { k: "residents", mod: "residents", label: "🏠 Flats & residents", tabs: [["rsFlats","🏠 Flats"],["rsJoin","👤 Member requests"],["rsRoles","❔ Roles to confirm"],["rsMoves","🚚 Moves"],["rsTen","📄 Rent agreements"],["rsVeh","🚗 Vehicles"],["rsMerge","🔗 Merge report"],["rsJoinSet","⚙️ Joining settings"]] },
   { k: "gate", mod: "super", label: "🚪 Gate", tabs: [["gateBoard","🟢 Live board"],["gateLog","📜 Entry-exit register"],["gateStaff","🧹 Daily help"],["gateMembers","👨‍👩‍👧 Flat members"],["gateReports","📊 Reports, parcels, SOS"],["gateRules2","🚦 Entry rules & night"],["gateSettings","⚙️ Gate rules"]] },
   { k: "staff", mod: "staff", label: "🧹 Daily help & services", tabs: [["stfDir","📋 Directory & approvals"],["stfFlats","🏠 Flats & amounts"],["stfAtt","📅 Attendance"],["stfRev","⭐ Ratings"],["stfSet","⚙️ Settings"]] },
@@ -1055,6 +1058,7 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 <script src="admin-am.js"></script>
 <script src="admin-gov.js"></script>
 <script src="admin-ops.js"></script>
+<script src="admin-cm.js"></script>
 <script src="admin-gate2.js"></script>
 </body>
 </html>

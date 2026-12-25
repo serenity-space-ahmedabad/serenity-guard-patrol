@@ -428,7 +428,7 @@ function opQr(ids) {
   const sel = ids || [...document.querySelectorAll(".opqa:checked")].map((x) => x.value);
   const list = OP.d.assets.filter((a) => (sel.length ? sel.includes(a.id) : true) && a.status !== "retired");
   if (!list.length) return toast("No assets to print.", "err");
-  const base = location.origin + location.pathname.replace(/[^/]*$/, "") + "admin.html?ast=";
+  const base = (typeof SSP !== "undefined" && SSP.publicUrl ? SSP.publicUrl("admin.html") : location.origin + location.pathname.replace(/[^/]*$/, "") + "admin.html") + "?ast=";
   const cards = list.map((a) => { const x = qrcode(0, "M"); x.addData(base + a.qr_token); x.make();
     return `<div class="c"><div class="q">${x.createSvgTag({ cellSize: 4, margin: 1, scalable: true })}</div><div class="t"><div class="h">SERENITY SPACE</div><div class="n">${esc(a.name)}</div><div class="k">${esc(a.code)}</div><div class="l">${esc(a.location)}</div><div class="f">Scan for service history · Do not remove</div></div></div>`; }).join("");
   const w = window.open("", "_blank");
