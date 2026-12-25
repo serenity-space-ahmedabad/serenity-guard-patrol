@@ -318,6 +318,47 @@ const AppPrint = (() => {
       ${foot(`Job card ${e(r.no)} · Printed on ${fd(new Date().toISOString())}`)}</section>`];
   }
 
+  // ---------- maintenance receipt, flat statement, accounts report ----------
+  const amtWords = (n) => { n = Math.round(Math.abs(Number(n) || 0)); if (!n) return "Zero";
+    const a = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"],
+      b = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"], two = (x) => (x < 20 ? a[x] : b[Math.floor(x / 10)] + (x % 10 ? " " + a[x % 10] : "")),
+      three = (x) => (x >= 100 ? a[Math.floor(x / 100)] + " Hundred" + (x % 100 ? " " + two(x % 100) : "") : two(x));
+    const parts = [[10000000, "Crore"], [100000, "Lakh"], [1000, "Thousand"]]; let out = [];
+    for (const [d, w] of parts) { if (n >= d) { out.push(three(Math.floor(n / d)) + " " + w); n %= d; } }
+    if (n) out.push(three(n)); return out.join(" "); };
+  const MODE = { cash: "Cash", cheque: "Cheque", upi: "UPI", neft: "NEFT / bank transfer", mygate: "As per maintenance statement", gateway: "Online (card / net banking)", adjust: "Adjustment" };
+  function receiptPages(r, lh) {
+    const rows = [["Receipt no.", `<span class="pno">${e(r.doc_no)}</span>`], ["Date", fd(r.paid_on || r.at)], ["Received from", `${e(r.name || "")} – Flat <b>${e(r.unit)}</b>`],
+      ["Amount", `<b>${rs(Math.abs(r.amount))}</b> (Rupees ${amtWords(r.amount)} only)`], ["Mode", `${e(MODE[r.mode] || r.mode || "")}${r.ref ? " · Ref. " + e(r.ref) : ""}`],
+      ["Towards", "Maintenance and other dues (oldest bill first, late fee last)"], ["Balance after this receipt", r.balance == null ? "–" : Number(r.balance) > 0 ? `${rs(r.balance)} due` : Number(r.balance) < 0 ? `${rs(-r.balance)} advance` : "Nil"]];
+    return [`<section class="prt-page pnotice">${head(lh, lh.name, lh.name_gu, "Registered under the Gujarat Co-operative Societies Act, 1961", "Reg. No.")}
+      <div class="ptitle">RECEIPT / રસીદ</div>
+      <table class="pt">${rows.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("")}</table>
+      ${r.note ? `<p class="pp pmut">${e(r.note)}</p>` : ""}
+      <p class="pp pmut">This is a computer-generated receipt and is valid without a signature. Cheque receipts are subject to realisation.</p>
+      ${sigs(["Treasurer / ખજાનચી"])}${foot(`Receipt ${e(r.doc_no)} · Printed on ${fd(new Date().toISOString())}`)}</section>`];
+  }
+  const KIND = { opening: "Opening balance", bill: "Maintenance bill", penalty: "Late payment fee", payment: "Payment received", credit: "Credit", waiver: "Late fee waived", discount: "Yearly payment discount", reversal: "Reversal", refund: "Refund / returned cheque" };
+  function ledgerPages(r, lh) {
+    let run = 0;
+    const body = (r.entries || []).slice().sort((x, y) => String(x.at || x.created_at).localeCompare(String(y.at || y.created_at))).map((x) => { run += Number(x.amount);
+      return `<tr><td>${fd(x.paid_on || x.at || x.created_at)}</td><td>${e(KIND[x.kind] || x.kind)}${x.month ? " – " + new Date(x.month + "T00:00:00Z").toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" }) : ""}${x.reversed ? " (reversed)" : ""}<br><span class="pmut">${e(x.doc_no || "")}${x.ref ? " · " + e(x.ref) : ""}</span></td>
+        <td style="text-align:right">${x.amount > 0 ? rs(x.amount) : ""}</td><td style="text-align:right">${x.amount < 0 ? rs(-x.amount) : ""}</td><td style="text-align:right">${run >= 0 ? rs(run) + " Dr" : rs(-run) + " Cr"}</td></tr>`; }).join("");
+    return [`<section class="prt-page pnotice">${head(lh, lh.name, lh.name_gu, "Registered under the Gujarat Co-operative Societies Act, 1961", "Reg. No.")}
+      <div class="ptitle">STATEMENT OF ACCOUNT / ખાતાવહી</div><div class="psub">Flat ${e(r.unit)}${r.name ? " · " + e(r.name) : ""} · as on ${fd(new Date().toISOString())}</div>
+      <table class="pt"><tr><th style="width:15%">Date</th><th style="width:41%">Details</th><th style="width:14%;text-align:right">Charged</th><th style="width:14%;text-align:right">Paid</th><th style="width:16%;text-align:right">Balance</th></tr>${body}</table>
+      <p class="pp"><b>${Number(r.balance) > 0 ? `Amount due: ${rs(r.balance)}` : Number(r.balance) < 0 ? `Advance with the society: ${rs(-r.balance)}` : "No dues."}</b></p>
+      <p class="pp pmut">Dr = you owe the society · Cr = advance. Payments clear the oldest bill first and the late fee last.</p>
+      ${foot(`Statement ${e(r.unit)} · Printed on ${fd(new Date().toISOString())}`)}</section>`];
+  }
+  function reportPages(r, lh) {
+    const tb = (t) => `${t.title ? `<div class="ps">${e(t.title)}</div>` : ""}<table class="pt"><tr>${t.cols.map((c, i) => `<th style="${t.w ? `width:${t.w[i]}%;` : ""}${t.num && t.num[i] ? "text-align:right" : ""}">${e(c)}</th>`).join("")}</tr>
+      ${t.rows.map((row) => `<tr${row.bold ? ' style="font-weight:800"' : ""}>${(row.c || row).map((v, i) => `<td style="${t.num && t.num[i] ? "text-align:right" : ""}">${e(v)}</td>`).join("")}</tr>`).join("")}</table>`;
+    return [`<section class="prt-page pnotice pcompact">${head(lh, lh.name, lh.name_gu, "Registered under the Gujarat Co-operative Societies Act, 1961", "Reg. No.")}
+      <div class="ptitle">${e(r.title)}</div><div class="psub">${e(r.sub || "")}</div>${(r.tables || []).map(tb).join("")}
+      ${r.note ? `<p class="pp pmut">${e(r.note)}</p>` : ""}${r.sign ? sigs(["Treasurer", "Secretary", "Chairman"]) : ""}${foot(`${e(r.title)} · Printed on ${fd(new Date().toISOString())}`)}</section>`];
+  }
+
   // ---------- preview & print ----------
   const CSS = `#prtOv{position:fixed;inset:0;z-index:9999;background:#e5e7eb;overflow:auto;-webkit-overflow-scrolling:touch;color:#111}
   #prtOv .prt-bar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:#0f172a;color:#fff;font:600 14px system-ui,sans-serif}
@@ -360,7 +401,7 @@ const AppPrint = (() => {
   function fit() { const d = document.querySelector("#prtOv .prt-doc"); if (!d) return; const w = Math.min(1, (innerWidth - 12) / 794); d.style.zoom = w < 1 ? String(w) : ""; }
   function draw() {
     const s = state; if (!s) return;
-    const pages = s.kind === "noc" ? ["en", "hi", "gu"].filter((l) => s.langs[l]).flatMap((l) => nocPages(s.r, s.lh, l, s.validity)) : s.kind === "hall" ? hallPages(s.r, s.lh) : s.kind === "notice" ? (Array.isArray(s.r) ? s.r : [s.r]).flatMap((x) => noticePages(x, s.lh)) : s.kind === "circular" ? circularPages(s.r, s.lh) : s.kind === "job" ? jobPages(s.r, s.lh) : evPages(s.r, s.lh);
+    const pages = s.kind === "noc" ? ["en", "hi", "gu"].filter((l) => s.langs[l]).flatMap((l) => nocPages(s.r, s.lh, l, s.validity)) : s.kind === "hall" ? hallPages(s.r, s.lh) : s.kind === "notice" ? (Array.isArray(s.r) ? s.r : [s.r]).flatMap((x) => noticePages(x, s.lh)) : s.kind === "circular" ? circularPages(s.r, s.lh) : s.kind === "job" ? jobPages(s.r, s.lh) : s.kind === "receipt" ? receiptPages(s.r, s.lh) : s.kind === "ledger" ? ledgerPages(s.r, s.lh) : s.kind === "report" ? reportPages(s.r, s.lh) : evPages(s.r, s.lh);
     document.querySelector("#prtOv .prt-doc").innerHTML = pages.join("") || `<p style="text-align:center;padding:40px;font:600 15px system-ui">Choose at least one language.</p>`;
     fit();
   }
@@ -369,9 +410,9 @@ const AppPrint = (() => {
     if (!document.getElementById("prtCss")) { const st = document.createElement("style"); st.id = "prtCss"; st.textContent = CSS; document.head.appendChild(st); }
     state = { kind, r: kind === "notice" && r.list ? r.list : r, lh, langs: extra.langs || { en: true, hi: true, gu: true }, validity: extra.validity };
     const ov = document.createElement("div"); ov.id = "prtOv"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Print preview");
-    const name = kind === "noc" ? "NOC" : kind === "hall" ? "Hall booking" : kind === "notice" ? "Notice" : kind === "circular" ? "Circular" : kind === "job" ? "Job card" : "EV charging";
+    const name = kind === "noc" ? "NOC" : kind === "hall" ? "Hall booking" : kind === "notice" ? "Notice" : kind === "circular" ? "Circular" : kind === "job" ? "Job card" : kind === "receipt" ? "Receipt" : kind === "ledger" ? "Statement" : kind === "report" ? (r.title || "Report") : "EV charging";
     if (kind === "notice" && Array.isArray(r)) r = { outward_no: r.length === 1 ? r[0].out_no : `${r.length} notices`, list: r };
-    ov.innerHTML = `<div class="prt-bar"><b>🖨️ ${name} · ${e(r.outward_no || r.out_no || r.inward_no || r.no || "")}</b>
+    ov.innerHTML = `<div class="prt-bar"><b>🖨️ ${name} · ${e(r.outward_no || r.out_no || r.inward_no || r.no || r.doc_no || r.unit || "")}</b>
       ${kind === "noc" ? ["en", "hi", "gu"].map((l) => `<label><input type="checkbox" ${state.langs[l] ? "checked" : ""} onchange="AppPrint.lang('${l}',this.checked)"> ${{ en: "English", hi: "हिंदी", gu: "ગુજરાતી" }[l]}</label>`).join("") : ""}
       <button class="go" onclick="AppPrint.print()">🖨️ Print / Save as PDF</button><button onclick="AppPrint.close()">✕ Close</button></div><div class="prt-doc"></div>`;
     document.body.appendChild(ov); document.body.style.overflow = "hidden";
@@ -386,6 +427,10 @@ const AppPrint = (() => {
     notice: async (r, extra = {}) => open("notice", r, await letterhead(extra.letterhead), extra),
     circular: async (r, extra = {}) => open("circular", r, await letterhead(extra.letterhead), extra),
     job: async (r, extra = {}) => open("job", r, await letterhead(extra.letterhead), extra),
+    receipt: async (r, extra = {}) => open("receipt", r, await letterhead(extra.letterhead), extra),
+    ledger: async (r, extra = {}) => open("ledger", r, await letterhead(extra.letterhead), extra),
+    report: async (r, extra = {}) => open("report", r, await letterhead(extra.letterhead), extra),
+    words: amtWords,
     lang: (l, on) => { if (state) { state.langs[l] = on; draw(); } },
     print: () => { const d = document.querySelector("#prtOv .prt-doc"); if (d) d.style.zoom = ""; setTimeout(() => { window.print(); fit(); }, 50); },
     close, pagesFor: { noc: nocPages, hall: hallPages, ev: evPages, notice: noticePages, circular: circularPages, job: jobPages },

@@ -29,6 +29,8 @@ const CS_ITEM = {
   evc_new: ["🔌", "EV charger application(s) to decide", ""],
   pat_rev: ["🛡️", "patrol scan(s) to check", "Scans the system flagged in the last 14 days (old or unknown QR, photo to check)."],
   gate_wait: ["🚪", "visitor(s) waiting at the gate now", ""],
+  mt_pending: ["💳", "maintenance payment(s) to confirm", "UPI / cheque / cash payments residents reported. Check the bank statement, then confirm or reject."],
+  mt_occ: ["🔑", "owner / rented status change(s) to approve", "Rented flats pay the rented rate from the next bill."],
 };
 const CS_MODL = { residents: "Flats & residents", notices: "Notices", staff: "Daily help", noc: "NOC", venue: "Hall booking", evc: "EV", patrol: "Guard Patrol", gate: "Gate" };
 VIEWS.csHome = async (m) => {
@@ -44,6 +46,7 @@ VIEWS.csHome = async (m) => {
       vehicles: ["🚗", "Vehicles registered", csN(x.n), ""],
       dues: ["💰", "Maintenance outstanding", csRs(x.amt), `${csN(x.n)} units · statement of ${x.month ? csD(x.month).slice(3) : "–"}`],
       visitors: ["🚶", "Visitors today", csN(x.n), `${csN(x.n2)} inside now`],
+      mpay: ["💳", "Maintenance this month", `${csRs(x.collected)} collected`, `${csRs(x.billed)} billed · ${csN(x.pending)} payment(s) to confirm`],
       helpdesk: ["🛠️", "Open complaints", csN(x.open), `${csN(x.overdue)} overdue · ${csN(x.unassigned)} not assigned · ${x.sla_pct == null ? "–" : x.sla_pct + "%"} fixed in time`],
       comms: ["📨", "Notices this year", csN(x.sent), `${x.read_pct == null ? "–" : x.read_pct + "%"} read · ${csN(x.replies)} replies pending · ${csN(x.blocked)} flat(s) on hold`] })[x.key] || ["•", x.key, csN(x.n), ""];
     return `<div class="csnum ${x.go ? "tap" : ""}" ${x.go ? `role="link" tabindex="0" onclick="if(!event.target.closest('.uii,.uiib'))go('${x.go}')" onkeydown="if(event.key==='Enter')go('${x.go}')"` : ""}><span class="ic">${c[0]}</span><span class="l">${c[1]}${x.key === "dues" ? " " + csInfo("Total of the latest uploaded maintenance statement (Accounts → Member dues). It changes when a new statement is uploaded.", "About outstanding") : ""}</span><b>${c[2]}</b>${c[3] ? `<small>${c[3]}</small>` : ""}</div>`;

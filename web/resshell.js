@@ -87,7 +87,9 @@ const Shell = (() => {
     if (u.visitors) list.push(["🚪", t("shVisitors", { n: u.visitors }), "openApp('gate')", "bad"]);
     if (u.approvals) list.push(["✅", t("shApprove", { n: u.approvals }), "openApp('myflat')", "pend"]);
     if (u.notices) list.push(["📨", t("shNotices", { n: u.notices }), "openApp('notices')", "pend"]);
-    if (Number(u.dues) > 0) list.push(["💳", t("shDues", { a: rupee(u.dues) }), "openApp('pay')", "pend"]);
+    const mpOn = typeof Mp !== "undefined" && Mp.open() && Mp.summary(u.unit);
+    if (mpOn) { if (Mp.dueOf(u.unit) > 0) list.push(["💳", t("mpDues", { a: rupee(Mp.dueOf(u.unit)) }), "openApp('pay')", "pend"]); }
+    else if (Number(u.dues) > 0) list.push(["💳", t("shDues", { a: rupee(u.dues) }), "openApp('pay')", "pend"]);
     if (evDue > 0) list.push(["🎟️", t("shEvDue", { a: rupee(evDue) }), "openApp('pay')", "pend"]);
     if (typeof Hd !== "undefined" && Hd.open() && Hd.toConfirm()) list.push(["🛠️", t("hdNeedConfirm", { n: Hd.toConfirm() }), "openApp('helpdesk')", "pend"]);
     return list;
@@ -107,8 +109,9 @@ const Shell = (() => {
   function renderPay() {
     const u = unit() || {}, regs = dueRegs(), meals = typeof Meal !== "undefined" ? Meal.due() : [];
     const accOk = typeof AccRes !== "undefined" && AccRes.open();
-    app.innerHTML = `${top()}<div class="rise">
-      ${u.dues !== null && u.dues !== undefined ? `<div class="card"><h3 style="margin:0">🏢 ${t("shPayFlat", { u: esc(u.unit) })} ${UIInfo.i(t("shDuesInfo", { m: u.dues_month ? new Date(u.dues_month + "T00:00:00").toLocaleDateString("en-GB", { month: "short", year: "numeric" }) : "–" }))}</h3>
+    const mpCard = typeof Mp !== "undefined" && Mp.open() ? Mp.summary(u.unit) : "";
+    app.innerHTML = `${top()}<div class="rise">${mpCard}
+      ${!mpCard && u.dues !== null && u.dues !== undefined ? `<div class="card"><h3 style="margin:0">🏢 ${t("shPayFlat", { u: esc(u.unit) })} ${UIInfo.i(t("shDuesInfo", { m: u.dues_month ? new Date(u.dues_month + "T00:00:00").toLocaleDateString("en-GB", { month: "short", year: "numeric" }) : "–" }))}</h3>
         ${Number(u.dues) > 0 ? `<div class="bignum" style="margin-top:8px;cursor:default"><span class="l">${t("shDues", { a: "" }).replace("₹", "").trim()}</span><span class="v">₹${rupee(u.dues)}</span></div>` : `<p class="muted">${t("shPayNoDues")}</p>`}
         ${accOk ? `<button class="btn s" style="width:100%;margin-top:8px" onclick="openApp('acc')">${t("shPayStatement")}</button>` : ""}</div>` : ""}
       <div class="card"><h3 style="margin:0 0 6px">🎟️ ${t("shPayEv")}</h3>
