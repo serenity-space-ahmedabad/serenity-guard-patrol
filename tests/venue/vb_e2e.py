@@ -7,7 +7,7 @@ R, errs = [], []
 def check(n, c, info=""): R.append((n, bool(c))); print(("PASS " if c else "FAIL ") + n + (f"  [{info}]" if info and not c else ""))
 REC = """window.__rpc=[];const rec=(n,r)=>(a)=>{window.__rpc.push([n,JSON.parse(JSON.stringify(a||{}))]);return typeof r==='function'?r(a):r;};
 for (const n of ['vb_decide','vb_settle','vb_refund','vb_withdraw']) MOCK.rpcOverride[n]=rec(n,null);
-MOCK.rpcOverride.vb_submit=rec('vb_submit',{id:'x',app_no:99,status:'submitted',ahead:0,total:8500});MOCK.rpcOverride.vb_settings=rec('vb_settings',{policy_version:2});MOCK.rpcOverride.vb_set_who=rec('vb_set_who',{ok:true,all_flats:true});0;"""
+MOCK.rpcOverride.vb_submit=rec('vb_submit',{id:'x',app_no:99,status:'submitted',ahead:0,total:8500});MOCK.rpcOverride.vb_settings=rec('vb_settings',{policy_version:2});MOCK.rpcOverride.vb_set_who=rec('vb_set_who',{ok:true,all_flats:true});MOCK.rpcOverride.vb_admin_flat=rec('vb_admin_flat',(a)=>/^H-?1203$/i.test(a.p_unit)?{ok:true,unit:'H-1203',people:[{name:'Mahesh Patel',role:'owner'}],open:1}:{ok:false});MOCK.rpcOverride.vb_admin_submit=rec('vb_admin_submit',(a)=>{if(a.p.on_date<'2027-01-01'){const e=new Error('Please apply at least 2 days before the program.');e.hint='vbDate';throw e;}return {id:'n1',app_no:41,status:'submitted',ahead:0,total:8500};});0;"""
 def page(b, who, vw):
     pr = b.new_context(viewport={"width": vw[0], "height": vw[1]}).new_page()
     pr.on("pageerror", lambda e: errs.append(f"{who}:{e}")); pr.on("dialog", lambda d: d.accept())
@@ -122,6 +122,24 @@ try:
     c = calls(pr, "vb_refund"); check("refund recorded with reference", c and c[0][1]["p_ref"] == "UTR 123456789012", c)
     pr.evaluate("go('vbApps')"); time.sleep(1.2); pr.screenshot(path=f"{OUT}/a_apps.png", full_page=True)
     check("applications table lists all", pr.evaluate("document.querySelectorAll('#main tbody tr').length") == 8)
+    # committee applies on behalf of a flat
+    pr.evaluate("go('vbApps')"); time.sleep(1.2); pr.click("button:has-text('Apply for a flat')"); time.sleep(.5)
+    check("apply for a flat: form opens with required marks and info icons", pr.query_selector("#vbnUnit") is not None and pr.query_selector("#vbnBox .req") is not None and pr.query_selector("#vbnBox .uii") is not None)
+    pr.click("#vbnGo"); time.sleep(.4); t = pr.inner_text("#vbnBox")
+    check("apply for a flat: empty form shows field errors in red", "Please correct the" in t and "write the flat" in t and pr.evaluate("document.querySelectorAll('#vbnBox .inv').length") >= 4 and not calls(pr, "vb_admin_submit"))
+    pr.fill("#vbnUnit", "z-1"); pr.dispatch_event("#vbnUnit", "change"); time.sleep(.6)
+    check("apply for a flat: unknown flat explained", "not a flat or shop of the society" in pr.inner_text("#vbnBox"))
+    pr.fill("#vbnUnit", "h1203"); pr.dispatch_event("#vbnUnit", "change"); time.sleep(.6)
+    check("apply for a flat: flat found, owner's name filled, open bookings shown", pr.input_value("#vbnUnit") == "H-1203" and pr.input_value("#vbnName") == "Mahesh Patel" and "1 open booking" in pr.inner_text("#vbnBox"))
+    pr.select_option("#vbnV0", "road_3bhk"); time.sleep(.3); pr.select_option("#vbnB0", "H")
+    pr.fill("#vbnDate", "2026-12-27"); pr.fill("#vbnGuests", "70"); pr.fill("#vbnRef", "412345670009"); pr.check("#vbnUnd")
+    t = pr.inner_text("#vbnBox"); check("apply for a flat: charge to society account, deposit to block representative", "to the society account" in t and "to the block representative" in t)
+    pr.click("#vbnGo"); time.sleep(.8)
+    check("apply for a flat: server date rule shown on the date field", "inv" in (pr.get_attribute("#vbnDate", "class") or "") and "at least 2 days" in pr.inner_text("#vbnBox"))
+    pr.fill("#vbnDate", "2027-01-20"); pr.click("#vbnGo"); time.sleep(1)
+    c = calls(pr, "vb_admin_submit"); a = c[-1][1]["p"] if c else {}
+    check("apply for a flat: sent for H-1203 with the member's name and agreement", a.get("block") == "H" and a.get("flat") == "1203" and a.get("applicant_name") == "Mahesh Patel" and a.get("undertaking") is True and a["places"][0] == {"venue_key": "road_3bhk", "area_block": "H", "venue_other": ""} and a.get("pay_ref") == "412345670009", a)
+    check("apply for a flat: form closes after sending", pr.query_selector("#vbnBox") is None)
     pr.evaluate("go('vbSettings')"); time.sleep(1.2)
     check("settings: who can book shows pilot flats and the open-to-all button", "Who can book" in pr.inner_text("#main") and "Pilot flats only" in pr.inner_text("#main") and pr.query_selector("button:has-text('Open to all flats')") is not None)
     pr.click("button:has-text('Open to all flats')"); time.sleep(1)

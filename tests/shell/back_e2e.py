@@ -53,6 +53,22 @@ try:
     back(pa); check("admin: back closes the open form first", pa.query_selector(".modal") is None and pa.evaluate("tab") == third)
     back(pa); check("admin: next back goes to the page opened before", pa.evaluate("tab") == "hdList", pa.evaluate("tab"))
     back(pa); check("admin: and again to the first page", pa.evaluate("tab") == first, pa.evaluate("tab")); check("admin: never left the page", pa.url == a0)
+    # typing in a search box that redraws the page keeps the focus (keyboard stays open); the search icon stays
+    pa.evaluate("go('rsFlats')"); time.sleep(1.5)
+    box = "input[aria-label='Search flats']"
+    check("flats search: search icon shown", "srchi" in (pa.get_attribute(box, "class") or ""))
+    pa.tap(box)
+    for ch in "E-90": pa.keyboard.type(ch); time.sleep(.9)
+    st = pa.evaluate("(()=>{const a=document.activeElement;return [a&&a.getAttribute('aria-label'),a&&a.value,a&&a.selectionStart]})()")
+    check("flats search: still focused after each letter, all letters kept, cursor at the end", st[0] == "Search flats" and st[1] == "E-90" and st[2] == 4, st)
+    check("flats search: icon still there after the page redrew", "srchi" in (pa.get_attribute(box, "class") or ""))
+    pa.tap("header b"); time.sleep(.3); pa.evaluate("go('rsFlats')"); time.sleep(1.2)
+    check("flats search: tapping elsewhere is respected (focus not pulled back)", pa.evaluate("document.activeElement?.getAttribute('aria-label')") != "Search flats")
+    # reopening the app starts on the home page
+    pa.evaluate("go('mtHome')"); time.sleep(1); pa.reload(); time.sleep(3)
+    check("admin: reopening starts on the home page, not the last page", pa.evaluate("tab") == "csHome", pa.evaluate("tab"))
+    pr.evaluate("openApp('pets')"); time.sleep(.8); pr.reload(); time.sleep(3)
+    check("resident: reopening starts on the home screen", pr.evaluate("APP") == "home" and not pr.is_visible("#homeBtn"), pr.evaluate("APP"))
     pd = page(b, "admin", (1300, 900), touch=False); pd.goto(f"http://localhost:{PORT}/admin.html"); time.sleep(3); pd.screenshot(path=f"{OUT}/admin_head_desk.png", clip={"x":0,"y":0,"width":1300,"height":80})
     check("no page errors", not errs, errs[:3])
     b.close()

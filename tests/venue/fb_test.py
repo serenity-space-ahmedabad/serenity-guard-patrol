@@ -56,3 +56,33 @@ owner("update app_modules set enabled = true where key = 'venue'")
 n = owner("select count(*) from pg_proc where prokind='f' and pronamespace='public'::regnamespace and pg_get_functiondef(oid) ilike '%%hall booking%%'")[0][0]
 check("server messages use the new name", n == 0, n)
 print(f"{sum(ok)}/{len(ok)} passed")
+
+# ---------- committee applies on behalf of a flat (26-Dec) ----------
+ok2 = len(ok)
+NOAPP = owner("select block||'-'||flat from society_flats f where not exists (select 1 from res_people p where p.block=f.block and p.flat=f.flat and p.user_id is not null) and block='H' limit 1")[0][0]
+owner("update vb_config set all_flats = false, pilot_flats = array['E-903']")
+pv = owner("select policy_version from vb_config")[0][0]
+owner("insert into res_people(block,flat,name,role,relation,status,mobile,is_primary) values (%s,%s,'Mahesh Patel','owner','Self','active','9825099999',true)", NOAPP.split("-")[0], NOAPP.split("-")[1])
+fa = dict(f, block=NOAPP.split("-")[0], flat=NOAPP.split("-")[1], applicant_name="Mahesh Patel", on_date=D(15), area_block="H", pay_ref="412345670001", policy_version=pv)
+e = err(G502, "select vb_admin_submit(%s::jsonb)", json.dumps(fa)); check("behalf: a resident cannot use it", e and e[1] == "denied", e)
+e = err(G502, "select vb_admin_flat(%s)", NOAPP); check("behalf: a resident cannot look up a flat", e and e[1] == "denied", e)
+fl = one(COMM, "select vb_admin_flat(%s)", NOAPP.lower().replace("-", ""))
+check("behalf: flat lookup gives the owner's name, no phone", fl["ok"] and fl["unit"] == NOAPP and fl["people"] == [{"name": "Mahesh Patel", "role": "owner"}] and "9825" not in json.dumps(fl), fl)
+check("behalf: unknown flat refused in lookup", one(COMM, "select vb_admin_flat('Z-999')")["ok"] is False)
+e = err(COMM, "select vb_admin_submit(%s::jsonb)", json.dumps(dict(fa, block="Z", flat="999"))); check("behalf: unknown flat refused", e and e[1] == "vbUnit", e)
+e = err(COMM, "select vb_admin_submit(%s::jsonb)", json.dumps(dict(fa, applicant_name=""))); check("behalf: member's name needed", e and e[1] == "vbName", e)
+e = err(COMM, "select vb_admin_submit(%s::jsonb)", json.dumps(dict(fa, undertaking=False))); check("behalf: member's agreement to the rules needed", e and e[1] == "vbUnd", e)
+e = err(COMM, "select vb_admin_submit(%s::jsonb)", json.dumps(dict(fa, pay_ref="12"))); check("behalf: payment checks as for residents", e and e[1] == "vbPay", e)
+r = one(COMM, "select vb_admin_submit(%s::jsonb)", json.dumps(fa)); check("behalf: committee applies for a flat with no login (even outside the pilot)", r and r["status"] == "submitted", r)
+row = owner("select block||'-'||flat, applicant_name, mobile, charge, deposit, pay_mode, pay_ref from vb_bookings where id=%s", r["id"])[0]
+check("behalf: saved for that flat with the member's name and the flat's phone", row[0] == NOAPP and row[1] == "Mahesh Patel" and row[2] == "9825099999" and row[5] == "upi" and row[6] == "412345670001", row)
+lg = owner("select note from vb_log where booking_id=%s and action='submitted'", r["id"])[0][0]
+check("behalf: history says applied by the committee", lg and "on behalf of the flat" in lg, lg)
+e = err(COMM, "select vb_admin_submit(%s::jsonb)", json.dumps(dict(fa, pay_ref="412345670002"))); check("behalf: same place and time cannot be taken twice", e and e[1] in ("vbTaken", "vbDup"), e)
+r2 = one(SUP, "select vb_admin_submit(%s::jsonb)", json.dumps(dict(fa, block="G", flat="502", applicant_name="Owner of G-502", on_date=D(25), area_block="G", pay_mode="office", pay_ref="")))
+check("behalf: super admin applies for G-502 (paid at office)", r2 and r2["status"] == "submitted", r2)
+check("behalf: the flat's resident sees it in their bookings (when booking is open to them)", (owner("update vb_config set all_flats=true") or True) and any(b["id"] == r2["id"] for b in one(G502, "select vb_res_home()")["mine"]))
+owner("update vb_config set all_flats=false")
+check("behalf: setting does not leak – a resident's own apply is still refused outside the pilot", (lambda e: e and e[1] == "denied")(err(G502, "select vb_submit(%s::jsonb)", json.dumps(dict(fa, block="G", flat="502", on_date=D(30)))) ))
+print(f"behalf: {sum(ok[ok2:])}/{len(ok) - ok2} passed")
+print(f"{sum(ok)}/{len(ok)} passed")
