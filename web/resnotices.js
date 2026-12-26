@@ -11,7 +11,7 @@ const Notices = (() => {
     ntKind: "Type", ntK: { reply: "Reply", objection: "Objection", payment_proof: "Payment proof" }, ntMsg: "Your message", ntMsgPh: "e.g. Paid ₹6,250 by UPI on 20-Dec, reference 4123…", ntAttach: "Photo or PDF (up to 3)",
     ntSend: "Send reply", ntSending: "Sending…", ntSent: "Sent ✓ Inward no. {n}", ntPrint: "🖨️ Save / print", ntReqd: "Required", ntFix: "Please correct the {n} field(s) marked in red.",
     fNtKind: "Please choose reply, objection or payment proof.", fNtMsg: "Please write your message (at least 3 letters).", fNtFile: "Please attach the payment receipt or screenshot.", fNtBig: "{f} is larger than 5 MB – please attach a smaller file.", fNtType: "{f}: only photos (JPG, PNG) or PDF can be attached.",
-    ntFac: { hall: "Hall / common-area booking", evc: "EV charger registration", meal: "Event meal passes", gym: "Gym access" }, ntReadAt: "You read it on {d}",
+    ntFac: { hall: "Function booking", evc: "EV charger registration", meal: "Event meal passes", gym: "Gym access" }, ntReadAt: "You read it on {d}",
   });
   Object.assign(TX.gu, {
     tNotices: "નોટિસ", tNoticesSub: "આપના ફ્લેટ માટે કમિટીના પત્રો", ntUnread: "{n} નવી", ntIntro: "આપના ફ્લેટ માટે મેનેજિંગ કમિટીની સત્તાવાર નોટિસ. દરેકને જાવક નંબર છે; આપના જવાબને આવક નંબર મળે છે.",
@@ -22,7 +22,7 @@ const Notices = (() => {
     ntKind: "પ્રકાર", ntK: { reply: "જવાબ", objection: "વાંધો", payment_proof: "ચુકવણીનો પુરાવો" }, ntMsg: "આપનો સંદેશ", ntMsgPh: "દા.ત. 20-ડિસે.એ UPI થી ₹6,250 ભર્યા, રેફરન્સ 4123…", ntAttach: "ફોટો કે PDF (3 સુધી)",
     ntSend: "જવાબ મોકલો", ntSending: "મોકલાય છે…", ntSent: "મોકલ્યું ✓ આવક નં. {n}", ntPrint: "🖨️ સાચવો / છાપો", ntReqd: "જરૂરી", ntFix: "કૃપા કરીને લાલ નિશાનવાળા {n} ખાના સુધારો.",
     fNtKind: "કૃપા કરીને જવાબ, વાંધો કે ચુકવણીનો પુરાવો પસંદ કરો.", fNtMsg: "કૃપા કરીને આપનો સંદેશ લખો (ઓછામાં ઓછા 3 અક્ષર).", fNtFile: "કૃપા કરીને ચુકવણીની રસીદ કે સ્ક્રીનશૉટ જોડો.", fNtBig: "{f} 5 MB થી મોટી છે – નાની ફાઇલ જોડો.", fNtType: "{f}: ફક્ત ફોટો (JPG, PNG) કે PDF જોડી શકાય.",
-    ntFac: { hall: "હૉલ / કોમન એરિયા બુકિંગ", evc: "EV ચાર્જર નોંધણી", meal: "કાર્યક્રમના મીલ પાસ", gym: "જિમ" }, ntReadAt: "આપે {d} એ વાંચી",
+    ntFac: { hall: "પ્રસંગ બુકિંગ", evc: "EV ચાર્જર નોંધણી", meal: "કાર્યક્રમના મીલ પાસ", gym: "જિમ" }, ntReadAt: "આપે {d} એ વાંચી",
   });
   let D = null, CUR = null, R = null, ERR = {};
   const fd = (d) => (d ? new Date(String(d).length === 10 ? d + "T00:00:00" : d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }) : "");

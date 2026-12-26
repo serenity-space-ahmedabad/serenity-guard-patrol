@@ -209,7 +209,7 @@ async function staSet(b) {
 
 // ---------- module switches (super admin) ----------
 const MODS_INFO = { gate: ["🚪 Gate", "Visitors, passes, daily help alerts in the residents' app. The guard app keeps working."], accounts: ["📊 Society budget", "Budget and the member's own dues in the residents' app."],
-  evc: ["🔌 EV charging", "EV charger registration in Applications."], venue: ["🏛️ Hall booking", "Hall and common-area booking in Applications."], noc: ["📄 NOC", "NOC for sale / rent in Applications."],
+  evc: ["🔌 EV charging", "EV charger registration in Applications."], venue: ["🎉 Function booking", "Function booking of common areas (and the club house hall) in Applications."], noc: ["📄 NOC", "NOC for sale / rent in Applications."],
   residents: ["🏠 Residents core", "My flat: joining a flat, approving family / tenants, move-in / move-out (pilot flats)."],
   gov: ["🗳️ Polls & meetings", "Residents vote in polls and secret-ballot elections, see meeting notices (RSVP) and published minutes. Committee tasks and committee polls work in the admin app even when this is off. Pilot flats in Committee & polls → Settings."],
   ops: ["🏗️ Staff, vendors & assets", "Guard-phone tiles: selfie attendance for guards and society staff, and the store for the housekeeping supervisor. Vendors, purchases, assets and the store work in the admin app even when this is off."],
@@ -225,7 +225,7 @@ const MODS_INFO = { gate: ["🚪 Gate", "Visitors, passes, daily help alerts in 
   docs: ["📁 Documents", "Society, block, flat-wise and personal documents for residents of pilot flats, with versions and a download log."],
   cshell: ["🧭 Committee home", "Committee side only: Home page with a to-do list, Ctrl K search and the flat profile, for the logins ticked below. Residents see no change."],
   shell: ["📱 App layout", "New home for pilot flats: bottom bar (Home · Gate · Pay · Bookings · More), Needs-you card, notification inbox, profile. Other residents keep today's home."],
-  notices: ["📨 Notices", "Notices from the committee in the app, replies, and facilities on hold (hall, EV, meal pass, gym)."],
+  notices: ["📨 Notices", "Notices from the committee in the app, replies, and facilities on hold (function booking, EV, meal pass, gym)."],
   staff: ["🧹 Daily help & services", "Directory, rates, ratings and attendance of maids, cooks, electricians, plumbers…"] };
 VIEWS.modules = async (m) => {
   const list = await q(sb.rpc("app_modules_list"));

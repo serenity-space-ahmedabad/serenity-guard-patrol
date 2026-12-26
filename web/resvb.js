@@ -2,8 +2,8 @@
 // See which dates are free, read the rules, apply with payment, follow the committee's decision, deposit and refund.
 const Vb = (() => {
   Object.assign(TX.en, {
-    tVb: "Hall & area booking", tVbSub: "Book the hall or a common place", vbFcfs: "Places are given first come, first served (complete applications with payment). Approval is by the committee only.",
-    vbRates: "Day ₹{d} · Night ₹{n} · Full day & night ₹{f} · Besnu without food free · Deposit ₹{dep} (refundable)",
+    tVb: "Function booking", tVbSub: "Book a common place for your function", vbFcfs: "Places are given first come, first served (complete applications with payment). Approval is by the committee only.",
+    vbRates: "Day ₹{d} · Night ₹{n} · Full day & night ₹{f} · Besnu without food free · Deposit ₹{dep} (refundable, given to your block representative)",
     vbRules: "Booking rules", vbRulesRead: "📖 Read the rules", vbRulesFirst: "Please read the booking rules before you apply.", vbRulesOk: "I have read the rules",
     vbBook: "➕ Book a place", vbAvail: "Check free dates", vbPlace: "Place", vbOtherPlace: "Other place (describe)", vbOtherPh: "e.g. lawn near the temple",
     vbFree: "Free", vbBooked: "Booked", vbReq: "Requested", vbTapDate: "Tap a free date to apply for it.", vbMine: "My bookings", vbNone: "No bookings for your flat yet.",
@@ -14,8 +14,8 @@ const Vb = (() => {
     vbGuests: "Expected guests", vbGuestsMax: "Up to {n} people", vbFood: "Food", fd_none: "No food", fd_packed: "Packed food / snacks only", fd_caterer: "Caterer brings cooked food", fd_cook: "Cooking on site (caterer, LPG)",
     vbSound: "Sound", sd_none: "No sound", sd_speaker: "Speaker / mic", sd_dj: "DJ / band", vbSoundTill: "Sound until", vbSoundRule: "As per the police notification, sound is not allowed after 10:00 pm. Keep the volume only as loud as needed for your guests.",
     vbTent: "We need a tent / pandal", vbPower: "We need extra electricity or a generator", vbExtra: "Tell the committee",
-    vbCharge: "Charge", vbDeposit: "Refundable deposit", vbTotal: "Total to pay now", vbFreeBesnu: "Besnu without food is free – nothing to pay.",
-    vbPay: "Payment", vbPayUpi: "I paid by UPI", vbPayOffice: "I will pay / paid at the society office (cheque)", vbPayOfficeNote: "The committee approves only after the money reaches the society account.",
+    vbCharge: "Charge", vbDeposit: "Refundable deposit", vbTotal: "Pay now to the society account", vbDepRep: "Give the refundable deposit of {a} to your block representative before the program. Do not pay it to the society account. The block representative returns it after the place is checked.", vbDepTo: "to block representative", vbFreeBesnu: "Besnu without food is free – nothing to pay.",
+    vbPay: "Payment", vbPayUpi: "I paid by UPI", vbPayOffice: "I will pay / paid at the society office (cheque)", vbPayOfficeNote: "The committee approves only after the charge reaches the society account and your block representative has the deposit.",
     vbUtr: "12-digit UPI reference (UTR)", vbUtrHelp: "Find it in your UPI app under the payment details.",
     vbUnd: "Undertaking", vbUndText: "I have read the Serenity Space booking rules and agree to follow them. I will keep sound off after 10:00 pm and at a level that does not disturb other residents, hand back the place clean by the time given in the rules, and pay for any damage. I understand that the committee may deduct cleaning or damage costs from my deposit, and that the booking is confirmed only after committee approval.",
     vbUndOk: "I accept this undertaking", vbSubmit: "Apply with payment", vbResubmit: "Resubmit to committee", vbSent: "Sent to the committee ✓", vbEdit: "✏️ Edit and resubmit", vbWithdraw: "Withdraw",
@@ -52,8 +52,8 @@ const Vb = (() => {
     vbSentBanner: "{n} application(s) sent back by the committee – please make the changes and resubmit.", vbAction: "Action needed: make the changes and resubmit", vbFixNow: "✏️ Edit and resubmit now",
   });
   Object.assign(TX.gu, {
-    tVb: "હોલ અને જગ્યા બુકિંગ", tVbSub: "હોલ કે કોમન જગ્યા બુક કરો", vbFcfs: "જગ્યા પહેલા આવો, પહેલા પામો ધોરણે ફાળવાશે (ચુકવણી સાથેની પૂરી અરજી). મંજૂરી ફક્ત કમિટી જ આપશે.",
-    vbRates: "દિવસ ₹{d} · રાત્રિ ₹{n} · આખો દિવસ અને રાત ₹{f} · જમણ વગરનું બેસણું નિઃશુલ્ક · ડીપોઝીટ ₹{dep} (પરત મળશે)",
+    tVb: "પ્રસંગ બુકિંગ", tVbSub: "તમારા પ્રસંગ માટે કોમન જગ્યા બુક કરો", vbFcfs: "જગ્યા પહેલા આવો, પહેલા પામો ધોરણે ફાળવાશે (ચુકવણી સાથેની પૂરી અરજી). મંજૂરી ફક્ત કમિટી જ આપશે.",
+    vbRates: "દિવસ ₹{d} · રાત્રિ ₹{n} · આખો દિવસ અને રાત ₹{f} · જમણ વગરનું બેસણું નિઃશુલ્ક · ડીપોઝીટ ₹{dep} (પરત મળશે, બ્લોકના પ્રતિનિધિને આપવાની)",
     vbRules: "બુકિંગના નિયમો", vbRulesRead: "📖 નિયમો વાંચો", vbRulesFirst: "અરજી કરતા પહેલાં કૃપા કરીને બુકિંગના નિયમો વાંચો.", vbRulesOk: "મેં નિયમો વાંચ્યા છે",
     vbBook: "➕ જગ્યા બુક કરો", vbAvail: "ખાલી તારીખો જુઓ", vbPlace: "જગ્યા", vbOtherPlace: "બીજી જગ્યા (વર્ણન લખો)", vbOtherPh: "દા.ત. મંદિર પાસેનું લૉન",
     vbFree: "ખાલી", vbBooked: "બુક", vbReq: "અરજી આવેલ", vbTapDate: "અરજી કરવા ખાલી તારીખ પર ટેપ કરો.", vbMine: "મારા બુકિંગ", vbNone: "તમારા ફ્લેટનું હજી કોઈ બુકિંગ નથી.",
@@ -64,8 +64,8 @@ const Vb = (() => {
     vbGuests: "અંદાજિત મહેમાનો", vbGuestsMax: "વધુમાં વધુ {n} વ્યક્તિ", vbFood: "જમણ", fd_none: "જમણ નથી", fd_packed: "ફક્ત પેક્ડ ફૂડ / નાસ્તો", fd_caterer: "કેટરર રાંધેલું જમણ લાવશે", fd_cook: "સ્થળ પર રસોઈ (કેટરર, LPG)",
     vbSound: "સાઉન્ડ", sd_none: "સાઉન્ડ નથી", sd_speaker: "સ્પીકર / માઈક", sd_dj: "DJ / બેન્ડ", vbSoundTill: "સાઉન્ડ ક્યાં સુધી", vbSoundRule: "પોલીસ જાહેરનામા મુજબ રાત્રે 10:00 પછી સાઉન્ડની મંજૂરી નથી. અવાજ ફક્ત મહેમાનોને સંભળાય તેટલો જ રાખવો.",
     vbTent: "અમને મંડપ / ટેન્ટ જોઈએ છે", vbPower: "અમને વધારાની વીજળી કે જનરેટર જોઈએ છે", vbExtra: "કમિટીને જણાવો",
-    vbCharge: "ચાર્જ", vbDeposit: "રીફંડેબલ ડીપોઝીટ", vbTotal: "હમણાં ભરવાની કુલ રકમ", vbFreeBesnu: "જમણ વગરનું બેસણું નિઃશુલ્ક છે – કંઈ ભરવાનું નથી.",
-    vbPay: "ચુકવણી", vbPayUpi: "મેં UPI થી ચુકવણી કરી છે", vbPayOffice: "હું સોસાયટી ઓફિસમાં ચેકથી ભરીશ / ભર્યું છે", vbPayOfficeNote: "રકમ સોસાયટીના ખાતામાં જમા થયા પછી જ કમિટી મંજૂરી આપશે.",
+    vbCharge: "ચાર્જ", vbDeposit: "રીફંડેબલ ડીપોઝીટ", vbTotal: "હમણાં સોસાયટીના ખાતામાં ભરવાની રકમ", vbDepRep: "{a} ની રીફંડેબલ ડીપોઝીટ પ્રસંગ પહેલાં તમારા બ્લોકના પ્રતિનિધિને આપો. તે સોસાયટીના ખાતામાં ન ભરશો. જગ્યા તપાસ્યા પછી બ્લોકના પ્રતિનિધિ તે પરત આપશે.", vbDepTo: "બ્લોકના પ્રતિનિધિને", vbFreeBesnu: "જમણ વગરનું બેસણું નિઃશુલ્ક છે – કંઈ ભરવાનું નથી.",
+    vbPay: "ચુકવણી", vbPayUpi: "મેં UPI થી ચુકવણી કરી છે", vbPayOffice: "હું સોસાયટી ઓફિસમાં ચેકથી ભરીશ / ભર્યું છે", vbPayOfficeNote: "ચાર્જ સોસાયટીના ખાતામાં જમા થાય અને ડીપોઝીટ બ્લોકના પ્રતિનિધિને મળે પછી જ કમિટી મંજૂરી આપશે.",
     vbUtr: "12 અંકનો UPI રેફરન્સ (UTR)", vbUtrHelp: "તમારી UPI એપમાં ચુકવણીની વિગતોમાં મળશે.",
     vbUnd: "બાંહેધરી", vbUndText: "મેં સેરેનિટી સ્પેસના બુકિંગના નિયમો વાંચ્યા છે અને તેનું પાલન કરીશ. રાત્રે 10:00 પછી સાઉન્ડ બંધ રાખીશ અને અન્ય સભ્યોને તકલીફ ન થાય તેટલો જ અવાજ રાખીશ, નિયમમાં જણાવેલ સમયમાં જગ્યા સ્વચ્છ કરીને સોંપીશ અને કોઈ નુકસાન થાય તો તેનો ખર્ચ ભોગવીશ. સફાઈ કે નુકસાનનો ખર્ચ કમિટી મારી ડીપોઝીટમાંથી કાપી શકે છે અને કમિટીની મંજૂરી પછી જ બુકિંગ પાકું ગણાશે તે હું સમજું છું.",
     vbUndOk: "હું આ બાંહેધરી સ્વીકારું છું", vbSubmit: "ચુકવણી સાથે અરજી મોકલો", vbResubmit: "ફરી કમિટીને મોકલો", vbSent: "કમિટીને મોકલ્યું ✓", vbEdit: "✏️ સુધારો અને ફરી મોકલો", vbWithdraw: "પાછું ખેંચો",
@@ -195,7 +195,7 @@ const Vb = (() => {
       <div style="margin-top:6px;font-size:15px;font-weight:700">${names.map((n) => esc(n)).join("<br>+ ")}</div>
       <div style="font-size:14px">${dt(r.on_date)} · ${t("vbS" + r.slot)} <span class="muted">(${esc(slotTime(r.slot))})</span></div>
       <div class="muted" style="font-size:13.5px">${t("oc_" + r.occasion)}${r.occasion_note ? ` – ${esc(r.occasion_note)}` : ""} · ${r.guests} 👥${r.food === "cook" && r.cook_area ? ` · 🍳 ${esc(r.cook_area)}` : ""}${r.sound !== "none" ? ` · 🔊 ${t("sd_" + r.sound)} ${r.sound_from ? String(r.sound_from).slice(0, 5) + "–" : "→ "}${String(r.sound_until).slice(0, 5)}` : ""}</div>
-      <div style="font-size:13.5px;margin-top:4px">${tot > 0 ? `${t("vbCharge")} ${rs(r.charge)} + ${t("vbDep")} ${rs(r.deposit)} = <b>${rs(tot)}</b>` : t("vbFreeBesnu")}</div>
+      <div style="font-size:13.5px;margin-top:4px">${tot > 0 ? `${t("vbCharge")} <b>${rs(r.charge)}</b> + ${t("vbDep")} ${rs(r.deposit)} <span class="muted">(${t("vbDepTo")})</span>` : t("vbFreeBesnu")}</div>
       ${money.length ? `<div style="font-size:13.5px;margin-top:4px">${money.join(" · ")}</div>` : ""}
       ${["submitted", "changes"].includes(r.status) && future ? `<div class="vbav ${r.taken ? "bad" : "ok"}">${r.taken ? t("vbTaken") : r.ahead ? t("vbAhead", { n: r.ahead }) : t("vbHeld")}</div>` : ""}
       ${r.committee_note ? `<div style="margin-top:8px;background:#fff7ed;border-radius:10px;padding:8px 10px;font-size:14px"><b>${t("vbNote")}:</b> ${esc(r.committee_note)}</div>` : ""}
@@ -309,7 +309,7 @@ const Vb = (() => {
         ${blks.length ? fld(`${t("vbBlockArea")}`, sel("vbfBlock" + i, "area_block" + i, x.area_block, blks.map((b) => [b, t("vbBlockOf", { b })]), `onchange="Vb.setPlace(${i},'area_block',this.value)"`, t("vbBlockPick")), "area_block" + i, true, t("vbBlockHint")) : ""}
         ${ready ? (pHeld(x) ? noBox(i) : `<div class="vbav ok">✅ ${esc(vname(x.venue_key, "", x.area_block))} – ${t("vbAvailNow")}</div>`) : ""}</div>`;
     };
-    const pc = PAYCFG(), upi = UPI_OK(pc.pay_upi) && tot > 0 ? `upi://pay?pa=${pc.pay_upi}&pn=${encodeURIComponent(pc.pay_name || "")}&am=${tot.toFixed(2)}&cu=INR&tn=${encodeURIComponent(`Booking ${F.unit} ${F.on_date}`.slice(0, 40))}` : "";
+    const pc = PAYCFG(), upi = UPI_OK(pc.pay_upi) && chg > 0 ? `upi://pay?pa=${pc.pay_upi}&pn=${encodeURIComponent(pc.pay_name || "")}&am=${chg.toFixed(2)}&cu=INR&tn=${encodeURIComponent(`Booking ${F.unit} ${F.on_date}`.slice(0, 40))}` : "";
     let qr = ""; if (upi) { try { const q = qrcode(0, "M"); q.addData(upi); q.make(); qr = q.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); } catch (_) {} }
     const nErr = Object.keys(ERR).filter((k) => !k.startsWith("held")).length;
     app.innerHTML = `<div class="rise"><button class="btn s" onclick="Vb.go('home')">${t("vbBack")}</button>
@@ -339,13 +339,14 @@ const Vb = (() => {
           ${fld(t("vbSoundTo"), `<input id="vbfTill" type="time"${bad("sound_until")} min="06:00" max="${c.sound_end}" value="${esc(F.sound_until)}">`, "sound_until", true)}</div>`
           : `<div class="vbav mid" style="margin-top:-4px">🔊 ${t("vbSoundRule")}</div>`}
         ${fld(t("vbExtra"), `<div class="vbav mid" style="margin:0 0 8px">${t("vbExtraNote")}</div>` + box("vbfTent", "tent", t("vbTent")) + box("vbfPower", "extra_power", t("vbPower")), "extra", false)}
-        <div class="vbsum">${tot > 0 ? `<div><span>${t("vbCharge")} · ${t("vbS" + F.slot)}</span><b>${rs(base)}</b></div>${n > 1 && chg > base ? `<div><span>${t("vbExtraPlace", { n: n - 1, r: Number(c.extra_place_rate).toLocaleString("en-IN") })}</span><b>${rs(chg - base)}</b></div>` : ""}<div><span>${t("vbDeposit")}</span><b>${rs(dep)}</b></div>
-          <div class="tot"><span>${t("vbTotal")}</span><b class="dig">${rs(tot)}</b></div>` : `<div><span>${t("vbFreeBesnu")}</span><b>₹0</b></div>`}</div>
+        <div class="vbsum">${tot > 0 ? `<div><span>${t("vbCharge")} · ${t("vbS" + F.slot)}</span><b>${rs(base)}</b></div>${n > 1 && chg > base ? `<div><span>${t("vbExtraPlace", { n: n - 1, r: Number(c.extra_place_rate).toLocaleString("en-IN") })}</span><b>${rs(chg - base)}</b></div>` : ""}<div class="tot"><span>${t("vbTotal")}</span><b class="dig">${rs(chg)}</b></div>
+          ${dep > 0 ? `<div><span>${t("vbDeposit")} · ${t("vbDepTo")}</span><b>${rs(dep)}</b></div>` : ""}` : `<div><span>${t("vbFreeBesnu")}</span><b>₹0</b></div>`}</div>
         ${tot > 0 ? fld(t("vbPay"), `<div style="display:grid;gap:8px">${[["upi", t("vbPayUpi")], ["office", t("vbPayOffice")]].map(([v, l]) => `<label style="display:flex;gap:8px;align-items:center;font-size:15px"><input type="radio" name="vbfPay" value="${v}" ${F.pay_mode === v ? "checked" : ""} onchange="Vb.set('pay_mode','${v}')" style="width:18px;height:18px;flex:none"> <span style="flex:1">${l}</span></label>`).join("")}</div>
-          ${F.pay_mode === "upi" ? `${qr ? `<div class="qrbox" style="margin-top:10px"><div class="qr">${qr}</div><div class="payee"><b>${esc(pc.pay_name || "")}</b><span>${esc(pc.pay_upi)}</span><b class="dig" style="font-size:22px">${rs(tot)}</b></div></div>
+          ${F.pay_mode === "upi" ? `${qr ? `<div class="qrbox" style="margin-top:10px"><div class="qr">${qr}</div><div class="payee"><b>${esc(pc.pay_name || "")}</b><span>${esc(pc.pay_upi)}</span><b class="dig" style="font-size:22px">${rs(chg)}</b></div></div>
               <p class="info" style="margin:10px 0 0;font-size:13.5px">🛡️ ${t("checkName", { n: esc(pc.pay_name || pc.pay_upi) })}</p>
-              <a class="btn g" href="${esc(upi)}" rel="noopener" style="text-align:center;text-decoration:none;margin-top:8px">📲 ${t("payApp", { a: tot })}</a>
+              <a class="btn g" href="${esc(upi)}" rel="noopener" style="text-align:center;text-decoration:none;margin-top:8px">📲 ${t("payApp", { a: chg })}</a>
               <button class="btn s" data-nobusy data-upi="${esc(pc.pay_upi)}" onclick="copyUpi(this.dataset.upi)">📋 ${t("copyUpi")}</button>` : ""}` : `<div class="vbav mid" style="margin-top:8px">${t("vbPayOfficeNote")}</div>`}`, "pay_mode", true) : ""}
+        ${dep > 0 ? `<div class="vbav mid" id="vbDepRep" style="font-weight:600">🤝 ${t("vbDepRep", { a: rs(dep) })}</div>` : ""}
         ${tot > 0 && F.pay_mode === "upi" ? fld(t("vbUtr"), `<input id="vbfRef" inputmode="numeric" maxlength="12"${bad("pay_ref")} autocomplete="off" placeholder="e.g. 412345678901" value="${esc(F.pay_ref)}">`, "pay_ref", true, t("vbUtrHelp")) : ""}
         ${fld(t("vbUnd"), `<div style="background:var(--sbg,#f8fafc);border-radius:10px;padding:10px;font-size:13.5px">${t("vbUndText")}</div>${box("vbfUnd", "und", t("vbUndOk"))}`, "und", true)}
         <button class="btn" id="vbfGo" style="width:100%" onclick="Vb.submit()" ${blocked ? "disabled" : ""}>${F.id ? t("vbResubmit") : t("vbSubmit")}</button></div></div>`;

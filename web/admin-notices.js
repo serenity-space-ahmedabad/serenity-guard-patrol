@@ -2,7 +2,7 @@
 // Send notices to flats (templates or own text, auto-filled), outward / inward numbers, delivery and read tracking,
 // replies and letters received, one thread per notice, flat history, facilities on hold, registers and exports.
 const NTC = { d: null, at: 0, fy: "", q: "", st: "", bl: "", from: "", to: "", fac: "", f: null, hist: "" };
-const NTC_FAC = { hall: "🏛️ Hall / common-area booking", evc: "🔌 EV charger registration", meal: "🍽️ Event meal passes", gym: "🏋️ Gym access" };
+const NTC_FAC = { hall: "🎉 Function booking", evc: "🔌 EV charger registration", meal: "🍽️ Event meal passes", gym: "🏋️ Gym access" };
 const NTC_KIND = { reply: "Reply", objection: "Objection", payment_proof: "Payment proof", letter: "Letter", other: "Other" };
 const NTC_MODE = { app: "📱 App", hand: "✋ Hand delivery", post: "📮 Registered post", email: "✉️ Email", other: "Other" };
 const ntInfo = (t) => (typeof UIInfo !== "undefined" ? UIInfo.i(t) : "");
@@ -131,7 +131,7 @@ function ntValidate() {
 }
 function ntFill(text, u) {
   const F = NTC.f, i = F.info[u] || {}, gu = F.lang === "gu", fd = (x) => (x ? fmtDate(x) : "–");
-  const fac = F.facilities.map((k) => ({ hall: ["Hall / common-area booking", "હૉલ / કોમન એરિયા બુકિંગ"], evc: ["EV charger registration", "EV ચાર્જર નોંધણી"], meal: ["Event meal passes", "કાર્યક્રમના મીલ પાસ"], gym: ["Gym access", "જિમ"] }[k][gu ? 1 : 0])).join(", ") || "–";
+  const fac = F.facilities.map((k) => ({ hall: ["Function booking", "પ્રસંગ બુકિંગ"], evc: ["EV charger registration", "EV ચાર્જર નોંધણી"], meal: ["Event meal passes", "કાર્યક્રમના મીલ પાસ"], gym: ["Gym access", "જિમ"] }[k][gu ? 1 : 0])).join(", ") || "–";
   if (i.dues?.days == null) text = text.replace(/\s*\(\{days\}[^)]*\)/g, "");
   return text.replaceAll("{owner}", i.owner || "Member").replaceAll("{flat}", u).replaceAll("{amount}", i.dues?.out != null ? Number(i.dues.out).toLocaleString("en-IN") : "–").replaceAll("{days}", i.dues?.days ?? "–")
     .replaceAll("{reply_by}", fd(F.reply_by)).replaceAll("{date}", fd(new Date().toISOString())).replaceAll("{facilities}", fac).replaceAll("{out_no}", "SS/NOTICE/OUT/… (given on sending)");

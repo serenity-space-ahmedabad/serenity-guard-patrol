@@ -1,4 +1,4 @@
-// Serenity Society Management — hall & common-area booking (admin): month board, applications in first-come order, decisions, deposits & refunds, settings & rules
+// Serenity Society Management — function booking of common areas and the club house hall (admin): month board, applications in first-come order, decisions, deposits & refunds, settings & rules
 const VBA = { status: "", venue: "", block: "", month: "", data: null, at: 0, poll: null };
 async function vbaLoad(force) {
   if (force || !VBA.data || Date.now() - VBA.at > 15000) { VBA.data = await q(sb.rpc("vb_admin_home")); VBA.at = Date.now(); }
@@ -55,7 +55,7 @@ VIEWS.vbDash = async (m) => {
     <div class="uix-row">
       ${UIX.gauge({ title: "Waiting for decision", icon: "⏳", value: waiting.length, max: Math.max(5, waiting.length), text: String(waiting.length), sub: "applications", tone: waiting.length ? "warn" : "good", foot: "decide in first-come order" })}
       ${UIX.gauge({ title: "Booked this month", icon: "📅", value: monthN, max: Math.max(10, monthN), text: String(monthN), sub: "approved programs", tone: "cool", foot: `${upcoming.length} upcoming in all` })}
-      ${UIX.gauge({ title: "Deposits held", icon: "🔒", value: held, max: Math.max(held, 50000), text: vbaRs(held), sub: "refundable", tone: "cool", foot: `${toSettle.length} program(s) to settle` })}
+      ${UIX.gauge({ title: "Deposits with block reps", icon: "🔒", value: held, max: Math.max(held, 50000), text: vbaRs(held), sub: "refundable", tone: "cool", foot: `${toSettle.length} program(s) to settle` })}
       ${UIX.gauge({ title: "Booking income", icon: "💰", value: income, max: Math.max(income, 100000), text: vbaRs(income), sub: `FY ${fy}-${String(fy + 1).slice(2)}`, tone: "good", foot: `${vbaRs(refundSum)} refunds to pay` })}
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
@@ -99,7 +99,7 @@ VIEWS.vbApps = async (m) => {
 };
 function vbaCsv() {
   const rows = vbaFiltered(VBA.data.bookings);
-  csv(`hall-bookings-${VBA.data.today}.csv`, [["Application", "Inward No.", "Outward No.", "Block", "Flat", "Applicant", "Mobile", "Owner/Tenant", "Place", "Date", "Time", "Program", "About", "Guests", "Food", "Kitchen area", "Sound", "Sound from", "Sound until", "Own pandal", "Power from block connection",
+  csv(`function-bookings-${VBA.data.today}.csv`, [["Application", "Inward No.", "Outward No.", "Block", "Flat", "Applicant", "Mobile", "Owner/Tenant", "Place", "Date", "Time", "Program", "About", "Guests", "Food", "Kitchen area", "Sound", "Sound from", "Sound until", "Own pandal", "Power from block connection",
     "Charge", "Deposit", "Total", "Payment mode", "UPI ref", "Payment received", "Status", "Committee note", "Deposit deducted", "Deduction reason", "Refund due", "Refund paid", "Refund ref", "Applied", "Decided"],
     ...rows.map((r) => [r.app_no, r.inward_no || "", r.outward_no || "", r.block, r.flat, r.applicant_name, r.mobile, r.occupant, vbaPlace(r), r.on_date, VB_SLOT[r.slot], VB_OCC[r.occasion], r.occasion_note, r.guests, VB_FOOD[r.food], r.cook_area || "", VB_SOUND[r.sound], r.sound_from ? String(r.sound_from).slice(0, 5) : "",
       r.sound_until ? String(r.sound_until).slice(0, 5) : "", r.tent ? "Yes" : "No", r.extra_power ? "Yes" : "No", r.charge, r.deposit, r.total, r.pay_mode, r.pay_ref, r.pay_ok ? "Yes" : "No", VB_ST[r.status][0],
@@ -111,16 +111,16 @@ function vbaOpen(id) {
   const same = d.bookings.filter((x) => x.id !== r.id && vbaPl(x).some((p) => p.venue_key !== "other" && vbaPl(r).some((q) => q.venue_key === p.venue_key && (q.area_block || "") === (p.area_block || ""))) && x.on_date === r.on_date && vbaClash(x.slot, r.slot) && ["submitted", "changes", "approved", "completed"].includes(x.status))
     .sort((a, b) => a.created_at < b.created_at ? -1 : 1);
   let act = "";
-  if (ed && r.status === "submitted") act = `${tot > 0 ? `<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:700;color:inherit"><input type="checkbox" id="vbaPay" style="width:20px;height:20px"> ${vbaRs(tot)} received in the society account ${r.pay_mode === "upi" ? `(UPI ref ${esc(r.pay_ref)})` : "(paid at office)"}</label>` : ""}
+  if (ed && r.status === "submitted") act = `${tot > 0 ? `<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:700;color:inherit"><input type="checkbox" id="vbaPay" style="width:20px;height:20px"> Charge ${vbaRs(r.charge)} received in the society account ${r.pay_mode === "upi" ? `(UPI ref ${esc(r.pay_ref)})` : "(paid at office)"}${Number(r.deposit) > 0 ? ` and the block representative has the deposit of ${vbaRs(r.deposit)}` : ""}</label>` : ""}
       <label style="margin-top:10px">Note to the resident (needed to send back or reject)</label><textarea id="vbaNote" rows="3" style="width:100%"></textarea>
       <div class="row" style="margin-top:10px"><button class="btn g" onclick="vbaDecide('${r.id}','approved',this)">✅ Approve</button><button class="btn s" onclick="vbaDecide('${r.id}','changes',this)">↩ Send back for changes</button><button class="btn d" onclick="vbaDecide('${r.id}','rejected',this)">✖ Reject</button></div>`;
-  else if (ed && r.status === "approved" && r.on_date <= d.today) act = `<h4 style="margin:14px 0 6px">🧹 Settle the deposit (${vbaRs(r.deposit)})</h4>
+  else if (ed && r.status === "approved" && r.on_date <= d.today) act = `<h4 style="margin:14px 0 6px">🧹 Settle the deposit (${vbaRs(r.deposit)}, with the block representative)</h4>
       <div class="row"><div><label>Deduct (₹)</label><input id="vbaDed" type="number" min="0" max="${Number(r.deposit)}" step="1" value="0" style="width:120px"></div>
       <div style="flex:1;min-width:220px"><label>Reason (needed for a deduction)</label><input id="vbaDedN" maxlength="300" placeholder="e.g. cleaning done by society staff after complaint from F block"></div></div>
       <div class="row" style="margin-top:8px"><button class="btn g" onclick="vbaSettle('${r.id}',this)">Save – place checked</button></div>`;
   else if (ed && ["withdrawn", "rejected", "cancelled", "completed"].includes(r.status) && !r.refund_done && (Number(r.refund_due) > 0 || r.status === "cancelled"))
     act = `<h4 style="margin:14px 0 6px">↩️ Record the refund paid</h4><div class="row"><div><label>Amount (₹)</label><input id="vbaRA" type="number" min="0" step="1" value="${Number(r.refund_due)}" style="width:120px"></div>
-      <div style="flex:1;min-width:200px"><label>Bank / UPI reference</label><input id="vbaRR" maxlength="60"></div></div>
+      <div style="flex:1;min-width:200px"><label>Reference <span class="muted">(bank / UPI ref for the charge; e.g. "Deposit returned by block rep in cash")</span></label><input id="vbaRR" maxlength="60"></div></div>
       ${r.status === "cancelled" && Number(r.refund_due) < tot ? `<p class="muted" style="margin:6px 0">Cancelled less than 3 days before: the rules refund the deposit; the committee may refund the charge too (change the amount).</p>` : ""}
       <div class="row" style="margin-top:8px"><button class="btn" onclick="vbaRefund('${r.id}',this)">Save refund</button></div>`;
   modal(`<h3 style="margin-top:0">🏛️ Application #${r.app_no} · ${esc(r.block)}-${esc(r.flat)} ${vbaChip(r.status)}</h3>
@@ -132,7 +132,7 @@ function vbaOpen(id) {
       ${row("Food", esc(VB_FOOD[r.food]) + (r.cook_area ? `<div>🍳 Kitchen area: <b>${esc(r.cook_area)}</b></div>` : ""))}
       ${row("Sound", r.sound === "none" ? "No sound" : `${esc(VB_SOUND[r.sound])} · <b>${vbaSnd(r)}</b>`)}
       ${row("Pandal & power", [r.tent ? "Own pandal / tent" : "", r.extra_power ? `Electricity from ${r.area_block ? `${esc(r.area_block)} block's` : "the block's"} common connection` : ""].filter(Boolean).join(" · ") || "None")}
-      ${row("Amount", tot > 0 ? `${vbaRs(r.charge)} charge + ${vbaRs(r.deposit)} deposit = <b>${vbaRs(tot)}</b>` : "Free (besnu without food)")}
+      ${row("Amount", tot > 0 ? `<b>${vbaRs(r.charge)}</b> charge (society account) + ${vbaRs(r.deposit)} deposit (block representative)` : "Free (besnu without food)")}
       ${row("Payment", tot === 0 ? "–" : `${r.pay_mode === "upi" ? `UPI · ref <b>${esc(r.pay_ref)}</b>` : "At the society office"}${r.pay_ok ? " · ✅ received" : ""}`)}
       ${row("Applied", `${fmtDateTime(r.created_at)} · rules v${r.policy_version} accepted`)}
       ${r.committee_note ? row("Committee note", esc(r.committee_note)) : ""}
@@ -147,7 +147,7 @@ async function vbaPrint(id) { let r = VBA.data?.bookings.find((x) => x.id === id
 async function vbaDecide(id, dcs, btn) {
   const note = document.getElementById("vbaNote")?.value.trim() || "", pay = document.getElementById("vbaPay");
   if (dcs !== "approved" && !note) return toast("Please write a note for the resident.", "err");
-  if (dcs === "approved" && pay && !pay.checked) return toast("Please confirm the payment reached the society account first.", "err");
+  if (dcs === "approved" && pay && !pay.checked) return toast("Please confirm the charge reached the society account and the block representative has the deposit.", "err");
   if (dcs === "rejected" && !confirm("Reject this application? The resident will see your note and the full amount becomes due for refund.")) return;
   btn.disabled = true;
   try { await q(sb.rpc("vb_decide", { p_id: id, p_decision: dcs, p_note: note || null, p_pay_ok: !!pay?.checked })); } finally { btn.disabled = false; }
@@ -164,7 +164,7 @@ async function vbaSettle(id, btn) {
 }
 async function vbaRefund(id, btn) {
   const a = Number(document.getElementById("vbaRA").value || 0), ref = document.getElementById("vbaRR").value.trim();
-  if (ref.length < 3) return toast("Please enter the bank / UPI reference.", "err");
+  if (ref.length < 3) return toast("Please enter the reference: the bank / UPI reference, or who returned the deposit.", "err");
   btn.disabled = true;
   try { await q(sb.rpc("vb_refund", { p_id: id, p_amount: a, p_ref: ref })); } finally { btn.disabled = false; }
   document.querySelector(".modal")?.remove(); toast("Refund recorded ✓"); await vbaLoad(true); go(tab);
@@ -181,7 +181,10 @@ VIEWS.vbSettings = async (m) => {
       <div><label>Sound allowed until</label><input id="vsS" type="time" value="${String(c.sound_end).slice(0, 5)}" style="width:120px"></div></div>
     <div class="row" style="margin-top:8px"><div><label>Day time</label><input id="vsTD" value="${esc(c.slot_day)}" maxlength="60"></div><div><label>Night time</label><input id="vsTN" value="${esc(c.slot_night)}" maxlength="60"></div><div><label>Full day time</label><input id="vsTF" value="${esc(c.slot_full)}" maxlength="60"></div></div>
     <div class="row" style="margin-top:10px"><button class="btn" onclick="vbaSave(this)">Save</button></div>
-    <p class="muted" style="margin:10px 0 0">New charges apply to applications made after the change. Visible to residents of: <b>${esc((c.pilot_flats || []).join(", "))}</b> (committee-verified flats only, pilot).</p></div>
+    <p class="muted" style="margin:10px 0 0">New charges apply to applications made after the change. The charge is paid to the society account; the deposit is given to the block representative.</p></div>
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h3 style="margin:0">👥 Who can book: <span class="chip ${c.all_flats ? "ok" : "due"}">${c.all_flats ? "All flats" : "Pilot flats only"}</span> ${UIInfo.i("All flats: every resident whose flat is verified in Flats & residents can apply. Pilot: only the flats in the pilot list.")}</h3>
+      <p class="muted" style="margin:6px 0 0">${c.all_flats ? "Every verified resident of the society can apply." : `Only residents of: <b>${esc((c.pilot_flats || []).join(", "))}</b>`}</p></div>
+      ${MYROLE?.is_super ? `<button class="btn ${c.all_flats ? "s" : "g"}" onclick="vbaWho(${c.all_flats ? "false" : "true"},this)">${c.all_flats ? "Back to pilot flats only" : "Open to all flats"}</button>` : ""}</div>
     ${(() => { const h = c.venues.find((v) => v.k === "hall"); if (!h) return ""; const on = h.active !== false;
       return `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h3 style="margin:0">🏛️ Club house hall bookings: <span class="chip ${on ? "approved" : "rejected"}">${on ? "ON – residents can apply" : "OFF – not offered"}</span></h3>
         <p class="muted" style="margin:6px 0 0">When OFF, residents don't see the hall as a choice. Bookings already approved stay as they are.</p></div>
@@ -201,6 +204,10 @@ function vbaVRow(v) {
     <td><input class="vg" value="${esc(v.gu || "")}" maxlength="80"></td><td><select class="vt"><option value="hall" ${v.kind === "hall" ? "selected" : ""}>Indoor hall</option><option value="open" ${v.kind !== "hall" ? "selected" : ""}>Open area</option></select></td>
     <td><input class="vb" value="${esc((v.blocks || []).join(","))}" maxlength="20" placeholder="e.g. B,C,D,E,F" style="width:120px"></td>
     <td><input class="vm" type="number" min="10" max="2000" value="${v.max_guests ?? ""}" placeholder="—" style="width:90px"></td><td style="text-align:center"><input class="va" type="checkbox" ${v.active !== false ? "checked" : ""}></td></tr>`;
+}
+async function vbaWho(all, btn) {
+  if (!confirm(all ? "Open function booking to all flats? Every verified resident will see it and can apply." : "Go back to pilot flats only? Other residents will no longer see function booking.")) return;
+  btn.disabled = true; try { await q(sb.rpc("vb_set_who", { p_all: all })); toast(all ? "Open to all flats ✓" : "Pilot flats only ✓"); await vbaLoad(true); go(tab); } finally { btn.disabled = false; }
 }
 async function vbaHall(on, btn) {
   if (!confirm(on ? "Turn ON club house hall bookings? Residents will see the hall as a choice." : "Turn OFF club house hall bookings? Residents will no longer see the hall as a choice.")) return;

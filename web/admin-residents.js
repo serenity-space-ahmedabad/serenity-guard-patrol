@@ -4,7 +4,7 @@ const RS = { d: null, at: 0, q: "", bl: "", ty: "", st: "", jn: "", sort: "unit"
 const RS_ST = { owner: ["Owner-occupied", "approved"], rented: ["Rented", "info"], vacant: ["Vacant", ""], renovation: ["Under renovation", "pending"] };
 const RS_VT = { car: "🚗 Car", bike: "🏍️ Bike", scooter: "🛵 Scooter", cycle: "🚲 Cycle", ev_car: "🔌 EV car", ev_bike: "🔌 EV two-wheeler", other: "Other" };
 const RS_REL = ["Self", "Spouse", "Son", "Daughter", "Father", "Mother", "Brother", "Sister", "Co-owner", "Tenant", "Other"];
-const RS_LINK = { login: "📱 App login", dues: "📊 Dues", gate: "🚪 Gate", hall: "🏛️ Hall", ev: "🔌 EV", noc: "📄 NOC", meal: "🍽️ Meal Pass", events: "🏆 Events", notices: "📨 Notices" };
+const RS_LINK = { login: "📱 App login", dues: "📊 Dues", gate: "🚪 Gate", hall: "🎉 Functions", ev: "🔌 EV", noc: "📄 NOC", meal: "🍽️ Meal Pass", events: "🏆 Events", notices: "📨 Notices" };
 const rsI = (t) => (typeof UIInfo !== "undefined" ? UIInfo.i(t) : "");
 const rsR = '<span class="req" title="Required">*</span>';
 const rsChip = (txt, k) => `<span class="chip ${k || ""}">${txt}</span>`;

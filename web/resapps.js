@@ -3,14 +3,14 @@
 // joint declarations; follow the committee's decision; print the form and the NOC (English / Hindi / Gujarati).
 const Apps = (() => {
   Object.assign(TX.en, {
-    tApps: "Applications", tAppsSub: "NOC, hall booking, EV charger", apIntro: "Apply to the committee and follow your applications. Every application gets an inward number; the committee's letter gets an outward number.",
+    tApps: "Applications", tAppsSub: "NOC, function booking, EV charger", apIntro: "Apply to the committee and follow your applications. Every application gets an inward number; the committee's letter gets an outward number.",
     apIn: "Inward", apOut: "Outward", apPrint: "Print / PDF", apPrintL: "Print form & letter / PDF", apOpen: "{n} waiting", apBack: "{n} sent back", apNone: "No applications yet",
-    apNocSub: "To sell, let out or transfer your flat / shop", apVbSub: "Book the hall or a common place", apEvSub: "Register your EV charger",
+    apNocSub: "To sell, let out or transfer your flat / shop", apVbSub: "Book a common place for your function", apEvSub: "Register your EV charger",
   });
   Object.assign(TX.gu, {
-    tApps: "અરજીઓ", tAppsSub: "NOC, હોલ બુકિંગ, EV ચાર્જર", apIntro: "કમિટીને અરજી કરો અને તેની સ્થિતિ જુઓ. દરેક અરજીને આવક (ઇનવર્ડ) નંબર મળે છે; કમિટીના પત્રને જાવક (આઉટવર્ડ) નંબર મળે છે.",
+    tApps: "અરજીઓ", tAppsSub: "NOC, પ્રસંગ બુકિંગ, EV ચાર્જર", apIntro: "કમિટીને અરજી કરો અને તેની સ્થિતિ જુઓ. દરેક અરજીને આવક (ઇનવર્ડ) નંબર મળે છે; કમિટીના પત્રને જાવક (આઉટવર્ડ) નંબર મળે છે.",
     apIn: "આવક", apOut: "જાવક", apPrint: "છાપો / PDF", apPrintL: "ફોર્મ અને પત્ર છાપો / PDF", apOpen: "{n} રાહમાં", apBack: "{n} સુધારા માટે પાછી", apNone: "હજી કોઈ અરજી નથી",
-    apNocSub: "ફ્લેટ / દુકાન વેચવા, ભાડે આપવા કે તબદીલી માટે", apVbSub: "હોલ કે કોમન જગ્યા બુક કરો", apEvSub: "તમારું EV ચાર્જર નોંધાવો",
+    apNocSub: "ફ્લેટ / દુકાન વેચવા, ભાડે આપવા કે તબદીલી માટે", apVbSub: "તમારા પ્રસંગ માટે કોમન જગ્યા બુક કરો", apEvSub: "તમારું EV ચાર્જર નોંધાવો",
   });
   const mods = () => [
     typeof Noc !== "undefined" && Noc.open() && { k: "noc", icon: "📄", name: t("tNoc"), sub: t("apNocSub"), c1: "#0e7490", c2: "#1e3a8a", m: Noc },

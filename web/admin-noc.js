@@ -123,9 +123,9 @@ async function nocaSave(btn) {
   await nocaLoad(true);
 }
 
-// ---------- inward / outward register (NOC, Hall, EV) ----------
+// ---------- inward / outward register (NOC, Function booking, EV) ----------
 const curFy = () => { const p = new Date(Date.now() + 330 * 60000), y = p.getUTCFullYear(), s = p.getUTCMonth() >= 3 ? y : y - 1; return `${s}-${String((s + 1) % 100).padStart(2, "0")}`; };
-const REG_K = { NOC: "📄 NOC", HALL: "🏛️ Hall booking", EV: "🔌 EV charging" };
+const REG_K = { NOC: "📄 NOC", HALL: "🎉 Function booking", EV: "🔌 EV charging" };
 const REG_ST = { submitted: "Waiting", changes: "Sent back", approved: "Approved / issued", rejected: "Rejected", withdrawn: "Withdrawn", cancelled: "Cancelled", completed: "Completed" };
 VIEWS.appReg = async (m) => {
   if (!NOCA.fy) NOCA.fy = curFy();

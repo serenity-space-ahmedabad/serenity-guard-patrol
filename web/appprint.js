@@ -1,4 +1,4 @@
-// Serenity Society Management — printable forms (NOC in English / Hindi / Gujarati, Hall booking, EV charging)
+// Serenity Society Management — printable forms (NOC in English / Hindi / Gujarati, Function booking, EV charging)
 // Opens an A4 preview over the app; "Print / Save as PDF" uses the phone's or computer's own print dialog.
 // Each form carries its inward number (given when the resident applied) and outward number (the committee's letter).
 const AppPrint = (() => {
@@ -174,7 +174,7 @@ const AppPrint = (() => {
   function hallPages(r, lh) {
     const tot = Number(r.charge || 0) + Number(r.deposit || 0);
     const p1 = `${head(lh, lh.name, lh.name_gu, "Registered under the Gujarat Co-operative Societies Act, 1961", "Reg. No.")}
-      <div class="ptitle">APPLICATION FOR USE OF HALL / COMMON AREA</div><div class="psub">હોલ / કોમન જગ્યાના ઉપયોગ માટે અરજી</div>
+      <div class="ptitle">APPLICATION FOR FUNCTION BOOKING (COMMON AREA)</div><div class="psub">પ્રસંગ માટે કોમન જગ્યાના ઉપયોગની અરજી</div>
       ${nos([[bl("Inward No.", "આવક નં."), r.inward_no], [bl("Date received", "તારીખ"), fd(r.created_at)], [bl("Application", "અરજી"), `#${r.app_no}`]])}
       ${band(bl("Applicant", "અરજદાર"))}
       ${tbl([row(bl("Flat", "ફ્લેટ"), `${e(r.block)}-${e(r.flat)}`), row(bl("Name", "નામ"), e(r.applicant_name)), row(bl("Mobile", "મોબાઈલ"), e(r.mobile)),
@@ -221,7 +221,7 @@ const AppPrint = (() => {
         ${tbl([row(bl("Flat", "ફ્લેટ"), `${e(r.block)}-${e(r.flat)}`), row(bl("Date of program", "પ્રસંગની તારીખ"), fd(r.on_date)), row(bl("Reason", "કારણ"), e(r.committee_note))])}
         <p class="pp">Any amount paid will be refunded in full. / ચૂકવેલ રકમ પૂરેપૂરી પરત મળશે.</p>${sigs([bl("Secretary", "સેક્રેટરી"), bl("Treasurer", "ટ્રેઝરર")])}<div class="pcomm">Serenity Space Committee</div>`);
     }
-    const ft = foot(`Hall booking · Inward ${e(r.inward_no || "–")}${r.outward_no ? ` · Outward ${e(r.outward_no)}` : ""} · Printed on ${fd(new Date().toISOString())}`);
+    const ft = foot(`Function booking · Inward ${e(r.inward_no || "–")}${r.outward_no ? ` · Outward ${e(r.outward_no)}` : ""} · Printed on ${fd(new Date().toISOString())}`);
     return pages.map((p) => `<section class="prt-page pcompact">${p}${ft}</section>`);
   }
 
@@ -265,7 +265,7 @@ const AppPrint = (() => {
   }
 
   // ---------- committee notice (one A4 page with an acknowledgement slip) ----------
-  const NFAC = { hall: ["Hall / common-area booking", "હૉલ / કોમન એરિયા બુકિંગ"], evc: ["EV charger registration", "EV ચાર્જર નોંધણી"], meal: ["Event meal passes", "કાર્યક્રમના મીલ પાસ"], gym: ["Gym access", "જિમ"] };
+  const NFAC = { hall: ["Function booking", "પ્રસંગ બુકિંગ"], evc: ["EV charger registration", "EV ચાર્જર નોંધણી"], meal: ["Event meal passes", "કાર્યક્રમના મીલ પાસ"], gym: ["Gym access", "જિમ"] };
   function noticePages(r, lh) {
     const gu = r.lang === "gu", L = (en, g) => (gu ? g : en), sg = r.signatories || [];
     const body = e(r.body).split(/\n{2,}/).map((p) => `<p class="pp">${p.replace(/\n/g, "<br>")}</p>`).join("");
@@ -410,7 +410,7 @@ const AppPrint = (() => {
     if (!document.getElementById("prtCss")) { const st = document.createElement("style"); st.id = "prtCss"; st.textContent = CSS; document.head.appendChild(st); }
     state = { kind, r: kind === "notice" && r.list ? r.list : r, lh, langs: extra.langs || { en: true, hi: true, gu: true }, validity: extra.validity };
     const ov = document.createElement("div"); ov.id = "prtOv"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Print preview");
-    const name = kind === "noc" ? "NOC" : kind === "hall" ? "Hall booking" : kind === "notice" ? "Notice" : kind === "circular" ? "Circular" : kind === "job" ? "Job card" : kind === "receipt" ? "Receipt" : kind === "ledger" ? "Statement" : kind === "report" ? (r.title || "Report") : "EV charging";
+    const name = kind === "noc" ? "NOC" : kind === "hall" ? "Function booking" : kind === "notice" ? "Notice" : kind === "circular" ? "Circular" : kind === "job" ? "Job card" : kind === "receipt" ? "Receipt" : kind === "ledger" ? "Statement" : kind === "report" ? (r.title || "Report") : "EV charging";
     if (kind === "notice" && Array.isArray(r)) r = { outward_no: r.length === 1 ? r[0].out_no : `${r.length} notices`, list: r };
     ov.innerHTML = `<div class="prt-bar"><b>🖨️ ${name} · ${e(r.outward_no || r.out_no || r.inward_no || r.no || r.doc_no || r.unit || "")}</b>
       ${kind === "noc" ? ["en", "hi", "gu"].map((l) => `<label><input type="checkbox" ${state.langs[l] ? "checked" : ""} onchange="AppPrint.lang('${l}',this.checked)"> ${{ en: "English", hi: "हिंदी", gu: "ગુજરાતી" }[l]}</label>`).join("") : ""}

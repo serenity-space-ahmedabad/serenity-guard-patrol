@@ -61,7 +61,7 @@ VIEWS.amPasses = async (m) => {
 VIEWS.amSetup = async (m) => {
   const d = await amLoad(true), ad = d.can_admin;
   m.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">⚙️ Amenities ${mtI("Every amenity has its own timings, slots, limits, fees, pass, age, approval, check-in and no-show rules.")}</h3>${ad ? `<button class="btn" onclick="amEdit()">➕ Add amenity</button>` : ""}</div>
-    ${mtTbl(d.amenities, [["name", "Amenity", (v, r) => `${r.icon} <b>${esc(v)}</b>${r.active ? "" : ' <span class="chip">off</span>'}`], ["kind", "Type", (v, r) => v === "slot" ? `Slots of ${r.slot_min} min` : v === "link" ? "Opens hall booking" : "Pass only"],
+    ${mtTbl(d.amenities, [["name", "Amenity", (v, r) => `${r.icon} <b>${esc(v)}</b>${r.active ? "" : ' <span class="chip">off</span>'}`], ["kind", "Type", (v, r) => v === "slot" ? `Slots of ${r.slot_min} min` : v === "link" ? "Opens function booking" : "Pass only"],
       ["windows", "Open", (v, r) => r.kind === "slot" ? (v || []).map((w) => `${w.from}–${w.to}`).join(", ") : "–"], ["capacity", "Capacity", (v, r) => r.kind !== "slot" ? "–" : r.book_mode === "exclusive" ? "Whole court" : `${v} people`],
       ["per_day", "Limits", (v, r) => r.kind !== "slot" ? "–" : `${v}/day · ${r.per_week}/week · ${r.advance_days} d ahead`], ["fee_slot", "Fee", (v, r) => Number(v) || Number(r.fee_guest) ? `${mtRs(v)}/slot${Number(r.fee_guest) ? ` · guest ${mtRs(r.fee_guest)}` : ""}` : "Free"],
       ["pass_required", "Rules", (v, r) => r.kind === "link" ? "–" : [v ? "🎫 pass" : "", r.min_age ? `${r.min_age}+` : "", r.approval ? "approval" : "", r.checkin !== "none" ? `check-in: ${r.checkin}` : "", r.block_days ? `dues > ${r.block_days} d block` : ""].filter(Boolean).join(" · ")],
@@ -77,7 +77,7 @@ VIEWS.amSetup = async (m) => {
 async function amMaster(p) { const { error } = await sb.rpc("am_master", { p }); if (error) return toast(friendly(error), "err"); AM.at = 0; go(tab); }
 const AM_F = [
   ["Basics", [["id", "Short code", "text", "Small letters, digits or _ – cannot change later (e.g. swimming).", 1], ["name", "Name", "text", "", 1], ["name_gu", "Name in Gujarati", "text"], ["icon", "Icon (emoji)", "text"], ["color", "Colour", "color"], ["sort", "Order", "number"],
-    ["kind", "Type", [["slot", "Book time slots"], ["pass", "Pass only (walk in)"], ["link", "Opens another booking (hall)"]], "", 1], ["link_app", "Opens", [["", "–"], ["vb", "Hall booking"], ["evc", "EV charging"]]], ["active", "Shown to residents", "check"]]],
+    ["kind", "Type", [["slot", "Book time slots"], ["pass", "Pass only (walk in)"], ["link", "Opens another booking (functions)"]], "", 1], ["link_app", "Opens", [["", "–"], ["vb", "Function booking"], ["evc", "EV charging"]]], ["active", "Shown to residents", "check"]]],
   ["Timings & slots", [["windows", "Open times", "text", "One or more, e.g. 05:00-11:00, 16:00-23:00", 1], ["closed_days", "Closed on", "days"], ["slot_min", "Slot length (minutes)", "number", "15 to 480", 1],
     ["book_mode", "Capacity counts", [["person", "People per slot"], ["exclusive", "One flat takes the whole slot"]]], ["capacity", "Capacity", "number", "People per slot (or 1 for a whole court)", 1], ["max_slots", "Slots in a row allowed", "number"]]],
   ["Limits", [["per_day", "Bookings a day per flat", "number", "", 1], ["per_week", "Bookings a week per flat", "number", "", 1], ["advance_days", "Book up to (days ahead)", "number", "0 = today only", 1],

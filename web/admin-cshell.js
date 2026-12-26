@@ -24,8 +24,8 @@ const CS_ITEM = {
   ntc_rep: ["💬", "notice reply(ies) to read and close", ""],
   stf_new: ["🧹", "daily help to approve", "Added by residents or the guard; approve before they get a gate code."],
   noc_new: ["📄", "NOC application(s) to decide", ""],
-  vb_new: ["🏛️", "hall booking(s) to decide", ""],
-  vb_today: ["🎉", "hall booking(s) today", ""],
+  vb_new: ["🎉", "function booking(s) to decide", ""],
+  vb_today: ["🎉", "function booking(s) today", ""],
   evc_new: ["🔌", "EV charger application(s) to decide", ""],
   pat_rev: ["🛡️", "patrol scan(s) to check", "Scans the system flagged in the last 14 days (old or unknown QR, photo to check)."],
   gate_wait: ["🚪", "visitor(s) waiting at the gate now", ""],
@@ -42,7 +42,7 @@ const CS_ITEM = {
   op_due: ["🏷️", "AMC / licence ending within a week or ended", "Renew the AMC or licence and update the asset."],
   mt_occ: ["🔑", "owner / rented status change(s) to approve", "Rented flats pay the rented rate from the next bill."],
 };
-const CS_MODL = { residents: "Flats & residents", notices: "Notices", staff: "Daily help", noc: "NOC", venue: "Hall booking", evc: "EV", patrol: "Guard Patrol", gate: "Gate" };
+const CS_MODL = { residents: "Flats & residents", notices: "Notices", staff: "Daily help", noc: "NOC", venue: "Function booking", evc: "EV", patrol: "Guard Patrol", gate: "Gate" };
 VIEWS.csHome = async (m) => {
   CSH.home = await q(sb.rpc("cshell_home")); CSH.at = Date.now(); const h = CSH.home;
   const hr = +new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone: "Asia/Kolkata" }).format(SSP.serverNow());
@@ -196,7 +196,7 @@ function csFlatDraw() {
     notices: () => csTable(["Outward no.", "Subject", "Sent", "Reply by", "Read", "Status"], (f.notices || []).map((n) => [esc(n.out_no), esc(n.subject), csD(n.at), csD(n.reply_by), n.read ? "✅" : "–", csSt(n.status)]), "No notices sent to this flat.") + csOpenBtn("ntcFlat", "Flat history in Notices", "notices"),
     moves: () => `<h4>👤 Member requests</h4>` + csTable(["Name", "Role", "Asked on", "Stage", "Decided by"], (f.requests || []).map((r) => [esc(r.name), esc([r.role, r.relation].filter(Boolean).join(" · ")), csD(r.at), csSt(r.stage), esc(r.decided_by_name || "–")]), "No member requests.")
       + `<h4>🚚 Moves</h4>` + csTable(["Move", "Date", "Slot", "Status", "Names"], (f.moves || []).map((mv) => [mv.kind === "in" ? "Move-in" : "Move-out", csD(mv.on_date), esc(mv.slot), csSt(mv.status), esc(mv.names || "–")]), "No moves booked.") + csOpenBtn("rsJoin", "Member requests", "residents") + " " + csOpenBtn("rsMoves", "Moves", "residents"),
-    book: () => (f.halls ? `<h4>🏛️ Hall bookings</h4>` + csTable(["App no.", "Place", "Date", "Slot", "Occasion", "Status"], f.halls.map((v) => [v.app_no, esc(v.venue), csD(v.on_date), esc(v.slot), esc(v.occasion), csSt(v.status)]), "No hall bookings.") : "")
+    book: () => (f.halls ? `<h4>🎉 Function bookings</h4>` + csTable(["App no.", "Place", "Date", "Slot", "Occasion", "Status"], f.halls.map((v) => [v.app_no, esc(v.venue), csD(v.on_date), esc(v.slot), esc(v.occasion), csSt(v.status)]), "No function bookings.") : "")
       + (f.nocs ? `<h4>📄 NOC</h4>` + csTable(["App no.", "For", "Incoming", "Applied", "Valid until", "Status"], f.nocs.map((x) => [x.app_no, esc(x.txn), esc(x.in_name || "–"), csD(x.at), csD(x.valid_until), csSt(x.status)]), "No NOC applications.") : "")
       + (f.evs ? `<h4>🔌 EV charger</h4>` + csTable(["App no.", "Vehicle", "Charger", "Applied", "Status"], f.evs.map((x) => [x.app_no, esc(x.vehicle), esc(String(x.charger || "").replace(/_/g, " ")), csD(x.at), csSt(x.status)]), "No EV applications.") : ""),
     help: () => csTable(["Name", "Work", "Mobile", "Rating", "Status"], (f.help || []).map((g) => [`<b>${esc(g.name)}</b>`, esc(g.kind || "–"), esc(g.mobile || "–"), g.ratings ? `⭐ ${g.stars} (${g.ratings})` : "–", g.active === false ? csSt("left") : csSt(g.status)]), "No daily help linked to this flat.") + csOpenBtn("stfDir", "Daily help directory", "staff"),
