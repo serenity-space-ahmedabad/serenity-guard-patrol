@@ -7,7 +7,7 @@ R, errs = [], []
 def check(n, c, info=""): R.append((n, bool(c))); print(("PASS " if c else "FAIL ") + n + (f"  [{info}]" if info and not c else ""))
 REC = """window.__rpc=[];const rec=(n,r)=>(a)=>{window.__rpc.push([n,JSON.parse(JSON.stringify(a||{}))]);return typeof r==='function'?r(a):r;};
 for (const n of ['vb_decide','vb_settle','vb_refund','vb_withdraw']) MOCK.rpcOverride[n]=rec(n,null);
-MOCK.rpcOverride.vb_submit=rec('vb_submit',{id:'x',app_no:99,status:'submitted',ahead:0,total:8500});MOCK.rpcOverride.vb_settings=rec('vb_settings',{policy_version:2});0;"""
+MOCK.rpcOverride.vb_submit=rec('vb_submit',{id:'x',app_no:99,status:'submitted',ahead:0,total:8500});MOCK.rpcOverride.vb_settings=rec('vb_settings',{policy_version:2});MOCK.rpcOverride.vb_set_who=rec('vb_set_who',{ok:true,all_flats:true});0;"""
 def page(b, who, vw):
     pr = b.new_context(viewport={"width": vw[0], "height": vw[1]}).new_page()
     pr.on("pageerror", lambda e: errs.append(f"{who}:{e}")); pr.on("dialog", lambda d: d.accept())
@@ -18,7 +18,7 @@ try:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
     pr = page(b, "res", (390, 844)); pr.goto(f"http://localhost:{PORT}/events.html"); time.sleep(2.5); pr.evaluate(REC)
     pr.evaluate("openApp('apps')"); time.sleep(.6)
-    check("pilot resident: hall booking inside Applications", "Hall & area booking" in pr.inner_text("body"))
+    check("pilot resident: function booking inside Applications", "Function booking" in pr.inner_text("body"))
     pr.evaluate("openApp('vb')"); time.sleep(1); txt = pr.inner_text("body"); pr.screenshot(path=f"{OUT}/r_home.png", full_page=True)
     check("home: first come first served note and rates", "first come, first served" in txt and "Day ₹2,500" in txt and "Deposit ₹5,000" in txt, txt[:300])
     check("home: own approved booking listed", "Approved" in txt, txt[:900])
@@ -59,6 +59,9 @@ try:
     check("pandal / electricity note: arranged by the applicant, power from block connection", "does not provide a pandal" in pr.inner_text("body") and "block's common connection" in pr.inner_text("body"))
     pr.check("#vbfPower"); time.sleep(.3)
     pr.fill("#vbfGuests", "60"); pr.click("#vbfGo"); time.sleep(.4)
+    txt = pr.inner_text("body"); qa = pr.evaluate("document.querySelector('a[href^=\"upi://\"]')?.getAttribute('href')||''")
+    check("pay now = charge only, to the society account", "Pay now to the society account" in txt and "am=3500.00" in qa, qa)
+    check("deposit: give to the block representative, not the society account", pr.query_selector("#vbDepRep") is not None and "block representative" in pr.inner_text("#vbDepRep") and "Do not pay it to the society account" in txt)
     check("UPI reference required", not calls(pr, "vb_submit") and "12-digit UPI" in pr.inner_text("body"))
     pr.fill("#vbfRef", "412345679999"); pr.click("#vbfGo"); time.sleep(.4)
     check("undertaking required", not calls(pr, "vb_submit") and "accept the undertaking" in pr.inner_text("body"))
@@ -83,13 +86,13 @@ try:
     check("besnu: free, food hidden, no payment", not pr.query_selector("#vbfRef") and not pr.query_selector("#vbfFood") and "nothing to pay" in pr.inner_text("body"))
     check("besnu: date can be today", pr.evaluate("document.getElementById('vbfDate').min") == pr.evaluate("new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'})"))
     pr.evaluate("toggleLang()"); time.sleep(.4); pr.evaluate("Vb.go('home')"); time.sleep(.5); txt = pr.inner_text("body"); pr.screenshot(path=f"{OUT}/r_home_gu.png", full_page=True)
-    check("Gujarati: heading and FCFS note", "હોલ અને જગ્યા બુકિંગ" in txt and "પહેલા આવો, પહેલા પામો" in txt)
+    check("Gujarati: heading and FCFS note", "પ્રસંગ બુકિંગ" in txt and "પહેલા આવો, પહેલા પામો" in txt)
     pr.evaluate("toggleLang()"); pr.context.close()
     # resident outside the pilot
     pr = page(b, "res2", (390, 844)); pr.goto(f"http://localhost:{PORT}/events.html"); time.sleep(2.5)
-    check("non-pilot resident: no Applications / hall booking tile", "Hall & area booking" not in pr.inner_text("body") and "Applications" not in pr.inner_text("body"))
+    check("non-pilot resident: no Applications / hall booking tile", "Function booking" not in pr.inner_text("body") and "Applications" not in pr.inner_text("body"))
     pr.evaluate("openApp('vb')"); time.sleep(.8)
-    check("non-pilot resident: opening it directly falls back to home", "Hall & area booking" not in pr.inner_text("body")); pr.context.close()
+    check("non-pilot resident: opening it directly falls back to home", "Function booking" not in pr.inner_text("body")); pr.context.close()
     # committee
     pr = page(b, "admin", (1280, 900)); pr.goto(f"http://localhost:{PORT}/admin.html"); time.sleep(3); pr.evaluate(REC)
     pr.evaluate("go('vbDash')"); time.sleep(1.5); txt = pr.inner_text("#main"); pr.screenshot(path=f"{OUT}/a_dash.png", full_page=True)
@@ -102,7 +105,7 @@ try:
     ids = pr.evaluate("VBA.data.bookings.filter(r=>r.status==='submitted').sort((a,b)=>a.created_at<b.created_at?-1:1).map(r=>r.id)")
     pr.evaluate(f"vbaOpen('{ids[0]}')"); time.sleep(.5)
     pr.click(".modal .btn.g"); time.sleep(.4)
-    check("approve needs payment tick", not calls(pr, "vb_decide") and "payment reached" in pr.inner_text("body"))
+    check("approve needs payment tick", not calls(pr, "vb_decide") and "block representative has the deposit" in pr.inner_text("body"))
     pr.check("#vbaPay"); pr.click(".modal .btn.g"); time.sleep(1)
     c = calls(pr, "vb_decide"); check("approve sent with payment confirmed", c and c[0][1]["p_decision"] == "approved" and c[0][1]["p_pay_ok"] is True, c)
     pr.evaluate(f"vbaOpen('{ids[1]}')"); time.sleep(.5); pr.click(".modal .btn.d"); time.sleep(.4)
@@ -120,6 +123,11 @@ try:
     pr.evaluate("go('vbApps')"); time.sleep(1.2); pr.screenshot(path=f"{OUT}/a_apps.png", full_page=True)
     check("applications table lists all", pr.evaluate("document.querySelectorAll('#main tbody tr').length") == 8)
     pr.evaluate("go('vbSettings')"); time.sleep(1.2)
+    check("settings: who can book shows pilot flats and the open-to-all button", "Who can book" in pr.inner_text("#main") and "Pilot flats only" in pr.inner_text("#main") and pr.query_selector("button:has-text('Open to all flats')") is not None)
+    pr.click("button:has-text('Open to all flats')"); time.sleep(1)
+    c = calls(pr, "vb_set_who"); check("open to all flats saved", c and c[-1][1]["p_all"] is True, c)
+    pr.evaluate("go('vbSettings')"); time.sleep(1.2)
+    check("admin menu uses the new name", "Functions – board" in pr.inner_text("body") and "Function booking settings" in pr.inner_text("body"))
     check("settings: hall switch shows OFF", "Club house hall bookings" in pr.inner_text("#main") and "OFF" in pr.inner_text("#main"))
     pr.evaluate("[...document.querySelectorAll('#main button')].find(b=>b.textContent.trim()==='Turn ON').click()"); time.sleep(1)
     c = calls(pr, "vb_settings"); check("turning the hall ON saves it", c and any(v["k"] == "hall" and v["active"] is True for v in c[-1][1]["p"]["venues"]), c[-1:] if c else c)

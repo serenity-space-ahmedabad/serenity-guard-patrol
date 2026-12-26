@@ -125,7 +125,7 @@ try:
     for v, word in [("stfFlats", "Comes on Sundays too"), ("stfAtt", "Average"), ("stfRev", "Very punctual"), ("stfSet", "Ratings needed")]:
         pa.evaluate(f"go('{v}')"); time.sleep(.7); check(f"admin {v} renders", word in pa.inner_text("body")); pa.screenshot(path=f"{OUT}/a_{v}.png", full_page=True)
     pa.evaluate("go('modules')"); time.sleep(.7); txt = pa.inner_text("body"); pa.screenshot(path=f"{OUT}/a_modules.png", full_page=True)
-    check("modules on/off list", all(w in txt for w in ["Gate", "Society budget", "EV charging", "Hall booking", "NOC", "Daily help"]), txt[:800])
+    check("modules on/off list", all(w in txt for w in ["Gate", "Society budget", "EV charging", "Function booking", "NOC", "Daily help"]), txt[:800])
     pa.evaluate("[...document.querySelectorAll('.btable .btn')].find(b=>b.textContent.includes('Turn off')).click()"); time.sleep(.5)
     c = calls(pa, "app_module_set"); check("switch sends key and off", c and c[-1][1]["p_on"] is False, c)
     # dues filters

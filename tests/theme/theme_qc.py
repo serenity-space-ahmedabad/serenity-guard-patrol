@@ -87,7 +87,7 @@ with sync_playwright() as p:
             pr.evaluate("MyFlat.go('join')"); time.sleep(0.4); scan(pr, f"{THEME} {tag} res myflat-join", shot=(tag == 'm'))
             pr.evaluate("openApp('noc')"); time.sleep(0.4); pr.evaluate("Noc.edit()"); scan(pr, f"{THEME} {tag} res noc-form", shot=(tag == 'm'))
             pr.evaluate("openApp('vb')"); time.sleep(0.4); pr.evaluate("Vb.edit()"); scan(pr, f"{THEME} {tag} res vb-form", shot=(tag == 'm'))
-            check(f"{THEME} {tag} res vb-form: amount box shows night ₹3,500 + ₹5,000", pr.evaluate("(()=>{const t=document.querySelector('.vbsum')?.innerText||'';return /3,500/.test(t)&&/5,000/.test(t)&&/8,500/.test(t)})()"))
+            check(f"{THEME} {tag} res vb-form: pay ₹3,500 to the society account, ₹5,000 deposit to the block representative", pr.evaluate("(()=>{const t=document.querySelector('.vbsum')?.innerText||'';return /3,500/.test(t)&&/5,000/.test(t)&&!/8,500/.test(t)&&/block representative/.test(t)})()"))
             pr.evaluate("Vb.set('occasion','besnu')"); time.sleep(0.3)
             check(f"{THEME} {tag} res vb-form: besnu without food is free", pr.evaluate("/₹0/.test(document.querySelector('.vbsum')?.innerText||'') && !document.getElementById('vbfRef')"))
             pr.evaluate("Vb.go('rules')"); scan(pr, f"{THEME} {tag} res vb-rules", shot=(tag == 'm'))

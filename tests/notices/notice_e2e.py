@@ -100,7 +100,7 @@ try:
     for v, w in [("ntcList", "Outward register"), ("ntcIn", "Inward register"), ("ntcHolds", "Facilities on hold now"), ("ntcSet", "Who signs printed notices")]:
         pa.evaluate(f"go('{v}')"); time.sleep(.8); check(f"{v} renders", w in pa.inner_text("body")); pa.screenshot(path=f"{OUT}/a_{v}.png", full_page=True)
     pa.evaluate("go('ntcHolds')"); time.sleep(.6)
-    check("holds list: owner, facility, notice, amount", "Hall / common-area booking" in pa.inner_text("body") and "SS/NOTICE/OUT/" in pa.inner_text("body"))
+    check("holds list: owner, facility, notice, amount", "Function booking" in pa.inner_text("body") and "SS/NOTICE/OUT/" in pa.inner_text("body"))
     bid = pa.evaluate("NTC.d.blocks[0].id"); pa.evaluate(f"ntRestore('{bid}','')"); time.sleep(.3); pa.fill("#nrI", "SS/NOTICE/IN/2026-27/0999"); pa.fill("#nrR", "Dues cleared"); pa.evaluate(f"ntRestoreGo('{bid}','',document.querySelector('#ntSub .btn'))"); time.sleep(.3)
     check("restore: unknown inward number explained", "not in this year's inward register" in pa.inner_text("body") and not calls(pa, "notice_unblock"))
     pa.fill("#nrI", ""); pa.evaluate(f"ntRestoreGo('{bid}','',document.querySelector('#ntSub .btn'))"); time.sleep(.6)
