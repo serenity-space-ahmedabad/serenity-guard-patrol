@@ -19,6 +19,7 @@
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Gujarati",sans-serif; }
   header { background:#0f172a; color:#fff; padding:12px 20px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  @media (max-width:1399px) { header > .muted { display:none; } }   /* email moves to the Log out button's tooltip so the header stays on one line */
   header b { font-size:16px; } header .sp { flex:1; } header .clk { font-variant-numeric:tabular-nums; color:#bae6fd; }
   header button { background:none; border:1px solid #475569; color:#cbd5e1; border-radius:8px; padding:5px 10px; cursor:pointer; }
   nav { display:flex; gap:4px; padding:8px 20px 0; background:#fff; border-bottom:1px solid var(--line); overflow-x:auto; }
@@ -363,8 +364,8 @@ const SECTIONS_FOR = () => SECTIONS_ALL.filter((x) => canMod(x.mod)).map((x) => 
 let SECTIONS = [];
 const sectionOf = (t) => SECTIONS.find((s) => s.tabs.some(([k]) => k === t)) || SECTIONS[0];
 function shell() {
-  root.innerHTML = `<header><b><span class="lg">Serenity Society Management</span><span class="smt">Serenity Admin</span></b>${MYROLE?.is_super ? ' <span class="chip" style="margin-left:8px">Super admin</span>' : ""}<span class="sp"></span><a href="events.html" target="_blank" style="color:#bae6fd;text-decoration:none">🏠 <span class="lg">Residents' app </span><span class="smt">Residents </span>↗</a>
-      ${CSH.on ? '<button class="cskbtn" onclick="csK()" aria-label="Search (Ctrl K)" title="Search flats, people, vehicles, pages (Ctrl K)">🔍<span class="lg"> Search</span> <kbd class="lg">Ctrl K</kbd></button>' : ""}<span class="clk" id="clk"></span><span class="muted" style="color:#94a3b8">${esc(me.email)}</span><button class="thm" onclick="UITheme.toggle()" aria-label="Dark theme">🌙</button><button onclick="logout()">Log out</button></header>
+  root.innerHTML = `<header><b><span class="lg">Serenity Society Management</span><span class="smt">Serenity Admin</span></b>${MYROLE?.is_super ? ' <span class="chip" style="margin-left:8px">Super admin</span>' : ""}<span class="sp"></span><a href="events.html" target="_blank" style="color:#bae6fd;text-decoration:none" title="Residents' app">🏠 Residents ↗</a><a href="index.html" target="_blank" style="color:#bae6fd;text-decoration:none;margin-left:10px" title="Guards' and staff app – login page">🛡️ Guards ↗</a>
+      ${CSH.on ? '<button class="cskbtn" onclick="csK()" aria-label="Search (Ctrl K)" title="Search flats, people, vehicles, pages (Ctrl K)">🔍<span class="lg"> Search</span> <kbd class="lg">Ctrl K</kbd></button>' : ""}<span class="clk" id="clk"></span><span class="muted" style="color:#94a3b8">${esc(me.email)}</span><button class="thm" onclick="UITheme.toggle()" aria-label="Dark theme">🌙</button><button onclick="logout()" title="Log out ${esc(me.email)}">Log out</button></header>
     <div class="tabbar"><div class="secs" id="secs"></div><nav id="nav"></nav></div><main id="main"></main><div id="toast"></div>
     <button id="toTop" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆</button>`;
   UITheme.sync();
@@ -380,11 +381,16 @@ function drawBadges() {   // the patrol "to review" badge on the Guard Patrol se
     if (!bd) { bd = document.createElement("span"); bd.className = "badge"; b.appendChild(bd); } bd.textContent = PENDING_SCANS;
   }
 }
+// phone back swipe: back to the page opened before (up to 30 steps)
+let TAB_HIST = [], TAB_BACKING = false;
+AppBack.add(() => { if (!TAB_HIST.length) return false; TAB_BACKING = true; go(TAB_HIST.pop()); return true; });
 async function go(t) {
+  const backing = TAB_BACKING; TAB_BACKING = false;
   if (t === "routes" && typeof RT !== "undefined") RT = { id: null, step: "details" };
   SECTIONS = SECTIONS_FOR();
   if (!SECTIONS.length) { document.getElementById("main").innerHTML = `<div class="empty">No module is given to you yet. Ask the super admin.</div>`; return; }
   if (!VIEWS[t] || !SECTIONS.some((x) => x.tabs.some(([k]) => k === t))) t = SECTIONS[0].tabs[0][0];
+  if (!backing && tab && t !== tab && TAB_HIST[TAB_HIST.length - 1] !== tab) { TAB_HIST.push(tab); if (TAB_HIST.length > 30) TAB_HIST.shift(); }
   tab = t; try { localStorage.setItem("ssp_admin_tab", t); } catch (e) {}
   const sec = sectionOf(t), tmod = sec.tabs.find(([k]) => k === t)?.[2] || sec.mod;
   RO = !!tmod && !canEditMod(tmod); CURMOD = tmod || ""; installReadOnlyGuard(); document.body.classList.toggle("ro", RO);

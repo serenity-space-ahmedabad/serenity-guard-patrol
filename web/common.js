@@ -261,3 +261,39 @@ const UICam = {
     return data?.signedUrl || "";
   },
 };
+
+// ---------- phone back gesture / back button: one step back inside the app ----------
+// Phones with gesture navigation have no back key: the swipe goes back in the browser's history. Without this, one swipe
+// left the app. Now a swipe closes the open pop-up, else the page's own "one step back" (AppBack.add), else it says
+// "swipe again to close" and the next swipe leaves. SOS / alarm pop-ups are never closed this way.
+const AppBack = (() => {
+  const steps = []; let armed = false;
+  const vis = (el) => !!el && el.isConnected && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
+  const CLOSE = /^(✕|×|✖|❌|x$|close|cancel|back|not now|no$|બંધ|રદ|પાછા|ના$)/i;
+  const label = (b) => (b.textContent || b.getAttribute("aria-label") || "").replace(/^[\s⬅️←‹]+/u, "").trim();
+  function closeTop() {
+    const ovs = [...document.querySelectorAll(".camov, .csk, .modal, .gModal, .panel")]
+      .filter((o) => vis(o) && !o.matches('[role="alertdialog"], [data-noback], #g2Sos, .bdalarm'));
+    const o = ovs.pop(); if (!o) return false;
+    const btns = [...o.querySelectorAll("button")].filter(vis);
+    const b = o.querySelector("[data-x]") || btns.find((x) => /closest\(['"]\.(modal|gModal)['"]\)\.remove\(\)|closeModal\(\)/.test(x.getAttribute("onclick") || ""))
+      || btns.find((x) => CLOSE.test(label(x)));
+    if (b) { b.click(); return true; }
+    if (o.matches(".panel")) return false;   // full-screen guard panels without a close button stay
+    o.querySelectorAll("video").forEach((v) => v.srcObject?.getTracks?.().forEach((t) => t.stop()));
+    o.remove(); return true;
+  }
+  function step() {
+    try { if (closeTop()) return true; for (const f of steps) if (f()) return true; } catch (e) { console.warn("back", e); }
+    return false;
+  }
+  function arm() { if (armed) return; try { history.pushState({ ssBack: 1 }, ""); armed = true; } catch (_) {} }
+  window.addEventListener("popstate", () => {
+    armed = false;
+    if (step()) return arm();
+    if (matchMedia("(pointer: coarse)").matches) SSP.toast("Swipe back again to close the app · બંધ કરવા ફરી પાછળ સ્વાઇપ કરો");
+    // not armed again: the next back leaves the app; any tap arms it again
+  });
+  ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, arm, { capture: true, passive: true }));
+  return { add: (f) => steps.push(f), vis, step };
+})();

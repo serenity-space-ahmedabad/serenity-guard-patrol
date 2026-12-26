@@ -248,6 +248,13 @@ function setBack() {
   const b = document.getElementById("homeBtn"); if (b) b.style.display = APP === "home" ? "none" : "";
   document.getElementById("hsub").textContent = APP === "meal" ? t("tMeal") : APP === "gate" ? t("tGate") : APP === "acc" ? t("tAcc") : APP === "evc" ? t("tEvc") : APP === "vb" ? t("tVb") : APP === "notices" ? t("tNotices") : APP === "board" ? t("tBoard") : APP === "docs" ? t("tDocs") : APP === "helpdesk" ? t("tHd") : APP === "mpay" ? t("tMp") : APP === "amen" ? t("tAm") : APP === "gov" ? t("tGov") : APP === "park" ? t("tPark") : APP === "groups" ? t("tGroups") : APP === "ads" ? t("tAds") : APP === "pets" ? t("tPets") : APP === "svc" ? t("tSvc") : APP === "myflat" ? t("tMyFlat") : APP === "pay" ? t("shPay") : APP === "bookings" ? t("shBook") : APP === "more" ? t("shMore") : APP === "inbox" ? t("shInbox") : APP === "profile" ? t("shProfile") : APP === "staff" ? t("tStaff") : APP === "noc" ? t("tNoc") : APP === "apps" ? t("tApps") : APP === "events" ? t("tEvents") : APP === "score" ? t("tScore") : t("tHome");
 }
+// phone back swipe: an in-page "‹ Back" first, else the header ‹ (home / all apps)
+AppBack.add(() => {
+  const ib = [...document.querySelectorAll("button")].find((b) => b.id !== "homeBtn" && !b.closest(".modal") && /^\s*(‹|⬅|←)/u.test(b.textContent || "") && AppBack.vis(b));
+  if (ib) { ib.click(); return true; }
+  const hb = document.getElementById("homeBtn"); if (APP !== "home" && AppBack.vis(hb)) { hb.click(); return true; }
+  return false;
+});
 function openApp(a, tab) { APP = a; localStorage.setItem("res_app", a); if (a === "events" && tab) TAB = tab; if (a === "gate") return Gate.go(tab); if (a === "acc") return AccRes.go(); if (a === "evc") return Evc.go(tab); if (a === "vb") return Vb.go(tab); if (a === "noc") return Noc.go(tab); if (a === "staff") return Staff.go(tab); if (a === "notices") return Notices.go(); if (a === "board") return Board.go(tab); if (a === "docs") return Docs.go(tab); if (a === "helpdesk") return Hd.go(tab); if (a === "mpay") return Mp.go(tab); if (a === "amen") return Am.go(tab); if (a === "gov") return Gov.go(tab); if (["park", "groups", "ads", "pets", "svc"].includes(a)) return Cm.go(a, tab); if (a === "myflat") return MyFlat.go(tab); if (["pay", "bookings", "more", "inbox", "profile"].includes(a)) return Shell.go(a, tab); if (a === "apps") return Apps.go(); if (a === "meal") return Meal.go(tab || Meal.tab()); if (a === "score") return Score.go(tab); render(); window.scrollTo({ top: 0 }); }
 function render() {
   localStorage.setItem("res_app", APP); setBack();

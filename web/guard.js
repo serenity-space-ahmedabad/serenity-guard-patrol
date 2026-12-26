@@ -362,6 +362,8 @@ function renderHome() {
 }
 
 // ---------- Home tiles (one per module) ----------
+// phone back swipe: the screen's own top button (⬅ Back / 🏠 Home)
+AppBack.add(() => { const b = [...document.querySelectorAll(".shead button")].filter(AppBack.vis).pop(); if (b) { b.click(); return true; } return false; });
 let VIEW = "home";   // home | patrol | hk
 function goHome() { VIEW = "home"; lastSpoken = ""; renderHome(); }
 function openPatrol() { VIEW = "patrol"; lastSpoken = ""; renderHome(); }
