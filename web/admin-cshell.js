@@ -91,7 +91,7 @@ function csK() {
   document.getElementById("csk")?.remove();
   const el = document.createElement("div"); el.id = "csk"; el.className = "csk"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Search");
   el.innerHTML = `<div class="box"><div data-f class="cskin"><label for="cskq" class="sr">Search</label>
-      <input id="cskq" autocomplete="off" spellcheck="false" placeholder="Flat (E-903), name, last 4 digits of mobile, vehicle, or page…" aria-describedby="cskh">
+      <input id="cskq" data-search="ctrlk" autocomplete="off" spellcheck="false" placeholder="Flat (E-903), name, last 4 digits of mobile, vehicle, or page…" aria-describedby="cskh">
       ${csInfo("Examples: E-903 or e903 for a flat · Shop 5 · a name like 'Kavya' · 2198 (last 4 digits of a mobile; numbers stay hidden) · GJ01 for a vehicle · 'NOC' or 'Moves' for a page. You only see what your role allows.", "How to search")}
       <kbd>Esc</kbd></div><div id="cskh" class="muted cskhint">↑ ↓ to move · Enter to open · Esc to close</div><div id="cskr" class="cskr" role="listbox"></div></div>`;
   el.onclick = (e) => { if (e.target === el) el.remove(); };

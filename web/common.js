@@ -297,3 +297,39 @@ const AppBack = (() => {
   ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, arm, { capture: true, passive: true }));
   return { add: (f) => steps.push(f), vis, step };
 })();
+
+// ---------- typing: keep the keyboard open when a page redraws while you type ----------
+// Some search boxes refresh the list (and the box itself) after each letter; on a phone that closed the keyboard.
+// The box that was being typed in gets the focus and the cursor back at once, in the same moment, so the keyboard stays.
+(function () {
+  const TEXT = 'input:not([type=checkbox]):not([type=radio]):not([type=date]):not([type=time]):not([type=file]):not([type=range]):not([type=button]):not([type=submit]),textarea';
+  const sel = (el) => { if (el.id) return "#" + CSS.escape(el.id);
+    for (const a of ["name", "aria-label", "placeholder", "data-search"]) { const v = el.getAttribute(a); if (v) return `${el.tagName.toLowerCase()}[${a}="${CSS.escape(v)}"]`; } return ""; };
+  let last = null;
+  document.addEventListener("input", (e) => { const t = e.target; if (!t.matches?.(TEXT)) return; const s = sel(t); last = s ? { s, a: t.selectionStart, b: t.selectionEnd, at: Date.now() } : null; }, true);
+  document.addEventListener("pointerdown", (e) => { if (last && !e.target.closest?.(last.s)) last = null; }, true);
+  const mo = new MutationObserver(() => {
+    if (!last || Date.now() - last.at > 3000) return;
+    const a = document.activeElement; if (a && a !== document.body && a.isConnected) return;   // still typing, or the user moved on
+    const el = document.querySelector(last.s); if (!el || !el.matches(TEXT)) return;
+    try { el.focus({ preventScroll: true }); const n = el.value.length; el.setSelectionRange(Math.min(last.a ?? n, n), Math.min(last.b ?? n, n)); } catch (_) {}
+  });
+  const start = () => mo.observe(document.body, { childList: true, subtree: true });
+  document.body ? start() : document.addEventListener("DOMContentLoaded", start);
+})();
+
+// ---------- search boxes: a search icon that stays while you type ----------
+// Any box that searches (hint starting with 🔍, or a "Search" label / name) gets a fixed magnifier on the left.
+(function () {
+  const st = document.createElement("style");
+  st.textContent = `html body input.srchi.srchi, html[data-theme] body input.srchi.srchi { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") !important;
+    background-repeat:no-repeat !important; background-position:10px 50% !important; background-size:18px 18px !important; padding-left:36px !important; }`;
+  document.head.appendChild(st);
+  const isSearch = (i) => { const ph = i.getAttribute("placeholder") || "", al = (i.getAttribute("aria-label") || "") + " " + (i.getAttribute("name") || "");
+    const lab = i.id && document.querySelector(`label[for="${CSS.escape(i.id)}"]`), prev = i.previousElementSibling;
+    return i.type === "search" || i.hasAttribute("data-search") || /^\s*🔍/u.test(ph) || /search|find/i.test(al) || /^\s*(🔍\s*)?search\b/i.test((lab || (prev && prev.tagName === "LABEL" ? prev : null))?.textContent || ""); };
+  const tag = (root) => (root.querySelectorAll ? root : document).querySelectorAll('input:not(.srchi):not([type=checkbox]):not([type=radio]):not([type=date]):not([type=number])').forEach((i) => {
+    if (!isSearch(i)) return; i.classList.add("srchi"); const ph = i.getAttribute("placeholder"); if (ph) i.setAttribute("placeholder", ph.replace(/^\s*🔍\s*/u, "")); });
+  const run = () => { tag(document); new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) tag(n.matches?.("input") ? n.parentNode || document : n); }).observe(document.body, { childList: true, subtree: true }); };
+  document.body ? run() : document.addEventListener("DOMContentLoaded", run);
+})();

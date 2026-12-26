@@ -369,7 +369,7 @@ function shell() {
     <div class="tabbar"><div class="secs" id="secs"></div><nav id="nav"></nav></div><main id="main"></main><div id="toast"></div>
     <button id="toTop" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆</button>`;
   UITheme.sync();
-  if (CSH.on && !sessionStorage.getItem("cs_started")) { tab = "csHome"; try { sessionStorage.setItem("cs_started", "1"); } catch (_) {} }
+  tab = CSH.on ? "csHome" : "";   // always opens on the first page (home), not the page left last time
   addEventListener("scroll", () => document.getElementById("toTop")?.classList.toggle("show", scrollY > 900), { passive: true });
   setInterval(() => { const c = document.getElementById("clk"); if (c) c.textContent = "Server time " + fmtDateTime(SSP.serverNow()); }, 1000);
   go(tab);

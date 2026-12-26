@@ -143,7 +143,7 @@ const BLOCKS = "ABCDEFGHI".split("");
 let CAT = null, MY = [], DATES = [], PAYC = null, TAB = localStorage.getItem("ev_tab") || "dates", VIEW = null, SCH = null, TICK = null;
 const APP_Q = ((q) => (q === "residents" ? "myflat" : q))(new URLSearchParams(location.search).get("app"));
 const BOARD_Q = new URLSearchParams(location.search).get("board");
-let APP = (BOARD_Q && "board") || (new URLSearchParams(location.search).get("hd") && "helpdesk") || (["notices", "staff", "myflat", "board", "docs", "helpdesk", "pay", "mpay", "amen", "gov", "park", "groups", "ads", "pets", "svc"].includes(APP_Q) && APP_Q) || localStorage.getItem("res_app") || "home";   // home | events | meal
+let APP = (BOARD_Q && "board") || (new URLSearchParams(location.search).get("hd") && "helpdesk") || (["notices", "staff", "myflat", "board", "docs", "helpdesk", "pay", "mpay", "amen", "gov", "park", "groups", "ads", "pets", "svc"].includes(APP_Q) && APP_Q) || "home";   // always opens on the home screen (a link from a notification still opens its page)   // home | events | meal
 
 // ---------------- Auth ----------------
 let authMode = "login";

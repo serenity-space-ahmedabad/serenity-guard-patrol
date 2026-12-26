@@ -59,7 +59,7 @@ VIEWS.vbDash = async (m) => {
       ${UIX.gauge({ title: "Booking income", icon: "💰", value: income, max: Math.max(income, 100000), text: vbaRs(income), sub: `FY ${fy}-${String(fy + 1).slice(2)}`, tone: "good", foot: `${vbaRs(refundSum)} refunds to pay` })}
     </div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
-      <div class="card"><h3>⏳ Waiting – first come, first served (${waiting.length})</h3>${waiting.length ? waiting.map((r) => line(r, ` · applied ${fmtDateTime(r.created_at)}${r.ahead ? ` · <b>${r.ahead} earlier for same slot</b>` : ""}${r.taken ? " · <b>slot already approved</b>" : ""}`)).join("") : `<div class="empty">Nothing waiting.</div>`}</div>
+      <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3>⏳ Waiting – first come, first served (${waiting.length})</h3><button class="btn g xs" onclick="vbaNew()">➕ Apply for a flat</button></div>${waiting.length ? waiting.map((r) => line(r, ` · applied ${fmtDateTime(r.created_at)}${r.ahead ? ` · <b>${r.ahead} earlier for same slot</b>` : ""}${r.taken ? " · <b>slot already approved</b>" : ""}`)).join("") : `<div class="empty">Nothing waiting.</div>`}</div>
       <div class="card"><h3>🧹 After the program – settle deposit (${toSettle.length})</h3>${toSettle.length ? toSettle.map((r) => line(r, ` · deposit ${vbaRs(r.deposit)}`)).join("") : `<div class="empty">Nothing to settle.</div>`}</div>
       <div class="card"><h3>↩️ Refunds to pay (${refunds.length})</h3>${refunds.length ? refunds.map((r) => line(r, ` · <b>${vbaRs(r.refund_due)}</b>`)).join("") : `<div class="empty">No refunds pending.</div>`}</div>
       <div class="card"><h3>🎉 Upcoming approved (${upcoming.length})</h3>${upcoming.length ? upcoming.slice(0, 12).map((r) => line(r, `${r.sound !== "none" ? ` · 🔊 ${vbaSnd(r)}` : ""} · ${r.guests} guests`)).join("") : `<div class="empty">No programs booked.</div>`}</div>
@@ -88,7 +88,7 @@ function vbaShift(n) { const [y, m] = VBA.month.split("-").map(Number); VBA.mont
 VIEWS.vbApps = async (m) => {
   const d = await vbaLoad(), rows = vbaFiltered(d.bookings).slice().sort((a, b) => a.on_date === b.on_date ? (a.created_at < b.created_at ? -1 : 1) : a.on_date < b.on_date ? -1 : 1);
   m.innerHTML = `${vbaFilters("vbApps")}
-    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>📋 Applications (${rows.length})</h3><button class="btn s xs" data-ro="ok" onclick="vbaCsv()">⬇ CSV</button></div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>📋 Applications (${rows.length})</h3><div class="row" style="gap:6px"><button class="btn g xs" onclick="vbaNew()">➕ Apply for a flat</button><button class="btn s xs" data-ro="ok" onclick="vbaCsv()">⬇ CSV</button></div></div>
     ${rows.length ? `<table class="btable"><thead><tr><th>#</th><th>Flat</th><th>Place</th><th>Date &amp; time</th><th>Program</th><th>Guests</th><th>Sound</th><th style="text-align:right">Amount</th><th>Payment</th><th>Applied</th><th>Status</th><th></th></tr></thead><tbody>
       ${rows.map((r) => `<tr><td>${r.app_no}<div class="muted mono">${esc(r.inward_no || "")}</div>${r.outward_no ? `<div class="muted mono">${esc(r.outward_no)}</div>` : ""}</td><td><b>${esc(r.block)}-${esc(r.flat)}</b><div class="muted">${esc(r.applicant_name || "")}</div></td><td>${esc(vbaPlace(r))}</td>
         <td>${fmtDate(r.on_date)}<div class="muted">${VB_SLOT[r.slot]}</div></td><td>${esc(VB_OCC[r.occasion])}${r.occasion_note ? `<div class="muted">${esc(r.occasion_note)}</div>` : ""}</td><td>${r.guests}</td>
@@ -233,4 +233,107 @@ async function vbaSavePol(btn) {
   if (!confirm("Save the rules? If the text changed, residents will need to accept the undertaking again.")) return;
   btn.disabled = true;
   try { const r = await q(sb.rpc("vb_settings", { p: { policy_md: document.getElementById("vsPol").value } })); toast(`Saved – rules v${r.policy_version}`); await vbaLoad(true); go("vbSettings"); } finally { btn.disabled = false; }
+}
+
+// ---------- committee applies on behalf of a flat ----------
+// Same checks as a resident's application (server side). The member's agreement to the rules is confirmed by the committee.
+let VBN = null;
+function vbaNew() {
+  VBN = { unit: "", name: "", people: [], open: 0, occupant: "owner", occasion: "birthday", occasion_note: "", on_date: "", slot: "night", places: [{ venue_key: "", area_block: "", venue_other: "" }],
+    guests: "", food: "caterer", cook_area: "", sound: "none", sound_from: "", sound_until: "", tent: false, extra_power: false, pay_mode: "upi", pay_ref: "", und: false, err: {}, top: "" };
+  const el = modal(`<div id="vbnBox"></div>`); el.querySelector(".box").style.maxWidth = "760px"; vbnDraw();
+}
+function vbnRead() {
+  const v = (id) => document.getElementById(id), g = (id) => (v(id) ? v(id).value : undefined);
+  if (!VBN || !v("vbnUnit")) return;
+  Object.assign(VBN, { unit: g("vbnUnit").trim(), name: g("vbnName").trim(), occupant: g("vbnOccu"), occasion: g("vbnOcc"), occasion_note: (g("vbnNote") || "").trim(), on_date: g("vbnDate"), slot: g("vbnSlot"),
+    guests: g("vbnGuests"), food: g("vbnFood") ?? VBN.food, cook_area: (g("vbnCook") ?? VBN.cook_area).trim(), sound: g("vbnSound"), sound_from: g("vbnFrom") ?? "", sound_until: g("vbnTill") ?? "",
+    tent: v("vbnTent").checked, extra_power: v("vbnPower").checked, pay_mode: (document.querySelector('input[name="vbnPay"]:checked') || {}).value || VBN.pay_mode, pay_ref: (g("vbnRef") ?? "").trim(), und: v("vbnUnd").checked });
+  VBN.places = VBN.places.map((p, i) => ({ venue_key: g("vbnV" + i) ?? p.venue_key, area_block: g("vbnB" + i) ?? "", venue_other: (g("vbnO" + i) ?? "").trim() }));
+}
+function vbnPrice() {
+  const c = VBA.data.cfg, n = VBN.places.length;
+  if (VBN.occasion === "besnu" && c.besnu_free) return [0, 0];
+  return [Number(c["rate_" + VBN.slot]) + Number(c.extra_place_rate || 0) * Math.max(0, n - 1), Number(c.deposit)];
+}
+function vbnDraw() {
+  const c = VBA.data.cfg, N = VBN, E = N.err, venues = c.venues.filter((v) => v.active !== false), today = VBA.data.today;
+  const req = '<span class="req">*</span>', er = (k) => (E[k] ? `<div class="ferr" role="alert">⚠ ${esc(E[k])}</div>` : ""), bad = (k) => (E[k] ? ' class="inv" aria-invalid="true"' : "");
+  const fld = (k, label, html, r, info) => `<div data-f id="vbnf_${k}"><label>${label}${r ? " " + req : ""}${info ? " " + UIInfo.i(info) : ""}</label>${html}${er(k)}</div>`;
+  const opt = (pairs, val) => pairs.map(([k, l]) => `<option value="${esc(k)}" ${String(val) === String(k) ? "selected" : ""}>${esc(l)}</option>`).join("");
+  const [chg, dep] = vbnPrice(), maxD = new Date(Date.parse(today) + c.max_days * 864e5).toISOString().slice(0, 10);
+  const place = (p, i) => { const v = venues.find((x) => x.k === p.venue_key), blks = v && Array.isArray(v.blocks) ? v.blocks : [];
+    return `<div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin:6px 0"><div class="row" style="justify-content:space-between;align-items:center"><b>📍 Place ${i + 1}</b>${N.places.length > 1 ? `<button type="button" class="btn s xs" onclick="vbnRead();VBN.places.splice(${i},1);vbnDraw()">Remove</button>` : ""}</div>
+      <div class="g2">${fld("place" + i, "Place", `<select id="vbnV${i}"${bad("place" + i)} onchange="vbnRead();VBN.places[${i}].area_block='';vbnDraw()"><option value="">– choose –</option>${opt([...venues.map((x) => [x.k, x.name]), ["other", "Other place (describe)"]], p.venue_key)}</select>`, true)}
+      ${blks.length ? fld("block" + i, "Block", `<select id="vbnB${i}"${bad("block" + i)}><option value="">– choose –</option>${opt(blks.map((b) => [b, b + " block"]), p.area_block)}</select>`, true, "This place is next to more than one block. Choose which block's area.") : p.venue_key === "other" ? fld("other" + i, "Describe the place", `<input id="vbnO${i}" maxlength="120"${bad("other" + i)} value="${esc(p.venue_other)}" placeholder="e.g. lawn near the temple">`, true) : "<div></div>"}</div></div>`; };
+  document.getElementById("vbnBox").innerHTML = `<h2 style="margin-top:0">➕ Apply for a flat</h2>
+    <p class="muted" style="margin:0 0 6px">For a member who asks the committee to book. Same rules and checks as an application from the app. ${req} = required</p>
+    ${N.top ? `<div class="robar" role="alert" style="background:var(--rbg);color:var(--red);border-color:transparent">⚠ ${esc(N.top)}</div>` : ""}
+    <div class="g2">${fld("unit", "Flat or shop", `<input id="vbnUnit" maxlength="12"${bad("unit")} value="${esc(N.unit)}" placeholder="e.g. E-903" onchange="vbnFlat()">`, true, "Any flat or shop of the society, even if nobody from it is on the app. Write it as E-903 or SHOP-5.")}
+      ${fld("name", "Member's name", `<input id="vbnName" maxlength="80" list="vbnPeople"${bad("name")} value="${esc(N.name)}" placeholder="Name of the member booking"><datalist id="vbnPeople">${N.people.map((x) => `<option value="${esc(x.name)}">${esc(x.role)}</option>`).join("")}</datalist>`, true, N.people.length ? "Names from Flats & residents are suggested. You can also type another name." : "")}</div>
+    ${N.unit && N.open ? `<div class="muted" style="margin:-4px 0 6px">This flat already has ${N.open} open booking(s). Limit: ${c.active_per_flat}.</div>` : ""}
+    <div class="g2">${fld("occupant", "The member is", `<select id="vbnOccu">${opt([["owner", "Owner"], ["tenant", "Tenant"]], N.occupant)}</select>`, true)}
+      ${fld("occasion", "Program", `<select id="vbnOcc" onchange="vbnRead();if(VBN.occasion==='besnu')VBN.food='none';vbnDraw()">${opt(Object.entries(VB_OCC), N.occasion)}</select>`, true)}</div>
+    ${fld("note", "About the program", `<input id="vbnNote" maxlength="300"${bad("note")} value="${esc(N.occasion_note)}" placeholder="e.g. son's 5th birthday">`, N.occasion === "other")}
+    <div class="g2">${fld("date", "Date of the program", `<input id="vbnDate" type="date"${bad("date")} min="${today}" max="${maxD}" value="${esc(N.on_date)}">`, true, `At least ${c.min_days} days ahead (besnu any day), at most ${c.max_days} days ahead.`)}
+      ${fld("slot", "Time", `<select id="vbnSlot" onchange="vbnRead();vbnDraw()">${opt([["day", `Day · ${c.slot_day}`], ["night", `Night · ${c.slot_night}`], ["full", `Full day & night · ${c.slot_full}`]], N.slot)}</select>`, true)}</div>
+    <label style="display:block;margin-top:8px;font-weight:700">Places ${req} <span class="muted" style="font-weight:400">(up to ${c.max_places} for the same program)</span></label>
+    ${N.places.map(place).join("")}
+    ${N.places.length < c.max_places ? `<button type="button" class="btn s xs" onclick="vbnRead();VBN.places.push({venue_key:'',area_block:'',venue_other:''});vbnDraw()">➕ Add another place</button>` : ""}
+    <div class="g2" style="margin-top:8px">${fld("guests", "Expected guests", `<input id="vbnGuests" type="number" min="1" max="${c.max_guests}" step="1"${bad("guests")} value="${esc(N.guests)}">`, true, `Up to ${c.max_guests} people.`)}
+      ${N.occasion === "besnu" ? "<div></div>" : fld("food", "Food", `<select id="vbnFood"${bad("food")} onchange="vbnRead();vbnDraw()">${opt(Object.entries(VB_FOOD), N.food)}</select>`, true)}</div>
+    ${N.occasion !== "besnu" && N.food === "cook" ? fld("cook", "Kitchen / cooking area", `<input id="vbnCook" maxlength="200"${bad("cook")} value="${esc(N.cook_area)}" placeholder="e.g. back parking corner, away from cars">`, true) : ""}
+    <div class="g2">${fld("sound", "Sound", `<select id="vbnSound" onchange="vbnRead();vbnDraw()">${opt(Object.entries(VB_SOUND), N.sound)}</select>`, true, `No sound after ${String(c.sound_end).slice(0, 5)} (police notification).`)}<div></div></div>
+    ${N.sound !== "none" ? `<div class="g2">${fld("sound_from", "Sound from", `<input id="vbnFrom" type="time" min="06:00" max="${String(c.sound_end).slice(0, 5)}"${bad("sound_from")} value="${esc(N.sound_from)}">`, true)}${fld("sound_until", "Sound until", `<input id="vbnTill" type="time" min="06:00" max="${String(c.sound_end).slice(0, 5)}"${bad("sound_until")} value="${esc(N.sound_until)}">`, true)}</div>` : ""}
+    <label class="chk"><input type="checkbox" id="vbnTent" ${N.tent ? "checked" : ""}> The member will put up their own pandal / tent</label>
+    <label class="chk"><input type="checkbox" id="vbnPower" ${N.extra_power ? "checked" : ""}> The member will take electricity from the block's common connection</label>
+    <div class="card" style="margin:10px 0;padding:10px">${chg + dep > 0 ? `<div style="display:flex;justify-content:space-between;gap:12px"><span>Charge – to the society account</span><b>${vbaRs(chg)}</b></div><div style="display:flex;justify-content:space-between;gap:12px;margin-top:4px"><span>Refundable deposit – to the block representative</span><b>${vbaRs(dep)}</b></div>` : `<b>Besnu without food is free – nothing to pay.</b>`}</div>
+    ${chg + dep > 0 ? fld("pay", "How the charge was paid", `<div class="row" style="gap:16px">${[["upi", "UPI to the society account"], ["office", "At the society office (cheque)"]].map(([k, l]) => `<label class="chk"><input type="radio" name="vbnPay" value="${k}" ${N.pay_mode === k ? "checked" : ""} onchange="vbnRead();vbnDraw()"> ${l}</label>`).join("")}</div>`, true)
+      + (N.pay_mode === "upi" ? fld("pay_ref", "12-digit UPI reference (UTR)", `<input id="vbnRef" inputmode="numeric" maxlength="12"${bad("pay_ref")} value="${esc(N.pay_ref)}" placeholder="e.g. 412345678901">`, true, "From the member's UPI app, under the payment details.") : "") : ""}
+    <div data-f id="vbnf_und"><label class="chk"><input type="checkbox" id="vbnUnd" ${N.und ? "checked" : ""}${bad("und")}> The member has read the booking rules (v${c.policy_version}) and agrees to the undertaking ${req}</label>${er("und")}</div>
+    <div class="factions"><button class="btn s" onclick="closeModal()">Cancel</button><button class="btn g" id="vbnGo" onclick="vbnSave(this)">Send application</button></div>`;
+  tidy(document.getElementById("vbnBox"));
+  const first = document.querySelector("#vbnBox .inv"); if (first) first.scrollIntoView({ block: "center" });
+}
+async function vbnFlat() {
+  vbnRead(); const u = VBN.unit; VBN.people = []; VBN.open = 0; delete VBN.err.unit;
+  if (u) { const { data, error } = await sb.rpc("vb_admin_flat", { p_unit: u.toUpperCase().replace(/\s+/g, "") });
+    if (error) VBN.err.unit = friendly(error);
+    else if (!data.ok) VBN.err.unit = "This is not a flat or shop of the society. Write it as E-903 or SHOP-5.";
+    else { VBN.unit = data.unit; VBN.people = data.people || []; VBN.open = data.open || 0; if (!VBN.name && VBN.people.length) VBN.name = VBN.people[0].name; } }
+  vbnDraw();
+}
+async function vbnSave(btn) {
+  vbnRead(); const N = VBN, c = VBA.data.cfg, E = {}, [chg, dep] = vbnPrice();
+  if (!/^[A-Za-z]+-?\s*\d+$/.test(N.unit)) E.unit = "Please write the flat or shop, e.g. E-903.";
+  if (N.name.length < 3) E.name = "Please write the name of the member who is booking.";
+  if (N.occasion === "other" && N.occasion_note.length < 3) E.note = "Please write what the program is.";
+  if (!N.on_date) E.date = "Please choose the date of the program.";
+  N.places.forEach((p, i) => { const v = c.venues.find((x) => x.k === p.venue_key);
+    if (!p.venue_key) E["place" + i] = "Please choose a place.";
+    else if (p.venue_key === "other" && p.venue_other.length < 3) E["other" + i] = "Please describe the place.";
+    else if (v && Array.isArray(v.blocks) && v.blocks.length && !p.area_block) E["block" + i] = "Please choose the block."; });
+  if (!(Number(N.guests) >= 1)) E.guests = "Please enter the expected number of guests.";
+  else if (Number(N.guests) > c.max_guests) E.guests = `At most ${c.max_guests} people.`;
+  if (N.occasion !== "besnu" && N.food === "cook" && N.cook_area.length < 3) E.cook = "Please write where the caterer will cook.";
+  if (N.sound !== "none") { if (!N.sound_from) E.sound_from = "Please give the start time."; if (!N.sound_until) E.sound_until = "Please give the end time.";
+    if (N.sound_from && N.sound_until && N.sound_from >= N.sound_until) E.sound_until = "The end time must be after the start time."; }
+  if (chg + dep > 0 && N.pay_mode === "upi" && !/^\d{12}$/.test(N.pay_ref.replace(/\s/g, ""))) E.pay_ref = "Please enter the 12-digit UPI reference (numbers only).";
+  if (!N.und) E.und = "Please confirm that the member agrees to the rules and the undertaking.";
+  N.err = E; N.top = Object.keys(E).length ? `Please correct the ${Object.keys(E).length} field(s) marked in red.` : "";
+  if (N.top) return vbnDraw();
+  const um = N.unit.toUpperCase().replace(/\s+/g, "").match(/^([A-Z]+)-?(\d+)$/), b = um[1], f = um[2];
+  const p = { block: b, flat: f, applicant_name: N.name, occupant: N.occupant, occasion: N.occasion, occasion_note: N.occasion_note, on_date: N.on_date, slot: N.slot,
+    places: N.places.map((x) => ({ venue_key: x.venue_key, area_block: x.area_block, venue_other: x.venue_other })), guests: N.guests, food: N.occasion === "besnu" ? "none" : N.food,
+    cook_area: N.cook_area, sound: N.sound, sound_from: N.sound_from, sound_until: N.sound_until, tent: N.tent, extra_power: N.extra_power,
+    pay_mode: chg + dep > 0 ? N.pay_mode : "none", pay_ref: N.pay_ref.replace(/\s/g, ""), undertaking: true, policy_version: c.policy_version };
+  btn.disabled = true;
+  const { data, error } = await sb.rpc("vb_admin_submit", { p }); btn.disabled = false;
+  if (error) {
+    const map = { vbUnit: "unit", vbName: "name", vbOcc: "note", vbDate: "date", vbGuests: "guests", vbCook: "cook", vbSound: "sound_until", vbPay: N.pay_mode === "upi" ? "pay_ref" : "pay", vbUnd: "und", vbBesnu: "food", vbVenue: "place0", vbBlock: "block0" };
+    const k = map[error.hint]; N.err = k ? { [k]: friendly(error) } : {}; N.top = k ? "Please correct the field marked in red." : friendly(error);
+    if (error.hint === "vbPolicy") { await vbaLoad(true); N.top += " The rules were just updated – please confirm again."; N.und = false; }
+    return vbnDraw();
+  }
+  closeModal(); VBN = null; toast(`Application #${data.app_no} sent for ${p.block}-${p.flat} ✓`); await vbaLoad(true); go(tab);
 }
